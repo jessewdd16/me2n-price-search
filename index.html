@@ -285,9 +285,118 @@
       letter-spacing: 0.08em;
     }
     @media (max-width: 820px) { .upload-grid { grid-template-columns: 1fr; } }
+
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #0f172a 0%, #13294b 60%, #1e3a5f 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-gate.hidden { display: none; }
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 28px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      border: 1px solid #e2e6ec;
+    }
+    .auth-brand {
+      display: inline-block;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--brand);
+      border: 1.5px solid var(--brand);
+      padding: 4px 9px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .auth-card h2 {
+      margin: 0 0 6px;
+      font-size: 19px;
+      color: var(--brand);
+    }
+    .auth-card p {
+      margin: 0 0 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .auth-field { margin-bottom: 12px; }
+    .auth-field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .auth-field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .auth-field input:focus { border-color: var(--brand); }
+    .auth-error {
+      display: none;
+      background: #fef2f2;
+      color: var(--accent);
+      border: 1px solid #fecaca;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .auth-error.show { display: block; }
+    .auth-submit {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 13.5px;
+    }
+    .auth-note {
+      margin-top: 14px;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--soft);
+      padding: 9px 11px;
+      border-radius: 7px;
+      line-height: 1.45;
+    }
+    body.locked { overflow: hidden; }
   </style>
 </head>
-<body>
+<body class="locked">
+  <!-- Login Gate -->
+  <div class="auth-gate" id="auth-gate">
+    <form class="auth-card" id="auth-form" onsubmit="handleLogin(event)">
+      <div class="auth-brand">CIMORY PRIVATE ACCESS</div>
+      <h2>Login ME2N Price Search</h2>
+      <p>Akses terbatas untuk internal procurement. Masukkan kredensial untuk membuka halaman.</p>
+      <div class="auth-field">
+        <label for="auth-user">Username</label>
+        <input id="auth-user" type="text" autocomplete="username" required placeholder="Masukkan username" />
+      </div>
+      <div class="auth-field">
+        <label for="auth-pass">Password</label>
+        <input id="auth-pass" type="password" autocomplete="current-password" required placeholder="Masukkan password" />
+      </div>
+      <div class="auth-error" id="auth-error">Username atau password salah.</div>
+      <button type="submit" class="btn btn-primary auth-submit">Masuk</button>
+      <div class="auth-note">
+        Catatan: Pada hosting statis, validasi login di browser bersifat proteksi tampilan (bukan autentikasi server). Untuk keamanan data PO/vendor yang ketat, gunakan repo Private + akses tim atau Cloudflare Access.
+      </div>
+    </form>
+  </div>
+
   <header class="topbar">
     <div class="brand">
       <div class="logo-fallback">CIMORY</div>
@@ -302,11 +411,11 @@
       <div class="badge ok" id="badge-mode">Mode: Demo Sample (Siap Upload Harian)</div>
       <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="showDetectedHeaders()">Cek Kolom</button>
       <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="clearUploadedFiles()">Hapus File</button>
+      <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="logoutSession()">Logout</button>
     </div>
   </header>
 
   <main>
-    <!-- Upload Harian C11C13 & C03 -->
     <section class="upload-grid">
       <label class="upload-card" id="card-c11" for="file-c11">
         <div>
@@ -327,7 +436,6 @@
       </label>
     </section>
 
-    <!-- Panel Pencarian Interaktif & Sort Plant -->
     <section class="search-panel">
       <div class="search-row">
         <div class="search-input-wrap">
@@ -386,7 +494,6 @@
       </div>
     </section>
 
-    <!-- Highlight Harga Terbaru -->
     <section class="hero-result" id="hero-result">
       <div class="hero-top">
         <div>
@@ -398,7 +505,6 @@
       <div class="hero-meta" id="hero-meta">-</div>
     </section>
 
-    <!-- KPI Ringkasan -->
     <section class="kpi-grid">
       <div class="kpi accent"><span>Harga Terbaru (Acuan Aktif)</span><strong id="kpi-latest">-</strong></div>
       <div class="kpi"><span>Tanggal PO Terbaru</span><strong id="kpi-date">-</strong></div>
@@ -406,7 +512,6 @@
       <div class="kpi"><span>Total Record Cocok</span><strong id="kpi-count">0</strong></div>
     </section>
 
-    <!-- Tabel Hasil -->
     <section class="panel">
       <div class="panel-head">
         <h2>Hasil Pencarian Historikal ME2N</h2>
@@ -618,7 +723,6 @@
               if (supKey) vendorVal = r[supKey];
             }
             if (!vendorVal && keys.length >= 8) {
-              // Fallback khusus struktur ME2N: kolom ke-8 (index 7 / kolom H) bila header terpotong
               const hKey = keys.find(k => /supplier|vendor|lifnr/i.test(k)) || keys[7];
               if (hKey && !/price|qty|quantity|order|currency|curr|net/i.test(hKey)) {
                 vendorVal = r[hKey];
@@ -656,7 +760,8 @@
             rebuildIndex();
             updateUploadBadges();
             renderResults();
-            const sampleV = (rows.find(x => x.vendor) || {}).vendor || '(kosong)'; alert(`Berhasil upload ${sourceName}: ${rows.length} baris.\nContoh vendor: ${sampleV}`);
+            const sampleV = (rows.find(x => x.vendor) || {}).vendor || '(kosong)';
+            alert(`Berhasil upload ${sourceName}: ${rows.length} baris.\nContoh vendor: ${sampleV}`);
           })().catch(err => alert('Gagal menyimpan ke IndexedDB: ' + err.message));
         } catch (err) {
           alert('Gagal membaca file ' + sourceName + ': ' + err.message);
@@ -785,8 +890,7 @@
         }
       }
       const coverage = tokens.length ? (matched / tokens.length) : 1;
-      const pct = Math.min(100, Math.max(15, Math.round(coverage * 78 + Math.min(22, score * 0.35))));
-      return pct;
+      return Math.min(100, Math.max(15, Math.round(coverage * 78 + Math.min(22, score * 0.35))));
     }
 
     function scheduleRender() {
@@ -820,7 +924,6 @@
 
         let acc = 100;
         if (tokens.length) {
-          // Ketat: SEMUA kata yang diketik harus ada (mis. "ac gree" wajib mengandung "ac" DAN "gree")
           const allMatch = tokens.every(tok => {
             if (tok.length <= 2) {
               return r._words.some(w => w === tok || w.startsWith(tok));
@@ -833,7 +936,6 @@
         scored.push({ r, acc });
       }
 
-      // Tentukan record terbaru secara tanggal
       let latestRow = null;
       for (let i = 0; i < scored.length; i++) {
         if (!latestRow || scored[i].r._dateKey > latestRow._dateKey) {
@@ -860,7 +962,6 @@
 
       lastFiltered = scored.map(x => ({ ...x.r, accuracy: x.acc }));
 
-      // Acuan KPI terbaru
       let anchor = null;
       if (plantRef !== 'ALL') {
         for (const item of scored) {
@@ -1091,6 +1192,55 @@
         const info = document.getElementById('result-info');
         if (info) info.textContent += ' • Catatan: Vendor kosong di cache lama, klik Hapus File lalu upload ulang C11C13 & C03.';
       }
+    })();
+  </script>
+  <script>
+    const AUTH_SESSION_KEY = 'cimory_me2n_auth_v1';
+    const AUTH_EXPECTED_HASH = '35aaefd200b8de1f84c41e42114ad62dc5fdb76ab8fe5af5c19c67d2a1badb5e';
+
+    async function sha256Hex(str) {
+      const buf = new TextEncoder().encode(str);
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function applyAuthState(isAuthed) {
+      const gate = document.getElementById('auth-gate');
+      if (isAuthed) {
+        gate.classList.add('hidden');
+        document.body.classList.remove('locked');
+      } else {
+        gate.classList.remove('hidden');
+        document.body.classList.add('locked');
+      }
+    }
+
+    async function handleLogin(evt) {
+      evt.preventDefault();
+      const u = (document.getElementById('auth-user').value || '').trim().toLowerCase();
+      const p = document.getElementById('auth-pass').value || '';
+      const errEl = document.getElementById('auth-error');
+      const h = await sha256Hex(u + ':' + p);
+      if (h === AUTH_EXPECTED_HASH) {
+        errEl.classList.remove('show');
+        sessionStorage.setItem(AUTH_SESSION_KEY, h);
+        document.getElementById('auth-pass').value = '';
+        applyAuthState(true);
+      } else {
+        errEl.classList.add('show');
+      }
+    }
+
+    function logoutSession() {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      document.getElementById('auth-pass').value = '';
+      document.getElementById('auth-error').classList.remove('show');
+      applyAuthState(false);
+    }
+
+    (function initAuth() {
+      const saved = sessionStorage.getItem(AUTH_SESSION_KEY);
+      applyAuthState(saved === AUTH_EXPECTED_HASH);
     })();
   </script>
 </body>
