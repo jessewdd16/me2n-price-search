@@ -39,7 +39,6 @@
       gap: 12px;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .logo-img { height: 38px; max-width: 120px; object-fit: contain; }
     .logo-fallback {
       font-weight: 800;
       font-size: 13px;
@@ -234,9 +233,7 @@
       margin-bottom: 6px;
       border-radius: 4px;
     }
-    .top-scroll-inner {
-      height: 1px;
-    }
+    .top-scroll-inner { height: 1px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th {
@@ -317,17 +314,8 @@
       border-radius: 6px;
       margin-bottom: 12px;
     }
-    .auth-card h2 {
-      margin: 0 0 6px;
-      font-size: 19px;
-      color: var(--brand);
-    }
-    .auth-card p {
-      margin: 0 0 18px;
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
+    .auth-card h2 { margin: 0 0 6px; font-size: 19px; color: var(--brand); }
+    .auth-card p { margin: 0 0 18px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
     .auth-field { margin-bottom: 12px; }
     .auth-field label {
       display: block;
@@ -357,25 +345,11 @@
       margin-bottom: 12px;
     }
     .auth-error.show { display: block; }
-    .auth-submit {
-      width: 100%;
-      padding: 11px 14px;
-      font-size: 13.5px;
-    }
-    .auth-note {
-      margin-top: 14px;
-      font-size: 11px;
-      color: var(--muted);
-      background: var(--soft);
-      padding: 9px 11px;
-      border-radius: 7px;
-      line-height: 1.45;
-    }
+    .auth-submit { width: 100%; padding: 11px 14px; font-size: 13.5px; }
     body.locked { overflow: hidden; }
   </style>
 </head>
 <body class="locked">
-  <!-- Login Gate -->
   <div class="auth-gate" id="auth-gate">
     <form class="auth-card" id="auth-form" onsubmit="handleLogin(event)">
       <div class="auth-brand">CIMORY PRIVATE ACCESS</div>
@@ -391,9 +365,6 @@
       </div>
       <div class="auth-error" id="auth-error">Username atau password salah.</div>
       <button type="submit" class="btn btn-primary auth-submit">Masuk</button>
-      <div class="auth-note">
-        System By Jesse
-      </div>
     </form>
   </div>
 
@@ -440,7 +411,7 @@
       <div class="search-row">
         <div class="search-input-wrap">
           <span>🔎</span>
-          <input id="q-input" type="text" value="DS-2CD2063G2-LI(2U) Outdoor AcuSeek" placeholder="Ketik nama barang / material / PO (misal: DS-2CD2063G2-LI(2U) Outdoor AcuSeek)..." oninput="scheduleRender()" />
+          <input id="q-input" type="text" value="DS-2CD2063G2-LI(2U) Outdoor AcuSeek" placeholder="Ketik nama barang / material / PO..." oninput="scheduleRender()" />
         </div>
         <button type="button" class="btn btn-primary" onclick="renderResults()">Cari</button>
         <button type="button" class="btn btn-outline" onclick="exportFilteredExcel()">Export Hasil (.xlsx)</button>
@@ -506,7 +477,7 @@
     </section>
 
     <section class="kpi-grid">
-      <div class="kpi accent"><span>Harga Terbaru (Acuan Aktif)</span><strong id="kpi-latest">-</strong></div>
+      <div class="kpi"><span>Harga Terbaru (Acuan Aktif)</span><strong id="kpi-latest">-</strong></div>
       <div class="kpi"><span>Tanggal PO Terbaru</span><strong id="kpi-date">-</strong></div>
       <div class="kpi"><span>Rata-rata / Min–Max</span><strong id="kpi-range">-</strong></div>
       <div class="kpi"><span>Total Record Cocok</span><strong id="kpi-count">0</strong></div>
@@ -543,9 +514,7 @@
     </section>
   </main>
 
-  <div class="bottom-system-header">
-    SYSTEM MADE BY JESSE WIDODO
-  </div>
+  <div class="bottom-system-header">SYSTEM MADE BY JESSE WIDODO</div>
 
   <script>
     const KEY_C11 = 'cimory_me2n_c11c13_v1';
@@ -578,9 +547,7 @@
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = () => {
           const db = req.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME);
-          }
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -596,9 +563,7 @@
           req.onsuccess = () => resolve(req.result ?? null);
           req.onerror = () => reject(req.error);
         });
-      } catch (_) {
-        return null;
-      }
+      } catch (_) { return null; }
     }
 
     async function idbSet(key, val) {
@@ -623,22 +588,12 @@
       } catch (_) {}
     }
 
-    let dataC11 = null;
-    let dataC03 = null;
-    let metaInfo = {};
-    let activePlantChip = 'ALL';
-    let lastFiltered = [];
+    let dataC11 = null, dataC03 = null, metaInfo = {}, activePlantChip = 'ALL', lastFiltered = [];
+    let lastDetectedHeaders = { C11C13: [], C03: [] };
+    let indexedCache = null, searchTimer = null, showAllRows = false;
 
-    function formatIDR(val) {
-      return 'Rp ' + Number(val || 0).toLocaleString('id-ID');
-    }
-
-    function normHeader(h) {
-      return String(h || '')
-        .toLowerCase()
-        .replace(/[\u00a0\r\n]+/g, ' ')
-        .replace(/[^a-z0-9]/g, '');
-    }
+    function formatIDR(val) { return 'Rp ' + Number(val || 0).toLocaleString('id-ID'); }
+    function normHeader(h) { return String(h || '').toLowerCase().replace(/[\u00a0\r\n]+/g, ' ').replace(/[^a-z0-9]/g, ''); }
 
     function pickField(row, candidates) {
       const keys = Object.keys(row);
@@ -659,26 +614,17 @@
 
     function parseDate(val) {
       if (!val) return '';
-      if (typeof val === 'number') {
-        const d = new Date(Math.round((val - 25569) * 86400 * 1000));
-        return d.toISOString().slice(0, 10);
-      }
+      if (typeof val === 'number') return new Date(Math.round((val - 25569) * 86400 * 1000)).toISOString().slice(0, 10);
       const s = String(val).trim();
       const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-      if (dmy) {
-        const dd = dmy[1].padStart(2, '0');
-        const mm = dmy[2].padStart(2, '0');
-        return `${dmy[3]}-${mm}-${dd}`;
-      }
+      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
       const d = new Date(s);
-      if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
-      return s;
+      return !isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : s;
     }
 
     function parseNumber(val) {
       if (typeof val === 'number') return val;
-      const cleaned = String(val || '0').replace(/[^0-9.-]/g, '');
-      const n = parseFloat(cleaned);
+      const n = parseFloat(String(val || '0').replace(/[^0-9.-]/g, ''));
       return isNaN(n) ? 0 : n;
     }
 
@@ -695,42 +641,23 @@
           const markers = ['purchasing document', 'document date', 'short text', 'supplier', 'vendor', 'net price', 'plant'];
           for (let r = 0; r < Math.min(matrix.length, 15); r++) {
             const joined = (matrix[r] || []).map(v => normHeader(v)).join(' ');
-            const hits = markers.filter(m => joined.includes(normHeader(m))).length;
-            if (hits >= 2) { headerRowIdx = r; break; }
+            if (markers.filter(m => joined.includes(normHeader(m))).length >= 2) { headerRowIdx = r; break; }
           }
           const raw = XLSX.utils.sheet_to_json(ws, { range: headerRowIdx, defval: '' });
           lastDetectedHeaders[sourceName] = raw.length ? Object.keys(raw[0]) : [];
-
           const keys = raw.length ? Object.keys(raw[0]) : [];
           const rows = raw.map(r => {
-            let vendorVal = pickField(r, [
-              'Supplier/Supplying Plant',
-              'Supplier / Supplying Plant',
-              'Supplier/Supplying',
-              'Supplying Plant',
-              'Supplier',
-              'Vendor',
-              'Vendor Name',
-              'Supplier Name',
-              'Name 1',
-              'Lifnr'
-            ]);
+            let vendorVal = pickField(r, ['Supplier/Supplying Plant','Supplier / Supplying Plant','Supplier/Supplying','Supplying Plant','Supplier','Vendor','Vendor Name','Supplier Name','Name 1','Lifnr']);
             if (!vendorVal) {
-              const supKey = keys.find(k => {
-                const nk = normHeader(k);
-                return nk.includes('supplier') || nk.includes('vendor') || nk.includes('lifnr');
-              });
+              const supKey = keys.find(k => /supplier|vendor|lifnr/.test(normHeader(k)));
               if (supKey) vendorVal = r[supKey];
             }
             if (!vendorVal && keys.length >= 8) {
               const hKey = keys.find(k => /supplier|vendor|lifnr/i.test(k)) || keys[7];
-              if (hKey && !/price|qty|quantity|order|currency|curr|net/i.test(hKey)) {
-                vendorVal = r[hKey];
-              }
+              if (hKey && !/price|qty|quantity|order|currency|curr|net/i.test(hKey)) vendorVal = r[hKey];
             }
             const rawPrice = parseNumber(pickField(r, ['Net Price', 'Price', 'Harga', 'Netpr', 'Unit Price']));
             const rawPriceUnit = parseNumber(pickField(r, ['Price unit', 'Price Unit', 'Peinh']) || 1) || 1;
-            const unitPrice = rawPrice / rawPriceUnit;
             return {
               source: sourceName,
               po: String(pickField(r, ['Purchasing Document', 'PO', 'No PO', 'Ebeln', 'Document Number'])).trim(),
@@ -742,7 +669,7 @@
               qty: parseNumber(pickField(r, ['Order Quantity', 'Qty', 'Quantity', 'Menge']) || 1),
               priceUnit: rawPriceUnit,
               rawNetPrice: rawPrice,
-              price: unitPrice
+              price: rawPrice / rawPriceUnit
             };
           }).filter(r => r.desc || r.material || r.po);
 
@@ -760,8 +687,7 @@
             rebuildIndex();
             updateUploadBadges();
             renderResults();
-            const sampleV = (rows.find(x => x.vendor) || {}).vendor || '(kosong)';
-            alert(`Berhasil upload ${sourceName}: ${rows.length} baris.\nContoh vendor: ${sampleV}`);
+            alert(`Berhasil upload ${sourceName}: ${rows.length} baris.`);
           })().catch(err => alert('Gagal menyimpan ke IndexedDB: ' + err.message));
         } catch (err) {
           alert('Gagal membaca file ' + sourceName + ': ' + err.message);
@@ -771,56 +697,27 @@
     }
 
     function updateUploadBadges() {
-      const c11Card = document.getElementById('card-c11');
-      const c03Card = document.getElementById('card-c03');
-      const b11 = document.getElementById('badge-c11');
-      const b03 = document.getElementById('badge-c03');
-      const s11 = document.getElementById('status-c11');
-      const s03 = document.getElementById('status-c03');
-      const mode = document.getElementById('badge-mode');
-
-      if (dataC11 && dataC11.length) {
-        c11Card.classList.add('loaded');
-        b11.textContent = 'C11C13: ' + (metaInfo.c11 || dataC11.length + ' baris');
-        s11.textContent = dataC11.length + ' baris';
-      } else {
-        c11Card.classList.remove('loaded');
-        b11.textContent = 'C11C13: Sample aktif';
-        s11.textContent = 'Sample';
-      }
-
-      if (dataC03 && dataC03.length) {
-        c03Card.classList.add('loaded');
-        b03.textContent = 'C03: ' + (metaInfo.c03 || dataC03.length + ' baris');
-        s03.textContent = dataC03.length + ' baris';
-      } else {
-        c03Card.classList.remove('loaded');
-        b03.textContent = 'C03: Sample aktif';
-        s03.textContent = 'Sample';
-      }
-
-      const hasReal = (dataC11 && dataC11.length) || (dataC03 && dataC03.length);
-      mode.textContent = hasReal ? 'Mode: Data Upload Harian Aktif' : 'Mode: Demo Sample (Siap Upload Harian)';
+      const hasC11 = !!(dataC11 && dataC11.length);
+      const hasC03 = !!(dataC03 && dataC03.length);
+      document.getElementById('card-c11').classList.toggle('loaded', hasC11);
+      document.getElementById('badge-c11').textContent = hasC11 ? 'C11C13: ' + (metaInfo.c11 || dataC11.length + ' baris') : 'C11C13: Sample aktif';
+      document.getElementById('status-c11').textContent = hasC11 ? dataC11.length + ' baris' : 'Sample';
+      document.getElementById('card-c03').classList.toggle('loaded', hasC03);
+      document.getElementById('badge-c03').textContent = hasC03 ? 'C03: ' + (metaInfo.c03 || dataC03.length + ' baris') : 'C03: Sample aktif';
+      document.getElementById('status-c03').textContent = hasC03 ? dataC03.length + ' baris' : 'Sample';
+      document.getElementById('badge-mode').textContent = (hasC11 || hasC03) ? 'Mode: Data Upload Harian Aktif' : 'Mode: Demo Sample (Siap Upload Harian)';
     }
 
     function getCombinedData() {
-      const hasReal = (dataC11 && dataC11.length) || (dataC03 && dataC03.length);
-      if (!hasReal) return SAMPLE_ROWS.slice();
-      return [
-        ...(dataC11 || []),
-        ...(dataC03 || [])
-      ];
+      if (!((dataC11 && dataC11.length) || (dataC03 && dataC03.length))) return SAMPLE_ROWS.slice();
+      return [...(dataC11 || []), ...(dataC03 || [])];
     }
 
     function onPlantSortChange() {
       const val = document.getElementById('plant-sort').value;
       activePlantChip = val;
-      document.querySelectorAll('#plant-chips .chip').forEach(c => {
-        c.classList.toggle('active', c.dataset.plant === val);
-      });
-      if (val !== 'ALL') {
-        document.getElementById('sort-by').value = 'plant_ref';
-      }
+      document.querySelectorAll('#plant-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.plant === val));
+      if (val !== 'ALL') document.getElementById('sort-by').value = 'plant_ref';
       renderResults();
     }
 
@@ -834,75 +731,48 @@
       });
     });
 
-    function setSort(mode) {
-      document.getElementById('sort-by').value = mode;
-      renderResults();
-    }
-
-    let indexedCache = null;
-    let searchTimer = null;
-    let showAllRows = false;
+    function setSort(mode) { document.getElementById('sort-by').value = mode; renderResults(); }
 
     function rebuildIndex() {
       const base = getCombinedData();
       const vendorSet = new Set();
       indexedCache = base.map(r => {
-        const desc = String(r.desc || '');
-        const mat = String(r.material || '');
-        const po = String(r.po || '');
         const vendor = String(r.vendor || '').trim();
         if (vendor) vendorSet.add(vendor);
-        const plant = String(r.plant || '');
-        const hay = (desc + ' ' + mat + ' ' + po + ' ' + vendor + ' ' + plant).toLowerCase();
-        const words = hay.split(/[^a-z0-9]+/).filter(Boolean);
+        const hay = `${r.desc || ''} ${r.material || ''} ${r.po || ''} ${vendor} ${r.plant || ''}`.toLowerCase();
         return {
           ...r,
           vendor,
-          _descL: desc.toLowerCase(),
+          _descL: String(r.desc || '').toLowerCase(),
           _vendorL: vendor.toLowerCase(),
           _vendorWords: vendor.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean),
           _hay: hay,
-          _words: words,
+          _words: hay.split(/[^a-z0-9]+/).filter(Boolean),
           _dateKey: String(r.date || '')
         };
       });
       const dl = document.getElementById('vendor-list');
-      if (dl) {
-        const sortedVendors = Array.from(vendorSet).sort((a, b) => a.localeCompare(b));
-        dl.innerHTML = sortedVendors.slice(0, 500).map(v => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
-      }
+      if (dl) dl.innerHTML = Array.from(vendorSet).sort((a, b) => a.localeCompare(b)).slice(0, 500).map(v => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
     }
 
     function computeAccuracy(row, q, tokens) {
       if (!q) return 100;
-      let score = 0;
-      if (row._descL.includes(q)) score += 45;
-      else if (row._hay.includes(q)) score += 30;
-
+      let score = row._descL.includes(q) ? 45 : (row._hay.includes(q) ? 30 : 0);
       let matched = 0;
       for (const tok of tokens) {
         if (row._hay.includes(tok)) {
           matched += 1;
           score += row._words.some(w => w.startsWith(tok)) ? 14 : 9;
-        } else if (tok.length >= 3 && row._words.some(w => w.includes(tok.slice(0, Math.max(3, tok.length - 1))))) {
-          matched += 0.5;
-          score += 5;
         }
       }
-      const coverage = tokens.length ? (matched / tokens.length) : 1;
-      return Math.min(100, Math.max(15, Math.round(coverage * 78 + Math.min(22, score * 0.35))));
+      return Math.min(100, Math.max(15, Math.round((tokens.length ? matched / tokens.length : 1) * 78 + Math.min(22, score * 0.35))));
     }
 
-    function scheduleRender() {
-      showAllRows = false;
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(renderResults, 20);
-    }
+    function scheduleRender() { showAllRows = false; clearTimeout(searchTimer); searchTimer = setTimeout(renderResults, 20); }
 
     function renderResults() {
       if (!indexedCache) rebuildIndex();
       const t0 = performance.now();
-
       const q = (document.getElementById('q-input').value || '').trim().toLowerCase();
       const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
       const vendorQ = (document.getElementById('vendor-filter').value || '').trim().toLowerCase();
@@ -911,63 +781,26 @@
       const sortBy = document.getElementById('sort-by').value;
 
       const scored = [];
-      for (let i = 0; i < indexedCache.length; i++) {
-        const r = indexedCache[i];
+      for (const r of indexedCache) {
         if (srcFilter !== 'ALL' && r.source !== srcFilter) continue;
         if (activePlantChip !== 'ALL' && r.plant !== activePlantChip) continue;
-        if (vendorQ) {
-          if (!r._vendorL) continue;
-          const vTokens = vendorQ.split(/\s+/).filter(Boolean);
-          const vMatch = r._vendorL.includes(vendorQ) || vTokens.every(vt => r._vendorL.includes(vt) || r._vendorWords.some(vw => vw.startsWith(vt)));
-          if (!vMatch) continue;
-        }
-
-        let acc = 100;
-        if (tokens.length) {
-          const allMatch = tokens.every(tok => {
-            if (tok.length <= 2) {
-              return r._words.some(w => w === tok || w.startsWith(tok));
-            }
-            return r._hay.includes(tok) || r._words.some(w => w.startsWith(tok));
-          });
-          if (!allMatch) continue;
-          acc = computeAccuracy(r, q, tokens);
-        }
-        scored.push({ r, acc });
+        if (vendorQ && !r._vendorL.includes(vendorQ)) continue;
+        if (tokens.length && !tokens.every(tok => tok.length <= 2 ? r._words.some(w => w === tok || w.startsWith(tok)) : (r._hay.includes(tok) || r._words.some(w => w.startsWith(tok))))) continue;
+        scored.push({ r, acc: computeAccuracy(r, q, tokens) });
       }
 
       let latestRow = null;
-      for (let i = 0; i < scored.length; i++) {
-        if (!latestRow || scored[i].r._dateKey > latestRow._dateKey) {
-          latestRow = scored[i].r;
-        }
-      }
+      for (const item of scored) if (!latestRow || item.r._dateKey > latestRow._dateKey) latestRow = item.r;
 
-      if (sortBy === 'score_desc') {
-        scored.sort((a, b) => (b.acc - a.acc) || b.r._dateKey.localeCompare(a.r._dateKey));
-      } else if (sortBy === 'plant_ref' && plantRef !== 'ALL') {
-        scored.sort((a, b) => {
-          const am = a.r.plant === plantRef ? 0 : 1;
-          const bm = b.r.plant === plantRef ? 0 : 1;
-          if (am !== bm) return am - bm;
-          return (b.acc - a.acc) || b.r._dateKey.localeCompare(a.r._dateKey);
-        });
-      } else if (sortBy === 'price_asc') {
-        scored.sort((a, b) => (a.r.price || 0) - (b.r.price || 0));
-      } else if (sortBy === 'price_desc') {
-        scored.sort((a, b) => (b.r.price || 0) - (a.r.price || 0));
-      } else {
-        scored.sort((a, b) => b.r._dateKey.localeCompare(a.r._dateKey) || (b.acc - a.acc));
-      }
+      if (sortBy === 'score_desc') scored.sort((a, b) => (b.acc - a.acc) || b.r._dateKey.localeCompare(a.r._dateKey));
+      else if (sortBy === 'plant_ref' && plantRef !== 'ALL') scored.sort((a, b) => ((a.r.plant === plantRef ? 0 : 1) - (b.r.plant === plantRef ? 0 : 1)) || b.r._dateKey.localeCompare(a.r._dateKey));
+      else if (sortBy === 'price_asc') scored.sort((a, b) => (a.r.price || 0) - (b.r.price || 0));
+      else if (sortBy === 'price_desc') scored.sort((a, b) => (b.r.price || 0) - (a.r.price || 0));
+      else scored.sort((a, b) => b.r._dateKey.localeCompare(a.r._dateKey) || (b.acc - a.acc));
 
       lastFiltered = scored.map(x => ({ ...x.r, accuracy: x.acc }));
 
-      let anchor = null;
-      if (plantRef !== 'ALL') {
-        for (const item of scored) {
-          if (item.r.plant === plantRef && (!anchor || item.r._dateKey > anchor._dateKey)) anchor = item.r;
-        }
-      }
+      let anchor = plantRef !== 'ALL' ? scored.map(x => x.r).filter(r => r.plant === plantRef).sort((a, b) => b._dateKey.localeCompare(a._dateKey))[0] : null;
       if (!anchor) anchor = latestRow;
 
       const hero = document.getElementById('hero-result');
@@ -975,8 +808,7 @@
         hero.classList.add('show');
         document.getElementById('hero-desc').textContent = anchor.desc || anchor.material || anchor.po;
         document.getElementById('hero-price').textContent = formatIDR(anchor.price);
-        document.getElementById('hero-meta').textContent =
-          `Tanggal: ${anchor.date || '-'} • Plant: ${PLANT_LABELS[anchor.plant] || anchor.plant || '-'} • Sumber: ${anchor.source} • PO: ${anchor.po || '-'} • Vendor: ${anchor.vendor || '-'}`;
+        document.getElementById('hero-meta').textContent = `Tanggal: ${anchor.date || '-'} • Plant: ${PLANT_LABELS[anchor.plant] || anchor.plant || '-'} • Sumber: ${anchor.source} • PO: ${anchor.po || '-'} • Vendor: ${anchor.vendor || '-'}`;
         document.getElementById('kpi-latest').textContent = formatIDR(anchor.price);
         document.getElementById('kpi-date').textContent = anchor.date || '-';
       } else {
@@ -986,27 +818,18 @@
       }
 
       if (scored.length) {
-        let minP = Infinity, maxP = -Infinity;
-        for (const item of scored) {
-          const p = item.r.price || 0;
-          if (p < minP) minP = p;
-          if (p > maxP) maxP = p;
-        }
-        document.getElementById('kpi-range').textContent = `${formatIDR(minP)} – ${formatIDR(maxP)}`;
-      } else {
-        document.getElementById('kpi-range').textContent = '-';
-      }
+        const prices = scored.map(x => x.r.price || 0);
+        document.getElementById('kpi-range').textContent = `${formatIDR(Math.min(...prices))} – ${formatIDR(Math.max(...prices))}`;
+      } else document.getElementById('kpi-range').textContent = '-';
       document.getElementById('kpi-count').textContent = scored.length;
 
       const elapsed = Math.max(1, Math.round(performance.now() - t0));
       const limit = showAllRows ? scored.length : Math.min(scored.length, 150);
-      const vendorNote = vendorQ ? ` • Vendor: "${document.getElementById('vendor-filter').value.trim()}"` : '';
-      document.getElementById('result-info').textContent =
-        `Acuan Plant: ${plantRef === 'ALL' ? 'Semua Plant' : (PLANT_LABELS[plantRef] || plantRef)}${vendorNote} • Tampil ${limit} dari ${scored.length} hasil (${elapsed} ms)`;
+      document.getElementById('result-info').textContent = `Acuan Plant: ${plantRef === 'ALL' ? 'Semua Plant' : (PLANT_LABELS[plantRef] || plantRef)} • Tampil ${limit} dari ${scored.length} hasil (${elapsed} ms)`;
 
       const tbody = document.getElementById('results-body');
       if (!scored.length) {
-        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:#64748b;padding:22px;">Tidak ada data historikal yang cocok dengan pencarian/filter ini.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:#64748b;padding:22px;">Tidak ada data historikal yang cocok.</td></tr>`;
         return;
       }
 
@@ -1026,16 +849,11 @@
           <td>${r.desc || '-'}</td>
           <td>${r.vendor || '-'}</td>
           <td>${r.qty || 0}</td>
-          <td><b>${formatIDR(r.price)}</b>${(r.priceUnit && r.priceUnit > 1) ? ` <span style="font-size:10.5px;color:#64748b;">(/ ${r.priceUnit})</span>` : ''}</td>
+          <td><b>${formatIDR(r.price)}</b></td>
           <td><span class="acc-wrap"><span class="acc-bar"><span class="acc-fill ${cls}" style="width:${acc}%"></span></span>${acc}%</span></td>
           <td><button type="button" class="btn-copy" onclick="copyRow(${i}, this)">Copy</button></td>
         `;
         frag.appendChild(tr);
-      }
-      if (!showAllRows && scored.length > 150) {
-        const moreTr = document.createElement('tr');
-        moreTr.innerHTML = `<td colspan="11" style="text-align:center;padding:10px;"><button type="button" class="btn btn-outline" onclick="showAllRows=true;renderResults();">Tampilkan semua ${scored.length} hasil</button></td>`;
-        frag.appendChild(moreTr);
       }
       tbody.innerHTML = '';
       tbody.appendChild(frag);
@@ -1052,90 +870,30 @@
       if (!topScroll.dataset.bound) {
         topScroll.dataset.bound = '1';
         let syncing = false;
-        topScroll.addEventListener('scroll', () => {
-          if (syncing) return;
-          syncing = true;
-          tableScroll.scrollLeft = topScroll.scrollLeft;
-          syncing = false;
-        });
-        tableScroll.addEventListener('scroll', () => {
-          if (syncing) return;
-          syncing = true;
-          topScroll.scrollLeft = tableScroll.scrollLeft;
-          syncing = false;
-        });
-        window.addEventListener('resize', () => {
-          const t = tableScroll.querySelector('table');
-          topInner.style.width = (t ? t.scrollWidth : tableScroll.scrollWidth) + 'px';
-        });
+        topScroll.addEventListener('scroll', () => { if (!syncing) { syncing = true; tableScroll.scrollLeft = topScroll.scrollLeft; syncing = false; } });
+        tableScroll.addEventListener('scroll', () => { if (!syncing) { syncing = true; topScroll.scrollLeft = tableScroll.scrollLeft; syncing = false; } });
       }
-    }
-
-    function stripVendorCode(vendor) {
-      const s = String(vendor || '').trim();
-      if (!s) return '-';
-      const cleaned = s.replace(/^\d{6,}\s+/, '').trim();
-      return cleaned || s;
     }
 
     function copyRow(idx, btn) {
       const r = lastFiltered[idx];
       if (!r) return;
-      const unitPrice = (r.priceUnit && r.priceUnit > 1) ? (r.rawNetPrice / r.priceUnit) : r.price;
-      const text = [
-        r.po || '-',
-        stripVendorCode(r.vendor),
-        r.date || '-',
-        formatIDR(unitPrice)
-      ].join('\n');
-
+      const text = [r.po || '-', (r.vendor || '-').replace(/^\d{6,}\s+/, '').trim(), r.date || '-', formatIDR(r.price)].join('\n');
       const done = () => {
-        if (btn) {
-          const prev = btn.textContent;
-          btn.textContent = 'Copied';
-          btn.classList.add('copied');
-          setTimeout(() => {
-            btn.textContent = prev;
-            btn.classList.remove('copied');
-          }, 1200);
-        }
+        if (!btn) return;
+        const prev = btn.textContent;
+        btn.textContent = 'Copied';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = prev; btn.classList.remove('copied'); }, 1200);
       };
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
-      } else {
-        fallbackCopy(text, done);
-      }
-    }
-
-    function fallbackCopy(text, cb) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (_) {}
-      document.body.removeChild(ta);
-      if (cb) cb();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => {});
     }
 
     function exportFilteredExcel() {
-      if (!lastFiltered.length) {
-        alert('Tidak ada data untuk di-export.');
-        return;
-      }
+      if (!lastFiltered.length) return alert('Tidak ada data untuk di-export.');
       const ws = XLSX.utils.json_to_sheet(lastFiltered.map((r, i) => ({
-        No: i + 1,
-        'Doc Date': r.date,
-        Plant: PLANT_LABELS[r.plant] || r.plant,
-        Sumber: r.source,
-        'No PO': r.po,
-        Material: r.material,
-        'Short Text': r.desc,
-        Vendor: r.vendor,
-        Qty: r.qty,
-        'Net Price': r.price
+        No: i + 1, 'Doc Date': r.date, Plant: PLANT_LABELS[r.plant] || r.plant, Sumber: r.source,
+        'No PO': r.po, Material: r.material, 'Short Text': r.desc, Vendor: r.vendor, Qty: r.qty, 'Net Price': r.price
       })));
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'ME2N_Search');
@@ -1151,47 +909,24 @@
       activePlantChip = 'ALL';
       document.querySelectorAll('#plant-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.plant === 'ALL'));
       renderResults();
-      document.getElementById('q-input').focus();
     }
 
-    let lastDetectedHeaders = { C11C13: [], C03: [] };
     function showDetectedHeaders() {
-      alert(
-        'Header terdeteksi:\n' +
-        'C11C13: ' + (lastDetectedHeaders.C11C13.join(', ') || '(belum upload di sesi ini)') + '\n\n' +
-        'C03: ' + (lastDetectedHeaders.C03.join(', ') || '(belum upload di sesi ini)')
-      );
+      alert('Header terdeteksi:\nC11C13: ' + (lastDetectedHeaders.C11C13.join(', ') || '(belum upload)') + '\n\nC03: ' + (lastDetectedHeaders.C03.join(', ') || '(belum upload)'));
     }
 
     async function clearUploadedFiles() {
       if (!confirm('Hapus file upload C11C13 & C03 yang tersimpan di browser?')) return;
-      await idbDelete(KEY_C11);
-      await idbDelete(KEY_C03);
-      await idbDelete(KEY_META);
-      try { localStorage.removeItem(KEY_C11); localStorage.removeItem(KEY_C03); localStorage.removeItem(KEY_META); } catch (_) {}
-      dataC11 = null;
-      dataC03 = null;
-      metaInfo = {};
-      document.getElementById('file-c11').value = '';
-      document.getElementById('file-c03').value = '';
-      rebuildIndex();
-      updateUploadBadges();
-      renderResults();
+      await idbDelete(KEY_C11); await idbDelete(KEY_C03); await idbDelete(KEY_META);
+      dataC11 = null; dataC03 = null; metaInfo = {};
+      rebuildIndex(); updateUploadBadges(); renderResults();
     }
 
     (async function initStore() {
-      dataC11 = (await idbGet(KEY_C11)) || (() => { try { return JSON.parse(localStorage.getItem(KEY_C11) || 'null'); } catch (_) { return null; } })();
-      dataC03 = (await idbGet(KEY_C03)) || (() => { try { return JSON.parse(localStorage.getItem(KEY_C03) || 'null'); } catch (_) { return null; } })();
-      metaInfo = (await idbGet(KEY_META)) || (() => { try { return JSON.parse(localStorage.getItem(KEY_META) || '{}'); } catch (_) { return {}; } })();
-      rebuildIndex();
-      updateUploadBadges();
-      renderResults();
-      const allRows = getCombinedData();
-      const hasVendor = allRows.some(r => String(r.vendor || '').trim() !== '');
-      if (allRows.length > 0 && !hasVendor) {
-        const info = document.getElementById('result-info');
-        if (info) info.textContent += ' • Catatan: Vendor kosong di cache lama, klik Hapus File lalu upload ulang C11C13 & C03.';
-      }
+      dataC11 = await idbGet(KEY_C11);
+      dataC03 = await idbGet(KEY_C03);
+      metaInfo = (await idbGet(KEY_META)) || {};
+      rebuildIndex(); updateUploadBadges(); renderResults();
     })();
   </script>
   <script>
@@ -1206,13 +941,8 @@
 
     function applyAuthState(isAuthed) {
       const gate = document.getElementById('auth-gate');
-      if (isAuthed) {
-        gate.classList.add('hidden');
-        document.body.classList.remove('locked');
-      } else {
-        gate.classList.remove('hidden');
-        document.body.classList.add('locked');
-      }
+      gate.classList.toggle('hidden', isAuthed);
+      document.body.classList.toggle('locked', !isAuthed);
     }
 
     async function handleLogin(evt) {
@@ -1239,8 +969,7 @@
     }
 
     (function initAuth() {
-      const saved = sessionStorage.getItem(AUTH_SESSION_KEY);
-      applyAuthState(saved === AUTH_EXPECTED_HASH);
+      applyAuthState(sessionStorage.getItem(AUTH_SESSION_KEY) === AUTH_EXPECTED_HASH);
     })();
   </script>
 </body>
