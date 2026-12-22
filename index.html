@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ME2N Historical Price Search — Cimory Group</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --ink: #18202c;
+      --muted: #5f6b7a;
+      --line: #e2e6ec;
+      --brand: #13294b;
+      --accent: #b91c1c;
+      --soft: #eef2f6;
+      --ok-bg: #edf7f0;
+      --ok-ink: #166534;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-img { height: 38px; max-width: 120px; object-fit: contain; }
+    .logo-fallback {
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: var(--brand);
+      border: 1.5px solid var(--brand);
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+    .brand-title h1 { margin: 0; font-size: 16px; font-weight: 700; color: var(--brand); }
+    .brand-title p { margin: 1px 0 0; font-size: 12px; color: var(--muted); }
+    .meta-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 11.5px; }
+    .badge {
+      background: var(--soft);
+      color: var(--ink);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-ink); }
+
+    main {
+      flex: 1;
+      max-width: 98%;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 20px 32px;
+    }
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .upload-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .upload-card:hover { border-color: var(--brand); }
+    .upload-card.loaded { border-color: #166534; }
+    .upload-card h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink); }
+    .upload-card p { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
+    .upload-status {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 5px;
+      background: var(--soft);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .upload-card.loaded .upload-status { background: var(--ok-bg); color: var(--ok-ink); }
+
+    .search-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .search-input-wrap {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0 12px;
+      background: var(--surface);
+    }
+    .search-input-wrap:focus-within { border-color: var(--brand); }
+    .search-input-wrap input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 13.5px;
+      padding: 9px 2px;
+      outline: none;
+      color: var(--ink);
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-outline { background: var(--surface); color: var(--ink); border-color: #cbd5e1; }
+    .btn-outline:hover { background: var(--soft); }
+    .btn-reset { background: var(--surface); color: var(--accent); border-color: #e5b8b8; }
+    .btn-reset:hover { background: #fdf2f2; }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field select, .field input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12.5px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .plant-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+    .hero-result {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--brand);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .hero-result.show { display: block; }
+    .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: baseline; }
+    .hero-price { font-size: 22px; font-weight: 800; color: var(--brand); }
+    .hero-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .kpi span { font-size: 11px; font-weight: 600; color: var(--muted); }
+    .kpi strong { display: block; font-size: 17px; font-weight: 700; color: var(--ink); margin-top: 4px; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .panel-head h2 { margin: 0; font-size: 13px; font-weight: 700; color: var(--brand); }
+    .top-scroll-wrap {
+      overflow-x: auto;
+      overflow-y: hidden;
+      height: 16px;
+      margin-bottom: 6px;
+      border-radius: 4px;
+    }
+    .top-scroll-inner {
+      height: 1px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      text-align: left;
+      padding: 9px 10px;
+      background: var(--soft);
+      color: var(--ink);
+      border-bottom: 1px solid #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    tr.latest-row td { background: #fffbeb; font-weight: 600; }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .pill-src { background: var(--soft); color: var(--brand); }
+    .pill-latest { background: var(--ok-bg); color: var(--ok-ink); margin-left: 4px; }
+    .acc-wrap { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; }
+    .acc-bar { width: 54px; height: 6px; background: var(--soft); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+    .acc-fill { height: 100%; background: var(--brand); }
+    .acc-fill.high { background: #166534; }
+    .acc-fill.mid { background: #b45309; }
+    .btn-copy {
+      background: var(--surface);
+      color: var(--brand);
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-copy:hover { background: var(--soft); border-color: var(--brand); }
+    .btn-copy.copied { background: var(--ok-bg); color: var(--ok-ink); border-color: #86efac; }
+
+    .bottom-system-header {
+      background: var(--surface);
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      padding: 11px 24px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    @media (max-width: 820px) { .upload-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-fallback">CIMORY</div>
+      <div class="brand-title">
+        <h1>ME2N Historical Price Search</h1>
+        <p>Pencarian Harga Historikal Terbaru (C11C13 &amp; C03) • Cimory Group</p>
+      </div>
+    </div>
+    <div class="meta-badges">
+      <div class="badge" id="badge-c11">C11C13: Belum diupload</div>
+      <div class="badge" id="badge-c03">C03: Belum diupload</div>
+      <div class="badge ok" id="badge-mode">Mode: Demo Sample (Siap Upload Harian)</div>
+      <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="showDetectedHeaders()">Cek Kolom</button>
+      <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="clearUploadedFiles()">Hapus File</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Upload Harian C11C13 & C03 -->
+    <section class="upload-grid">
+      <label class="upload-card" id="card-c11" for="file-c11">
+        <div>
+          <h3>📂 Upload Harian C11C13 (.xlsx / .xls / .csv)</h3>
+          <p>Klik untuk ganti/update data ME2N C11C13 hari ini</p>
+        </div>
+        <span class="upload-status" id="status-c11">Sample</span>
+        <input type="file" id="file-c11" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleUpload(event, 'C11C13')" />
+      </label>
+
+      <label class="upload-card" id="card-c03" for="file-c03">
+        <div>
+          <h3>📂 Upload Harian C03 (.xlsx / .xls / .csv)</h3>
+          <p>Klik untuk ganti/update data ME2N C03 hari ini</p>
+        </div>
+        <span class="upload-status" id="status-c03">Sample</span>
+        <input type="file" id="file-c03" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleUpload(event, 'C03')" />
+      </label>
+    </section>
+
+    <!-- Panel Pencarian Interaktif & Sort Plant -->
+    <section class="search-panel">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <span>🔎</span>
+          <input id="q-input" type="text" value="DS-2CD2063G2-LI(2U) Outdoor AcuSeek" placeholder="Ketik nama barang / material / PO (misal: DS-2CD2063G2-LI(2U) Outdoor AcuSeek)..." oninput="scheduleRender()" />
+        </div>
+        <button type="button" class="btn btn-primary" onclick="renderResults()">Cari</button>
+        <button type="button" class="btn btn-outline" onclick="exportFilteredExcel()">Export Hasil (.xlsx)</button>
+        <button type="button" class="btn btn-reset" onclick="resetSearchOnly()">↺ Reset Pencarian</button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="field">
+          <label>Acuan / Sort Prioritas Plant</label>
+          <select id="plant-sort" onchange="onPlantSortChange()">
+            <option value="ALL">Semua Plant (Default)</option>
+            <option value="1000">1000 (CMD HO)</option>
+            <option value="1001">1001 (CMD Sentul)</option>
+            <option value="1002">1002 (CMD Semarang)</option>
+            <option value="1003">1003 (CMD Pasuruan)</option>
+            <option value="4000">4000 (MSN)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Sumber File</label>
+          <select id="source-filter" onchange="renderResults()">
+            <option value="ALL">C11C13 + C03</option>
+            <option value="C11C13">C11C13 saja</option>
+            <option value="C03">C03 saja</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Urutkan Kolom</label>
+          <select id="sort-by" onchange="renderResults()">
+            <option value="date_desc">Tanggal Terbaru (Terbaru dulu)</option>
+            <option value="plant_ref">Prioritas Plant Acuan lalu Tanggal</option>
+            <option value="price_asc">Harga Terendah</option>
+            <option value="price_desc">Harga Tertinggi</option>
+            <option value="score_desc">Akurasi Tertinggi</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Vendor (Hanya Vendor Ini)</label>
+          <input id="vendor-filter" type="text" list="vendor-list" placeholder="Ketik nama vendor..." oninput="scheduleRender()" />
+          <datalist id="vendor-list"></datalist>
+        </div>
+      </div>
+
+      <div class="plant-chips" id="plant-chips">
+        <button type="button" class="chip active" data-plant="ALL">Semua Plant</button>
+        <button type="button" class="chip" data-plant="1000">1000 (CMD HO)</button>
+        <button type="button" class="chip" data-plant="1001">1001 (CMD Sentul)</button>
+        <button type="button" class="chip" data-plant="1002">1002 (CMD Semarang)</button>
+        <button type="button" class="chip" data-plant="1003">1003 (CMD Pasuruan)</button>
+        <button type="button" class="chip" data-plant="4000">4000 (MSN)</button>
+      </div>
+    </section>
+
+    <!-- Highlight Harga Terbaru -->
+    <section class="hero-result" id="hero-result">
+      <div class="hero-top">
+        <div>
+          <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;color:#93c5fd;font-weight:800;">Harga Historikal Terbaru</div>
+          <div id="hero-desc" style="font-size:17px;font-weight:800;margin-top:2px;">-</div>
+        </div>
+        <div class="hero-price" id="hero-price">Rp 0</div>
+      </div>
+      <div class="hero-meta" id="hero-meta">-</div>
+    </section>
+
+    <!-- KPI Ringkasan -->
+    <section class="kpi-grid">
+      <div class="kpi accent"><span>Harga Terbaru (Acuan Aktif)</span><strong id="kpi-latest">-</strong></div>
+      <div class="kpi"><span>Tanggal PO Terbaru</span><strong id="kpi-date">-</strong></div>
+      <div class="kpi"><span>Rata-rata / Min–Max</span><strong id="kpi-range">-</strong></div>
+      <div class="kpi"><span>Total Record Cocok</span><strong id="kpi-count">0</strong></div>
+    </section>
+
+    <!-- Tabel Hasil -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Hasil Pencarian Historikal ME2N</h2>
+        <span id="result-info" style="font-size:12px;color:var(--muted);font-weight:600;">-</span>
+      </div>
+      <div class="top-scroll-wrap" id="top-scroll">
+        <div class="top-scroll-inner" id="top-scroll-inner"></div>
+      </div>
+      <div class="table-wrap" id="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="setSort('date_desc')">Doc Date ↕</th>
+              <th onclick="setSort('plant_ref')">Plant ↕</th>
+              <th>Sumber</th>
+              <th>No PO</th>
+              <th>Material</th>
+              <th>Short Text / Deskripsi</th>
+              <th>Vendor</th>
+              <th>Qty</th>
+              <th onclick="setSort('price_asc')">Net Price ↕</th>
+              <th onclick="setSort('score_desc')">Akurasi ↕</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="bottom-system-header">
+    SYSTEM MADE BY JESSE WIDODO
+  </div>
+
+  <script>
+    const KEY_C11 = 'cimory_me2n_c11c13_v1';
+    const KEY_C03 = 'cimory_me2n_c03_v1';
+    const KEY_META = 'cimory_me2n_meta_v1';
+
+    const PLANT_LABELS = {
+      '1000': '1000 (CMD HO)',
+      '1001': '1001 (CMD Sentul)',
+      '1002': '1002 (CMD Semarang)',
+      '1003': '1003 (CMD Pasuruan)',
+      '4000': '4000 (MSN)'
+    };
+
+    const SAMPLE_ROWS = [
+      { source: 'C11C13', po: '4400008112', date: '2026-11-18', plant: '1001', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek 4mm', vendor: 'PT Mitra Solusi CCTV', qty: 4, price: 1485000 },
+      { source: 'C11C13', po: '4400007940', date: '2026-09-22', plant: '1000', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek', vendor: 'PT Mitra Solusi CCTV', qty: 6, price: 1520000 },
+      { source: 'C03',    po: '4500006210', date: '2026-10-05', plant: '1002', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek', vendor: 'CV Nusantara Security', qty: 2, price: 1510000 },
+      { source: 'C11C13', po: '4400007311', date: '2026-07-14', plant: '1003', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek', vendor: 'PT Mitra Solusi CCTV', qty: 8, price: 1495000 },
+      { source: 'C03',    po: '4500005988', date: '2026-08-29', plant: '4000', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek', vendor: 'PT Sentral IP Cam', qty: 5, price: 1540000 },
+      { source: 'C11C13', po: '4400006890', date: '2026-05-11', plant: '1001', material: 'NVR-HIK-7604', desc: 'NVR Hikvision DS-7604NI-Q1-4P PoE', vendor: 'PT Mitra Solusi CCTV', qty: 2, price: 1850000 }
+    ];
+
+    const DB_NAME = 'cimory_me2n_db_v1';
+    const STORE_NAME = 'files';
+
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('IndexedDB tidak tersedia'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbGet(key) {
+      try {
+        const db = await openIDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get(key);
+          req.onsuccess = () => resolve(req.result ?? null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function idbSet(key, val) {
+      const db = await openIDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const req = tx.objectStore(STORE_NAME).put(val, key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbDelete(key) {
+      try {
+        const db = await openIDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const req = tx.objectStore(STORE_NAME).delete(key);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      } catch (_) {}
+    }
+
+    let dataC11 = null;
+    let dataC03 = null;
+    let metaInfo = {};
+    let activePlantChip = 'ALL';
+    let lastFiltered = [];
+
+    function formatIDR(val) {
+      return 'Rp ' + Number(val || 0).toLocaleString('id-ID');
+    }
+
+    function normHeader(h) {
+      return String(h || '')
+        .toLowerCase()
+        .replace(/[\u00a0\r\n]+/g, ' ')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function pickField(row, candidates) {
+      const keys = Object.keys(row);
+      const normMap = keys.map(k => ({ k, n: normHeader(k) }));
+      for (const c of candidates) {
+        const normC = normHeader(c);
+        const exact = normMap.find(x => x.n === normC && row[x.k] !== '' && row[x.k] !== null && row[x.k] !== undefined);
+        if (exact) return row[exact.k];
+      }
+      for (const c of candidates) {
+        const normC = normHeader(c);
+        if (normC.length < 4) continue;
+        const partial = normMap.find(x => x.n.includes(normC) && row[x.k] !== '' && row[x.k] !== null && row[x.k] !== undefined);
+        if (partial) return row[partial.k];
+      }
+      return '';
+    }
+
+    function parseDate(val) {
+      if (!val) return '';
+      if (typeof val === 'number') {
+        const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+        return d.toISOString().slice(0, 10);
+      }
+      const s = String(val).trim();
+      const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (dmy) {
+        const dd = dmy[1].padStart(2, '0');
+        const mm = dmy[2].padStart(2, '0');
+        return `${dmy[3]}-${mm}-${dd}`;
+      }
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+      return s;
+    }
+
+    function parseNumber(val) {
+      if (typeof val === 'number') return val;
+      const cleaned = String(val || '0').replace(/[^0-9.-]/g, '');
+      const n = parseFloat(cleaned);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function handleUpload(evt, sourceName) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+          let headerRowIdx = 0;
+          const markers = ['purchasing document', 'document date', 'short text', 'supplier', 'vendor', 'net price', 'plant'];
+          for (let r = 0; r < Math.min(matrix.length, 15); r++) {
+            const joined = (matrix[r] || []).map(v => normHeader(v)).join(' ');
+            const hits = markers.filter(m => joined.includes(normHeader(m))).length;
+            if (hits >= 2) { headerRowIdx = r; break; }
+          }
+          const raw = XLSX.utils.sheet_to_json(ws, { range: headerRowIdx, defval: '' });
+          lastDetectedHeaders[sourceName] = raw.length ? Object.keys(raw[0]) : [];
+
+          const keys = raw.length ? Object.keys(raw[0]) : [];
+          const rows = raw.map(r => {
+            let vendorVal = pickField(r, [
+              'Supplier/Supplying Plant',
+              'Supplier / Supplying Plant',
+              'Supplier/Supplying',
+              'Supplying Plant',
+              'Supplier',
+              'Vendor',
+              'Vendor Name',
+              'Supplier Name',
+              'Name 1',
+              'Lifnr'
+            ]);
+            if (!vendorVal) {
+              const supKey = keys.find(k => {
+                const nk = normHeader(k);
+                return nk.includes('supplier') || nk.includes('vendor') || nk.includes('lifnr');
+              });
+              if (supKey) vendorVal = r[supKey];
+            }
+            if (!vendorVal && keys.length >= 8) {
+              // Fallback khusus struktur ME2N: kolom ke-8 (index 7 / kolom H) bila header terpotong
+              const hKey = keys.find(k => /supplier|vendor|lifnr/i.test(k)) || keys[7];
+              if (hKey && !/price|qty|quantity|order|currency|curr|net/i.test(hKey)) {
+                vendorVal = r[hKey];
+              }
+            }
+            const rawPrice = parseNumber(pickField(r, ['Net Price', 'Price', 'Harga', 'Netpr', 'Unit Price']));
+            const rawPriceUnit = parseNumber(pickField(r, ['Price unit', 'Price Unit', 'Peinh']) || 1) || 1;
+            const unitPrice = rawPrice / rawPriceUnit;
+            return {
+              source: sourceName,
+              po: String(pickField(r, ['Purchasing Document', 'PO', 'No PO', 'Ebeln', 'Document Number'])).trim(),
+              date: parseDate(pickField(r, ['Document Date', 'Doc Date', 'Posting Date', 'Bedat', 'Date'])),
+              plant: String(pickField(r, ['Plant', 'Werks'])).trim(),
+              material: String(pickField(r, ['Material', 'Matnr', 'Kode Material'])).trim(),
+              desc: String(pickField(r, ['Short Text', 'Description', 'Txz01', 'Material Description'])).trim(),
+              vendor: String(vendorVal || '').trim(),
+              qty: parseNumber(pickField(r, ['Order Quantity', 'Qty', 'Quantity', 'Menge']) || 1),
+              priceUnit: rawPriceUnit,
+              rawNetPrice: rawPrice,
+              price: unitPrice
+            };
+          }).filter(r => r.desc || r.material || r.po);
+
+          (async () => {
+            if (sourceName === 'C11C13') {
+              dataC11 = rows;
+              await idbSet(KEY_C11, rows);
+              metaInfo.c11 = `${file.name} (${rows.length} baris)`;
+            } else {
+              dataC03 = rows;
+              await idbSet(KEY_C03, rows);
+              metaInfo.c03 = `${file.name} (${rows.length} baris)`;
+            }
+            await idbSet(KEY_META, metaInfo);
+            rebuildIndex();
+            updateUploadBadges();
+            renderResults();
+            const sampleV = (rows.find(x => x.vendor) || {}).vendor || '(kosong)'; alert(`Berhasil upload ${sourceName}: ${rows.length} baris.\nContoh vendor: ${sampleV}`);
+          })().catch(err => alert('Gagal menyimpan ke IndexedDB: ' + err.message));
+        } catch (err) {
+          alert('Gagal membaca file ' + sourceName + ': ' + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function updateUploadBadges() {
+      const c11Card = document.getElementById('card-c11');
+      const c03Card = document.getElementById('card-c03');
+      const b11 = document.getElementById('badge-c11');
+      const b03 = document.getElementById('badge-c03');
+      const s11 = document.getElementById('status-c11');
+      const s03 = document.getElementById('status-c03');
+      const mode = document.getElementById('badge-mode');
+
+      if (dataC11 && dataC11.length) {
+        c11Card.classList.add('loaded');
+        b11.textContent = 'C11C13: ' + (metaInfo.c11 || dataC11.length + ' baris');
+        s11.textContent = dataC11.length + ' baris';
+      } else {
+        c11Card.classList.remove('loaded');
+        b11.textContent = 'C11C13: Sample aktif';
+        s11.textContent = 'Sample';
+      }
+
+      if (dataC03 && dataC03.length) {
+        c03Card.classList.add('loaded');
+        b03.textContent = 'C03: ' + (metaInfo.c03 || dataC03.length + ' baris');
+        s03.textContent = dataC03.length + ' baris';
+      } else {
+        c03Card.classList.remove('loaded');
+        b03.textContent = 'C03: Sample aktif';
+        s03.textContent = 'Sample';
+      }
+
+      const hasReal = (dataC11 && dataC11.length) || (dataC03 && dataC03.length);
+      mode.textContent = hasReal ? 'Mode: Data Upload Harian Aktif' : 'Mode: Demo Sample (Siap Upload Harian)';
+    }
+
+    function getCombinedData() {
+      const hasReal = (dataC11 && dataC11.length) || (dataC03 && dataC03.length);
+      if (!hasReal) return SAMPLE_ROWS.slice();
+      return [
+        ...(dataC11 || []),
+        ...(dataC03 || [])
+      ];
+    }
+
+    function onPlantSortChange() {
+      const val = document.getElementById('plant-sort').value;
+      activePlantChip = val;
+      document.querySelectorAll('#plant-chips .chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.plant === val);
+      });
+      if (val !== 'ALL') {
+        document.getElementById('sort-by').value = 'plant_ref';
+      }
+      renderResults();
+    }
+
+    document.querySelectorAll('#plant-chips .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const p = chip.dataset.plant;
+        activePlantChip = p;
+        document.getElementById('plant-sort').value = p;
+        document.querySelectorAll('#plant-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.plant === p));
+        renderResults();
+      });
+    });
+
+    function setSort(mode) {
+      document.getElementById('sort-by').value = mode;
+      renderResults();
+    }
+
+    let indexedCache = null;
+    let searchTimer = null;
+    let showAllRows = false;
+
+    function rebuildIndex() {
+      const base = getCombinedData();
+      const vendorSet = new Set();
+      indexedCache = base.map(r => {
+        const desc = String(r.desc || '');
+        const mat = String(r.material || '');
+        const po = String(r.po || '');
+        const vendor = String(r.vendor || '').trim();
+        if (vendor) vendorSet.add(vendor);
+        const plant = String(r.plant || '');
+        const hay = (desc + ' ' + mat + ' ' + po + ' ' + vendor + ' ' + plant).toLowerCase();
+        const words = hay.split(/[^a-z0-9]+/).filter(Boolean);
+        return {
+          ...r,
+          vendor,
+          _descL: desc.toLowerCase(),
+          _vendorL: vendor.toLowerCase(),
+          _vendorWords: vendor.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean),
+          _hay: hay,
+          _words: words,
+          _dateKey: String(r.date || '')
+        };
+      });
+      const dl = document.getElementById('vendor-list');
+      if (dl) {
+        const sortedVendors = Array.from(vendorSet).sort((a, b) => a.localeCompare(b));
+        dl.innerHTML = sortedVendors.slice(0, 500).map(v => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
+      }
+    }
+
+    function computeAccuracy(row, q, tokens) {
+      if (!q) return 100;
+      let score = 0;
+      if (row._descL.includes(q)) score += 45;
+      else if (row._hay.includes(q)) score += 30;
+
+      let matched = 0;
+      for (const tok of tokens) {
+        if (row._hay.includes(tok)) {
+          matched += 1;
+          score += row._words.some(w => w.startsWith(tok)) ? 14 : 9;
+        } else if (tok.length >= 3 && row._words.some(w => w.includes(tok.slice(0, Math.max(3, tok.length - 1))))) {
+          matched += 0.5;
+          score += 5;
+        }
+      }
+      const coverage = tokens.length ? (matched / tokens.length) : 1;
+      const pct = Math.min(100, Math.max(15, Math.round(coverage * 78 + Math.min(22, score * 0.35))));
+      return pct;
+    }
+
+    function scheduleRender() {
+      showAllRows = false;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(renderResults, 20);
+    }
+
+    function renderResults() {
+      if (!indexedCache) rebuildIndex();
+      const t0 = performance.now();
+
+      const q = (document.getElementById('q-input').value || '').trim().toLowerCase();
+      const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+      const vendorQ = (document.getElementById('vendor-filter').value || '').trim().toLowerCase();
+      const srcFilter = document.getElementById('source-filter').value;
+      const plantRef = document.getElementById('plant-sort').value;
+      const sortBy = document.getElementById('sort-by').value;
+
+      const scored = [];
+      for (let i = 0; i < indexedCache.length; i++) {
+        const r = indexedCache[i];
+        if (srcFilter !== 'ALL' && r.source !== srcFilter) continue;
+        if (activePlantChip !== 'ALL' && r.plant !== activePlantChip) continue;
+        if (vendorQ) {
+          if (!r._vendorL) continue;
+          const vTokens = vendorQ.split(/\s+/).filter(Boolean);
+          const vMatch = r._vendorL.includes(vendorQ) || vTokens.every(vt => r._vendorL.includes(vt) || r._vendorWords.some(vw => vw.startsWith(vt)));
+          if (!vMatch) continue;
+        }
+
+        let acc = 100;
+        if (tokens.length) {
+          // Ketat: SEMUA kata yang diketik harus ada (mis. "ac gree" wajib mengandung "ac" DAN "gree")
+          const allMatch = tokens.every(tok => {
+            if (tok.length <= 2) {
+              return r._words.some(w => w === tok || w.startsWith(tok));
+            }
+            return r._hay.includes(tok) || r._words.some(w => w.startsWith(tok));
+          });
+          if (!allMatch) continue;
+          acc = computeAccuracy(r, q, tokens);
+        }
+        scored.push({ r, acc });
+      }
+
+      // Tentukan record terbaru secara tanggal
+      let latestRow = null;
+      for (let i = 0; i < scored.length; i++) {
+        if (!latestRow || scored[i].r._dateKey > latestRow._dateKey) {
+          latestRow = scored[i].r;
+        }
+      }
+
+      if (sortBy === 'score_desc') {
+        scored.sort((a, b) => (b.acc - a.acc) || b.r._dateKey.localeCompare(a.r._dateKey));
+      } else if (sortBy === 'plant_ref' && plantRef !== 'ALL') {
+        scored.sort((a, b) => {
+          const am = a.r.plant === plantRef ? 0 : 1;
+          const bm = b.r.plant === plantRef ? 0 : 1;
+          if (am !== bm) return am - bm;
+          return (b.acc - a.acc) || b.r._dateKey.localeCompare(a.r._dateKey);
+        });
+      } else if (sortBy === 'price_asc') {
+        scored.sort((a, b) => (a.r.price || 0) - (b.r.price || 0));
+      } else if (sortBy === 'price_desc') {
+        scored.sort((a, b) => (b.r.price || 0) - (a.r.price || 0));
+      } else {
+        scored.sort((a, b) => b.r._dateKey.localeCompare(a.r._dateKey) || (b.acc - a.acc));
+      }
+
+      lastFiltered = scored.map(x => ({ ...x.r, accuracy: x.acc }));
+
+      // Acuan KPI terbaru
+      let anchor = null;
+      if (plantRef !== 'ALL') {
+        for (const item of scored) {
+          if (item.r.plant === plantRef && (!anchor || item.r._dateKey > anchor._dateKey)) anchor = item.r;
+        }
+      }
+      if (!anchor) anchor = latestRow;
+
+      const hero = document.getElementById('hero-result');
+      if (anchor) {
+        hero.classList.add('show');
+        document.getElementById('hero-desc').textContent = anchor.desc || anchor.material || anchor.po;
+        document.getElementById('hero-price').textContent = formatIDR(anchor.price);
+        document.getElementById('hero-meta').textContent =
+          `Tanggal: ${anchor.date || '-'} • Plant: ${PLANT_LABELS[anchor.plant] || anchor.plant || '-'} • Sumber: ${anchor.source} • PO: ${anchor.po || '-'} • Vendor: ${anchor.vendor || '-'}`;
+        document.getElementById('kpi-latest').textContent = formatIDR(anchor.price);
+        document.getElementById('kpi-date').textContent = anchor.date || '-';
+      } else {
+        hero.classList.remove('show');
+        document.getElementById('kpi-latest').textContent = '-';
+        document.getElementById('kpi-date').textContent = '-';
+      }
+
+      if (scored.length) {
+        let minP = Infinity, maxP = -Infinity;
+        for (const item of scored) {
+          const p = item.r.price || 0;
+          if (p < minP) minP = p;
+          if (p > maxP) maxP = p;
+        }
+        document.getElementById('kpi-range').textContent = `${formatIDR(minP)} – ${formatIDR(maxP)}`;
+      } else {
+        document.getElementById('kpi-range').textContent = '-';
+      }
+      document.getElementById('kpi-count').textContent = scored.length;
+
+      const elapsed = Math.max(1, Math.round(performance.now() - t0));
+      const limit = showAllRows ? scored.length : Math.min(scored.length, 150);
+      const vendorNote = vendorQ ? ` • Vendor: "${document.getElementById('vendor-filter').value.trim()}"` : '';
+      document.getElementById('result-info').textContent =
+        `Acuan Plant: ${plantRef === 'ALL' ? 'Semua Plant' : (PLANT_LABELS[plantRef] || plantRef)}${vendorNote} • Tampil ${limit} dari ${scored.length} hasil (${elapsed} ms)`;
+
+      const tbody = document.getElementById('results-body');
+      if (!scored.length) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:#64748b;padding:22px;">Tidak ada data historikal yang cocok dengan pencarian/filter ini.</td></tr>`;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < limit; i++) {
+        const { r, acc } = scored[i];
+        const isLatest = latestRow && r.po === latestRow.po && r.date === latestRow.date && r.plant === latestRow.plant;
+        const cls = acc >= 80 ? 'high' : (acc >= 50 ? 'mid' : '');
+        const tr = document.createElement('tr');
+        if (isLatest) tr.className = 'latest-row';
+        tr.innerHTML = `
+          <td>${r.date || '-'} ${isLatest ? '<span class="pill pill-latest">TERBARU</span>' : ''}</td>
+          <td>${PLANT_LABELS[r.plant] || r.plant || '-'}</td>
+          <td><span class="pill pill-src">${r.source}</span></td>
+          <td><b>${r.po || '-'}</b></td>
+          <td>${r.material || '-'}</td>
+          <td>${r.desc || '-'}</td>
+          <td>${r.vendor || '-'}</td>
+          <td>${r.qty || 0}</td>
+          <td><b>${formatIDR(r.price)}</b>${(r.priceUnit && r.priceUnit > 1) ? ` <span style="font-size:10.5px;color:#64748b;">(/ ${r.priceUnit})</span>` : ''}</td>
+          <td><span class="acc-wrap"><span class="acc-bar"><span class="acc-fill ${cls}" style="width:${acc}%"></span></span>${acc}%</span></td>
+          <td><button type="button" class="btn-copy" onclick="copyRow(${i}, this)">Copy</button></td>
+        `;
+        frag.appendChild(tr);
+      }
+      if (!showAllRows && scored.length > 150) {
+        const moreTr = document.createElement('tr');
+        moreTr.innerHTML = `<td colspan="11" style="text-align:center;padding:10px;"><button type="button" class="btn btn-outline" onclick="showAllRows=true;renderResults();">Tampilkan semua ${scored.length} hasil</button></td>`;
+        frag.appendChild(moreTr);
+      }
+      tbody.innerHTML = '';
+      tbody.appendChild(frag);
+      syncTopScrollbar();
+    }
+
+    function syncTopScrollbar() {
+      const topScroll = document.getElementById('top-scroll');
+      const topInner = document.getElementById('top-scroll-inner');
+      const tableScroll = document.getElementById('table-scroll');
+      if (!topScroll || !topInner || !tableScroll) return;
+      const tbl = tableScroll.querySelector('table');
+      topInner.style.width = (tbl ? tbl.scrollWidth : tableScroll.scrollWidth) + 'px';
+      if (!topScroll.dataset.bound) {
+        topScroll.dataset.bound = '1';
+        let syncing = false;
+        topScroll.addEventListener('scroll', () => {
+          if (syncing) return;
+          syncing = true;
+          tableScroll.scrollLeft = topScroll.scrollLeft;
+          syncing = false;
+        });
+        tableScroll.addEventListener('scroll', () => {
+          if (syncing) return;
+          syncing = true;
+          topScroll.scrollLeft = tableScroll.scrollLeft;
+          syncing = false;
+        });
+        window.addEventListener('resize', () => {
+          const t = tableScroll.querySelector('table');
+          topInner.style.width = (t ? t.scrollWidth : tableScroll.scrollWidth) + 'px';
+        });
+      }
+    }
+
+    function stripVendorCode(vendor) {
+      const s = String(vendor || '').trim();
+      if (!s) return '-';
+      const cleaned = s.replace(/^\d{6,}\s+/, '').trim();
+      return cleaned || s;
+    }
+
+    function copyRow(idx, btn) {
+      const r = lastFiltered[idx];
+      if (!r) return;
+      const unitPrice = (r.priceUnit && r.priceUnit > 1) ? (r.rawNetPrice / r.priceUnit) : r.price;
+      const text = [
+        r.po || '-',
+        stripVendorCode(r.vendor),
+        r.date || '-',
+        formatIDR(unitPrice)
+      ].join('\n');
+
+      const done = () => {
+        if (btn) {
+          const prev = btn.textContent;
+          btn.textContent = 'Copied';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = prev;
+            btn.classList.remove('copied');
+          }, 1200);
+        }
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      if (cb) cb();
+    }
+
+    function exportFilteredExcel() {
+      if (!lastFiltered.length) {
+        alert('Tidak ada data untuk di-export.');
+        return;
+      }
+      const ws = XLSX.utils.json_to_sheet(lastFiltered.map((r, i) => ({
+        No: i + 1,
+        'Doc Date': r.date,
+        Plant: PLANT_LABELS[r.plant] || r.plant,
+        Sumber: r.source,
+        'No PO': r.po,
+        Material: r.material,
+        'Short Text': r.desc,
+        Vendor: r.vendor,
+        Qty: r.qty,
+        'Net Price': r.price
+      })));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'ME2N_Search');
+      XLSX.writeFile(wb, `ME2N_Search_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    function resetSearchOnly() {
+      document.getElementById('q-input').value = '';
+      document.getElementById('vendor-filter').value = '';
+      document.getElementById('source-filter').value = 'ALL';
+      document.getElementById('plant-sort').value = 'ALL';
+      document.getElementById('sort-by').value = 'date_desc';
+      activePlantChip = 'ALL';
+      document.querySelectorAll('#plant-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.plant === 'ALL'));
+      renderResults();
+      document.getElementById('q-input').focus();
+    }
+
+    let lastDetectedHeaders = { C11C13: [], C03: [] };
+    function showDetectedHeaders() {
+      alert(
+        'Header terdeteksi:\n' +
+        'C11C13: ' + (lastDetectedHeaders.C11C13.join(', ') || '(belum upload di sesi ini)') + '\n\n' +
+        'C03: ' + (lastDetectedHeaders.C03.join(', ') || '(belum upload di sesi ini)')
+      );
+    }
+
+    async function clearUploadedFiles() {
+      if (!confirm('Hapus file upload C11C13 & C03 yang tersimpan di browser?')) return;
+      await idbDelete(KEY_C11);
+      await idbDelete(KEY_C03);
+      await idbDelete(KEY_META);
+      try { localStorage.removeItem(KEY_C11); localStorage.removeItem(KEY_C03); localStorage.removeItem(KEY_META); } catch (_) {}
+      dataC11 = null;
+      dataC03 = null;
+      metaInfo = {};
+      document.getElementById('file-c11').value = '';
+      document.getElementById('file-c03').value = '';
+      rebuildIndex();
+      updateUploadBadges();
+      renderResults();
+    }
+
+    (async function initStore() {
+      dataC11 = (await idbGet(KEY_C11)) || (() => { try { return JSON.parse(localStorage.getItem(KEY_C11) || 'null'); } catch (_) { return null; } })();
+      dataC03 = (await idbGet(KEY_C03)) || (() => { try { return JSON.parse(localStorage.getItem(KEY_C03) || 'null'); } catch (_) { return null; } })();
+      metaInfo = (await idbGet(KEY_META)) || (() => { try { return JSON.parse(localStorage.getItem(KEY_META) || '{}'); } catch (_) { return {}; } })();
+      rebuildIndex();
+      updateUploadBadges();
+      renderResults();
+      const allRows = getCombinedData();
+      const hasVendor = allRows.some(r => String(r.vendor || '').trim() !== '');
+      if (allRows.length > 0 && !hasVendor) {
+        const info = document.getElementById('result-info');
+        if (info) info.textContent += ' • Catatan: Vendor kosong di cache lama, klik Hapus File lalu upload ulang C11C13 & C03.';
+      }
+    })();
+  </script>
+</body>
+</html>
