@@ -347,6 +347,179 @@
     .auth-error.show { display: block; }
     .auth-submit { width: 100%; padding: 11px 14px; font-size: 13.5px; }
     body.locked { overflow: hidden; }
+
+    /* Smooth micro-interactions & animations */
+    .btn, .chip, .upload-card, .badge, .kpi, .panel, .search-panel, .hero-result {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.2s ease,
+                  background-color 0.2s ease,
+                  opacity 0.2s ease;
+    }
+    .btn:active, .chip:active, .btn-copy:active { transform: scale(0.97); }
+    .upload-card:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(19, 41, 75, 0.08); }
+    tbody tr { transition: background-color 0.16s ease, transform 0.16s ease; cursor: pointer; }
+    tbody tr:hover td { background: #f1f5f9 !important; }
+    tbody tr.selected-row td { background: #e8eef7 !important; box-shadow: inset 3px 0 0 var(--brand); }
+    tbody tr.latest-row.selected-row td { background: #fef3c7 !important; box-shadow: inset 3px 0 0 #b45309; }
+
+    .auth-gate {
+      opacity: 1;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
+      visibility: visible;
+    }
+    .auth-gate.hidden {
+      display: flex !important;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .auth-card {
+      animation: cardPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes cardPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Slide-over Detail Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.26s ease, visibility 0.26s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; visibility: visible; }
+
+    .detail-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(520px, 96vw);
+      z-index: 9600;
+      background: var(--surface);
+      border-left: 1px solid var(--line);
+      box-shadow: -18px 0 48px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .detail-drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    }
+    .drawer-head h2 { margin: 0; font-size: 16px; color: var(--brand); font-weight: 800; }
+    .drawer-head p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+    .drawer-close {
+      border: 1px solid #cbd5e1;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 7px;
+      width: 34px;
+      height: 34px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .drawer-close:hover { background: var(--soft); }
+
+    .drawer-actions-bar {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--line);
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-po-copy {
+      background: var(--brand);
+      color: #fff;
+      border: 1px solid var(--brand);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-po-copy.copied { background: var(--ok-ink); border-color: var(--ok-ink); }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px 28px;
+    }
+    .drawer-price-box {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--brand);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .drawer-price-box .lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .drawer-price-box .val { font-size: 23px; font-weight: 800; color: var(--brand); margin-top: 2px; }
+    .drawer-price-box .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .detail-item {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px 12px;
+      background: var(--surface);
+    }
+    .detail-item.full { grid-column: 1 / -1; }
+    .detail-item .k { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .detail-item .v { font-size: 13px; font-weight: 600; color: var(--ink); margin-top: 4px; word-break: break-word; }
+
+    /* Toast notification */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9900;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
   </style>
 </head>
 <body class="locked">
@@ -514,6 +687,23 @@
     </section>
   </main>
 
+    <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDetailDrawer()"></div>
+  <aside class="detail-drawer" id="detail-drawer" aria-hidden="true" role="dialog" aria-label="Detail Row ME2N">
+    <div class="drawer-head">
+      <div>
+        <h2 id="drawer-title">Detail PO</h2>
+        <p id="drawer-subtitle">Informasi lengkap baris ME2N terpilih</p>
+      </div>
+      <button type="button" class="drawer-close" onclick="closeDetailDrawer()" aria-label="Tutup">✕</button>
+    </div>
+    <div class="drawer-actions-bar">
+      <button type="button" class="btn-po-copy" id="drawer-copy-po" onclick="copySelectedPO(this)">📋 Copy No PO</button>
+      <button type="button" class="btn btn-outline" style="padding:7px 11px;font-size:12px;" onclick="copySelectedSummary(this)">Copy Ringkasan</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+  <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+
   <div class="bottom-system-header">SYSTEM MADE BY JESSE WIDODO</div>
 
   <script>
@@ -590,7 +780,7 @@
 
     let dataC11 = null, dataC03 = null, metaInfo = {}, activePlantChip = 'ALL', lastFiltered = [];
     let lastDetectedHeaders = { C11C13: [], C03: [] };
-    let indexedCache = null, searchTimer = null, showAllRows = false;
+    let indexedCache = null, searchTimer = null, showAllRows = false, selectedRowIdx = -1;
 
     function formatIDR(val) { return 'Rp ' + Number(val || 0).toLocaleString('id-ID'); }
     function normHeader(h) { return String(h || '').toLowerCase().replace(/[\u00a0\r\n]+/g, ' ').replace(/[^a-z0-9]/g, ''); }
@@ -840,18 +1030,27 @@
         const cls = acc >= 80 ? 'high' : (acc >= 50 ? 'mid' : '');
         const tr = document.createElement('tr');
         if (isLatest) tr.className = 'latest-row';
+        tr.dataset.rowIdx = String(i);
+        if (selectedRowIdx === i) tr.classList.add('selected-row');
+        tr.addEventListener('click', (ev) => {
+          if (ev.target.closest('button')) return;
+          openDetailDrawer(i);
+        });
         tr.innerHTML = `
-          <td>${r.date || '-'} ${isLatest ? '<span class="pill pill-latest">TERBARU</span>' : ''}</td>
-          <td>${PLANT_LABELS[r.plant] || r.plant || '-'}</td>
-          <td><span class="pill pill-src">${r.source}</span></td>
-          <td><b>${r.po || '-'}</b></td>
-          <td>${r.material || '-'}</td>
-          <td>${r.desc || '-'}</td>
-          <td>${r.vendor || '-'}</td>
-          <td>${r.qty || 0}</td>
-          <td><b>${formatIDR(r.price)}</b></td>
+          <td>${escapeHtml(r.date || '-')} ${isLatest ? '<span class="pill pill-latest">TERBARU</span>' : ''}</td>
+          <td>${escapeHtml(PLANT_LABELS[r.plant] || r.plant || '-')}</td>
+          <td><span class="pill pill-src">${escapeHtml(r.source || '-')}</span></td>
+          <td><b>${escapeHtml(r.po || '-')}</b></td>
+          <td>${escapeHtml(r.material || '-')}</td>
+          <td>${escapeHtml(r.desc || '-')}</td>
+          <td>${escapeHtml(r.vendor || '-')}</td>
+          <td>${escapeHtml(r.qty || 0)}</td>
+          <td><b>${escapeHtml(formatIDR(r.price))}</b></td>
           <td><span class="acc-wrap"><span class="acc-bar"><span class="acc-fill ${cls}" style="width:${acc}%"></span></span>${acc}%</span></td>
-          <td><button type="button" class="btn-copy" onclick="copyRow(${i}, this)">Copy</button></td>
+          <td style="display:flex;gap:5px;">
+            <button type="button" class="btn-copy" onclick="copyPOOnly(${i}, this)" title="Copy No PO saja">PO</button>
+            <button type="button" class="btn-copy" onclick="copyRow(${i}, this)">Copy</button>
+          </td>
         `;
         frag.appendChild(tr);
       }
@@ -875,6 +1074,156 @@
       }
     }
 
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      if (!wrap) return;
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      requestAnimationFrame(() => el.classList.add('show'));
+      setTimeout(() => {
+        el.classList.remove('show');
+        setTimeout(() => el.remove(), 240);
+      }, 1800);
+    }
+
+    async function writeClipboardSafe(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (_) { return false; }
+    }
+
+    function highlightSelectedRow() {
+      document.querySelectorAll('#results-body tr').forEach(tr => {
+        tr.classList.toggle('selected-row', Number(tr.dataset.rowIdx) === selectedRowIdx);
+      });
+    }
+
+    async function copyPOOnly(idx, btn) {
+      const r = lastFiltered[idx];
+      if (!r) return;
+      selectedRowIdx = idx;
+      highlightSelectedRow();
+      const poText = String(r.po || '').trim();
+      if (!poText || poText === '-') return showToast('No PO kosong');
+      const ok = await writeClipboardSafe(poText);
+      if (btn) {
+        const prev = btn.textContent;
+        btn.textContent = ok ? 'PO ✓' : 'Gagal';
+        btn.classList.toggle('copied', ok);
+        setTimeout(() => { btn.textContent = prev; btn.classList.remove('copied'); }, 1200);
+      }
+      showToast(ok ? `No PO tersalin: ${poText}` : 'Gagal menyalin No PO');
+    }
+
+    async function copySelectedPO(btn) {
+      if (selectedRowIdx < 0 || !lastFiltered[selectedRowIdx]) return;
+      await copyPOOnly(selectedRowIdx, btn);
+    }
+
+    async function copySelectedSummary(btn) {
+      const r = lastFiltered[selectedRowIdx];
+      if (!r) return;
+      const text = [r.po || '-', (r.vendor || '-').replace(/^\d{6,}\s+/, '').trim(), r.date || '-', formatIDR(r.price)].join('\n');
+      const ok = await writeClipboardSafe(text);
+      if (btn) {
+        const prev = btn.textContent;
+        btn.textContent = ok ? 'Copied ✓' : 'Gagal';
+        setTimeout(() => { btn.textContent = prev; }, 1200);
+      }
+      showToast(ok ? 'Ringkasan PO tersalin' : 'Gagal menyalin');
+    }
+
+    function openDetailDrawer(idx) {
+      const r = lastFiltered[idx];
+      if (!r) return;
+      selectedRowIdx = idx;
+      highlightSelectedRow();
+
+      const drawer = document.getElementById('detail-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      const body = document.getElementById('drawer-body');
+
+      document.getElementById('drawer-title').textContent = `PO ${r.po || '-'}`;
+      document.getElementById('drawer-subtitle').textContent = `${r.source || '-'} • ${PLANT_LABELS[r.plant] || r.plant || '-'} • ${r.date || '-'}`;
+
+      const rawPriceInfo = (r.priceUnit && r.priceUnit > 1)
+        ? `Raw Net Price: ${formatIDR(r.rawNetPrice)} per ${r.priceUnit} unit`
+        : 'Harga per 1 unit';
+
+      const fields = [
+        ['No PO', r.po || '-'],
+        ['Sumber File', r.source || '-'],
+        ['Doc Date', r.date || '-'],
+        ['Plant', PLANT_LABELS[r.plant] || r.plant || '-'],
+        ['Material', r.material || '-'],
+        ['Order Quantity', r.qty ?? 0],
+        ['Akurasi Pencarian', `${r.accuracy ?? 100}%`],
+        ['Price Unit', r.priceUnit || 1],
+        ['Vendor / Supplier', r.vendor || '-', true],
+        ['Short Text / Deskripsi', r.desc || '-', true]
+      ];
+
+      body.innerHTML = `
+        <div class="drawer-price-box">
+          <div class="lbl">Net Price (Normalized)</div>
+          <div class="val">${escapeHtml(formatIDR(r.price))}</div>
+          <div class="sub">${escapeHtml(rawPriceInfo)}</div>
+        </div>
+        <div class="detail-grid">
+          ${fields.map(([k, v, full]) => `
+            <div class="detail-item ${full ? 'full' : ''}">
+              <div class="k">${escapeHtml(k)}</div>
+              <div class="v">${escapeHtml(v)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      backdrop.classList.add('open');
+      drawer.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeDetailDrawer() {
+      const drawer = document.getElementById('detail-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (drawer) {
+        drawer.classList.remove('open');
+        drawer.setAttribute('aria-hidden', 'true');
+      }
+      if (backdrop) backdrop.classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDetailDrawer();
+    });
+
     function copyRow(idx, btn) {
       const r = lastFiltered[idx];
       if (!r) return;
@@ -886,7 +1235,7 @@
         btn.classList.add('copied');
         setTimeout(() => { btn.textContent = prev; btn.classList.remove('copied'); }, 1200);
       };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => {});
+      writeClipboardSafe(text).then((ok) => { if (ok) { done(); showToast('Detail baris tersalin'); } });
     }
 
     function exportFilteredExcel() {
@@ -953,7 +1302,7 @@
       const h = await sha256Hex(u + ':' + p);
       if (h === AUTH_EXPECTED_HASH) {
         errEl.classList.remove('show');
-        sessionStorage.setItem(AUTH_SESSION_KEY, h);
+        try { sessionStorage.setItem(AUTH_SESSION_KEY, h); } catch (_) {}
         document.getElementById('auth-pass').value = '';
         applyAuthState(true);
       } else {
@@ -962,14 +1311,14 @@
     }
 
     function logoutSession() {
-      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {}
       document.getElementById('auth-pass').value = '';
       document.getElementById('auth-error').classList.remove('show');
       applyAuthState(false);
     }
 
     (function initAuth() {
-      applyAuthState(sessionStorage.getItem(AUTH_SESSION_KEY) === AUTH_EXPECTED_HASH);
+      let saved = ''; try { saved = sessionStorage.getItem(AUTH_SESSION_KEY) || ''; } catch (_) {} applyAuthState(saved === AUTH_EXPECTED_HASH);
     })();
   </script>
 </body>
