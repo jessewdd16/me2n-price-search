@@ -520,12 +520,97 @@
       }
     }
 
+
+    .brand-logo-img {
+      height: 34px;
+      max-width: 132px;
+      object-fit: contain;
+      border-radius: 6px;
+      display: none;
+    }
+    .brand-logo-img.show { display: block; }
+    .auth-logo-img {
+      display: none;
+      max-height: 54px;
+      max-width: 190px;
+      object-fit: contain;
+      margin-bottom: 12px;
+      border-radius: 6px;
+    }
+    .auth-logo-img.show { display: block; }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9700;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+    .modal-backdrop.open { opacity: 1; visibility: visible; }
+    .modal-card {
+      width: min(460px, 96vw);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      overflow: hidden;
+      transform: translateY(12px) scale(0.98);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-backdrop.open .modal-card { transform: translateY(0) scale(1); }
+    .modal-head {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-head h3 { margin: 0; font-size: 15px; font-weight: 800; color: var(--brand); }
+    .modal-body { padding: 18px; }
+    .logo-preview-box {
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 16px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 120px;
+      margin-bottom: 14px;
+    }
+    .logo-preview-box img {
+      max-height: 76px;
+      max-width: 240px;
+      object-fit: contain;
+      display: none;
+    }
+    .logo-preview-box img.show { display: block; }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      margin-top: 14px;
+    }
+
   </style>
 </head>
 <body class="locked">
   <div class="auth-gate" id="auth-gate">
     <form class="auth-card" id="auth-form" onsubmit="handleLogin(event)">
-      <div class="auth-brand">CIMORY PRIVATE ACCESS</div>
+      <img id="auth-logo-img" class="auth-logo-img" alt="Logo Perusahaan" />
+      <div class="auth-brand" id="auth-brand-text">CIMORY PRIVATE ACCESS</div>
       <h2>Login ME2N Price Search</h2>
       <p>Akses terbatas untuk internal procurement. Masukkan kredensial untuk membuka halaman.</p>
       <div class="auth-field">
@@ -543,7 +628,8 @@
 
   <header class="topbar">
     <div class="brand">
-      <div class="logo-fallback">CIMORY</div>
+      <img id="topbar-logo-img" class="brand-logo-img" alt="Logo Perusahaan" />
+      <div class="logo-fallback" id="topbar-logo-fallback">CIMORY</div>
       <div class="brand-title">
         <h1>ME2N Historical Price Search</h1>
         <p>Pencarian Harga Historikal Terbaru (C11C13 &amp; C03) • Cimory Group</p>
@@ -555,6 +641,7 @@
       <div class="badge ok" id="badge-mode">Mode: Demo Sample (Siap Upload Harian)</div>
       <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="showDetectedHeaders()">Cek Kolom</button>
       <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="clearUploadedFiles()">Hapus File</button>
+      <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="openSettingsModal()">Settings</button>
       <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="logoutSession()">Logout</button>
     </div>
   </header>
@@ -703,6 +790,29 @@
     <div class="drawer-body" id="drawer-body"></div>
   </aside>
   <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+
+    <div class="modal-backdrop" id="settings-modal" onclick="if(event.target===this)closeSettingsModal()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Settings Logo Perusahaan">
+      <div class="modal-head">
+        <h3>Settings — Logo Perusahaan</h3>
+        <button type="button" class="drawer-close" onclick="closeSettingsModal()" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="logo-preview-box">
+          <img id="settings-logo-preview" alt="Preview Logo" />
+          <span id="settings-logo-empty" style="font-size:12px;color:var(--muted);">Belum ada logo terpasang (memakai badge CIMORY)</span>
+        </div>
+        <label class="btn btn-primary" style="display:inline-block;text-align:center;width:100%;" for="settings-logo-input">
+          Pilih File Logo (PNG, JPG, WebP, SVG • maks 1.5 MB)
+        </label>
+        <input id="settings-logo-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none" onchange="handleLogoFileChange(event)" />
+        <div class="modal-actions">
+          <button type="button" class="btn btn-reset" onclick="resetCompanyLogo()">Hapus Logo</button>
+          <button type="button" class="btn btn-outline" onclick="closeSettingsModal()">Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="bottom-system-header">SYSTEM MADE BY JESSE WIDODO</div>
 
@@ -1221,7 +1331,7 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeDetailDrawer();
+      if (e.key === 'Escape') { closeDetailDrawer(); closeSettingsModal(); }
     });
 
     function copyRow(idx, btn) {
@@ -1270,6 +1380,98 @@
       dataC11 = null; dataC03 = null; metaInfo = {};
       rebuildIndex(); updateUploadBadges(); renderResults();
     }
+
+
+    const KEY_COMPANY_LOGO = 'cimory_company_logo_v1';
+    const ALLOWED_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
+    const MAX_LOGO_BYTES = 1.5 * 1024 * 1024;
+    let companyLogoDataUrl = '';
+
+    function applyCompanyLogo(dataUrl) {
+      companyLogoDataUrl = (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/')) ? dataUrl : '';
+      const hasLogo = !!companyLogoDataUrl;
+
+      const topImg = document.getElementById('topbar-logo-img');
+      const topFallback = document.getElementById('topbar-logo-fallback');
+      if (topImg) {
+        topImg.src = hasLogo ? companyLogoDataUrl : '';
+        topImg.classList.toggle('show', hasLogo);
+      }
+      if (topFallback) topFallback.style.display = hasLogo ? 'none' : '';
+
+      const authImg = document.getElementById('auth-logo-img');
+      const authBrand = document.getElementById('auth-brand-text');
+      if (authImg) {
+        authImg.src = hasLogo ? companyLogoDataUrl : '';
+        authImg.classList.toggle('show', hasLogo);
+      }
+      if (authBrand) authBrand.style.display = hasLogo ? 'none' : '';
+
+      const prevImg = document.getElementById('settings-logo-preview');
+      const prevEmpty = document.getElementById('settings-logo-empty');
+      if (prevImg) {
+        prevImg.src = hasLogo ? companyLogoDataUrl : '';
+        prevImg.classList.toggle('show', hasLogo);
+      }
+      if (prevEmpty) prevEmpty.style.display = hasLogo ? 'none' : '';
+    }
+
+    function openSettingsModal() {
+      applyCompanyLogo(companyLogoDataUrl);
+      const modal = document.getElementById('settings-modal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function handleLogoFileChange(evt) {
+      const file = evt.target && evt.target.files && evt.target.files[0];
+      if (!file) return;
+      if (!ALLOWED_LOGO_TYPES.includes(file.type)) {
+        showToast('Format logo harus PNG, JPG, WebP, atau SVG');
+        evt.target.value = '';
+        return;
+      }
+      if (file.size > MAX_LOGO_BYTES) {
+        showToast('Ukuran logo maksimal 1.5 MB');
+        evt.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = String(reader.result || '');
+        if (!dataUrl.startsWith('data:image/')) return showToast('File logo tidak valid');
+        applyCompanyLogo(dataUrl);
+        try { localStorage.setItem(KEY_COMPANY_LOGO, dataUrl); } catch (_) {}
+        try { await idbSet(KEY_COMPANY_LOGO, dataUrl); } catch (_) {}
+        showToast('Logo perusahaan terpasang di Login & Website');
+      };
+      reader.readAsDataURL(file);
+      evt.target.value = '';
+    }
+
+    async function resetCompanyLogo() {
+      applyCompanyLogo('');
+      try { localStorage.removeItem(KEY_COMPANY_LOGO); } catch (_) {}
+      try { await idbDelete(KEY_COMPANY_LOGO); } catch (_) {}
+      showToast('Logo perusahaan dihapus');
+    }
+
+    (async function initCompanyLogo() {
+      let cached = '';
+      try { cached = localStorage.getItem(KEY_COMPANY_LOGO) || ''; } catch (_) {}
+      if (!cached) {
+        const idbLogo = await idbGet(KEY_COMPANY_LOGO);
+        if (typeof idbLogo === 'string') cached = idbLogo;
+      }
+      if (cached) {
+        try { localStorage.setItem(KEY_COMPANY_LOGO, cached); } catch (_) {}
+        applyCompanyLogo(cached);
+      }
+    })();
 
     (async function initStore() {
       dataC11 = await idbGet(KEY_C11);
