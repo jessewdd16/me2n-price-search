@@ -1259,7 +1259,7 @@
     async function copySelectedSummary(btn) {
       const r = lastFiltered[selectedRowIdx];
       if (!r) return;
-      const text = [r.po || '-', (r.vendor || '-').replace(/^\d{6,}\s+/, '').trim(), r.date || '-', formatIDR(r.price)].join('\n');
+      const text = [r.po || '-', (r.vendor || '-').replace(/^\d{6,}\s+/, '').trim(), r.date || '-'].join('\n');
       const ok = await writeClipboardSafe(text);
       if (btn) {
         const prev = btn.textContent;
@@ -1337,7 +1337,7 @@
     function copyRow(idx, btn) {
       const r = lastFiltered[idx];
       if (!r) return;
-      const text = [r.po || '-', (r.vendor || '-').replace(/^\d{6,}\s+/, '').trim(), r.date || '-', formatIDR(r.price)].join('\n');
+      const text = [r.po || '-', (r.vendor || '-').replace(/^\d{6,}\s+/, '').trim(), r.date || '-'].join('\n');
       const done = () => {
         if (!btn) return;
         const prev = btn.textContent;
