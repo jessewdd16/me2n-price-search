@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ME2N Historical Price Search — Cimory Group</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -604,26 +605,184 @@
       margin-top: 14px;
     }
 
+
+    /* Auth Tabs & Pending State */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--soft);
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--brand);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+    .auth-info {
+      display: none;
+      background: #edf7f0;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .auth-info.show { display: block; }
+    .pending-box {
+      display: none;
+      text-align: left;
+    }
+    .pending-box.show { display: block; }
+    .pending-pill {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    /* Admin Panel Modal */
+    .admin-modal-card {
+      width: min(860px, 96vw);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .admin-modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .admin-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .admin-badge.pending { background: #fef3c7; color: #92400e; }
+    .admin-badge.approved { background: #dcfce7; color: #166534; }
+    .admin-badge.rejected { background: #fee2e2; color: #991b1b; }
+    .admin-badge.admin { background: #e0e7ff; color: #1e3a8a; }
+    .admin-btn-sm {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+    }
+    .admin-btn-approve { background: #166534; color: #fff; border-color: #166534; }
+    .admin-btn-reject { background: #fff; color: #b91c1c; border-color: #fca5a5; }
+    .admin-note {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
   </style>
 </head>
 <body class="locked">
   <div class="auth-gate" id="auth-gate">
-    <form class="auth-card" id="auth-form" onsubmit="handleLogin(event)">
+    <div class="auth-card">
       <img id="auth-logo-img" class="auth-logo-img" alt="Logo Perusahaan" />
       <div class="auth-brand" id="auth-brand-text">CIMORY PRIVATE ACCESS</div>
-      <h2>Login ME2N Price Search</h2>
-      <p>Akses terbatas untuk internal procurement. Masukkan kredensial untuk membuka halaman.</p>
-      <div class="auth-field">
-        <label for="auth-user">Username</label>
-        <input id="auth-user" type="text" autocomplete="username" required placeholder="Masukkan username" />
+
+      <!-- Panel Auth (Login / Sign Up) -->
+      <div id="auth-forms-wrap">
+        <h2 id="auth-heading">Login ME2N Price Search</h2>
+        <p id="auth-subheading">Akses terbatas untuk internal procurement. Masuk atau ajukan akses baru.</p>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</button>
+          <button type="button" class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Request Access</button>
+        </div>
+
+        <div class="auth-error" id="auth-error"></div>
+        <div class="auth-info" id="auth-info"></div>
+
+        <!-- Form Login -->
+        <form id="auth-form" onsubmit="handleLogin(event)">
+          <div class="auth-field">
+            <label for="auth-user">Email</label>
+            <input id="auth-user" type="email" autocomplete="email" required placeholder="nama@perusahaan.com" />
+          </div>
+          <div class="auth-field">
+            <label for="auth-pass">Password</label>
+            <input id="auth-pass" type="password" autocomplete="current-password" required placeholder="Masukkan password" />
+          </div>
+          <button type="submit" class="btn btn-primary auth-submit" id="btn-login-submit">Masuk</button>
+        </form>
+
+        <!-- Form Sign Up / Request Access -->
+        <form id="signup-form" style="display:none;" onsubmit="handleSignUp(event)">
+          <div class="auth-field">
+            <label for="su-name">Nama Lengkap</label>
+            <input id="su-name" type="text" required placeholder="Contoh: Budi Santoso" />
+          </div>
+          <div class="auth-field">
+            <label for="su-email">Email</label>
+            <input id="su-email" type="email" autocomplete="email" required placeholder="nama@perusahaan.com" />
+          </div>
+          <div class="auth-field">
+            <label for="su-dept">Departemen / Divisi</label>
+            <input id="su-dept" type="text" required placeholder="Contoh: Indirect Procurement / Engineering" />
+          </div>
+          <div class="auth-field">
+            <label for="su-reason">Alasan Permintaan Akses</label>
+            <input id="su-reason" type="text" required placeholder="Contoh: Cek harga historikal PO Sentul" />
+          </div>
+          <div class="auth-field">
+            <label for="su-pass">Password (min. 6 karakter)</label>
+            <input id="su-pass" type="password" minlength="6" required placeholder="Buat password" />
+          </div>
+          <button type="submit" class="btn btn-primary auth-submit" id="btn-signup-submit">Kirim Request Access</button>
+        </form>
       </div>
-      <div class="auth-field">
-        <label for="auth-pass">Password</label>
-        <input id="auth-pass" type="password" autocomplete="current-password" required placeholder="Masukkan password" />
+
+      <!-- Panel Pending Approval -->
+      <div class="pending-box" id="pending-box">
+        <span class="pending-pill">⏳ Menunggu Persetujuan Admin</span>
+        <h2 style="margin-top:2px;">Akses Belum Disetujui</h2>
+        <p id="pending-desc">Akun Anda sudah terdaftar dan sedang menunggu review dari admin sebelum dapat membuka data ME2N.</p>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="refreshMyAuthState()">Cek Status</button>
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="logoutSession()">Logout</button>
+        </div>
       </div>
-      <div class="auth-error" id="auth-error">Username atau password salah.</div>
-      <button type="submit" class="btn btn-primary auth-submit">Masuk</button>
-    </form>
+    </div>
   </div>
 
   <header class="topbar">
@@ -641,6 +800,7 @@
       <div class="badge ok" id="badge-mode">Mode: Demo Sample (Siap Upload Harian)</div>
       <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="showDetectedHeaders()">Cek Kolom</button>
       <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="clearUploadedFiles()">Hapus File</button>
+      <button type="button" id="btn-admin-panel" class="btn btn-primary" style="display:none;padding:5px 10px;font-size:11px;border-radius:999px;" onclick="openAdminModal()">Admin Panel</button>
       <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="openSettingsModal()">Settings</button>
       <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="logoutSession()">Logout</button>
     </div>
@@ -809,6 +969,61 @@
         <div class="modal-actions">
           <button type="button" class="btn btn-reset" onclick="resetCompanyLogo()">Hapus Logo</button>
           <button type="button" class="btn btn-outline" onclick="closeSettingsModal()">Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="admin-modal" onclick="if(event.target===this)closeAdminModal()">
+    <div class="modal-card admin-modal-card" role="dialog" aria-modal="true" aria-label="Admin Panel">
+      <div class="modal-head">
+        <h3>Admin Panel — Kelola User &amp; Request Access</h3>
+        <button type="button" class="drawer-close" onclick="closeAdminModal()" aria-label="Tutup">✕</button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="admin-note">
+          Kelola permintaan akses masuk (<b>Approve / Reject</b>) dan daftar user aktif (<b>Cabut Akses / Jadikan Admin</b>). Perubahan langsung tersimpan ke database Supabase.
+        </div>
+        <div class="admin-tabs">
+          <button type="button" class="chip active" id="adm-tab-requests" onclick="switchAdminTab('requests')">Request Access</button>
+          <button type="button" class="chip" id="adm-tab-users" onclick="switchAdminTab('users')">Daftar User Aktif</button>
+          <button type="button" class="btn btn-outline" style="margin-left:auto;padding:5px 10px;font-size:11.5px;" onclick="loadAdminData()">↻ Refresh</button>
+        </div>
+
+        <div id="adm-view-requests" class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Nama</th>
+                <th>Email</th>
+                <th>Departemen</th>
+                <th>Alasan</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adm-requests-body">
+              <tr><td colspan="7" style="text-align:center;color:#64748b;padding:16px;">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="adm-view-users" class="table-wrap" style="display:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status Akses</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adm-users-body">
+              <tr><td colspan="5" style="text-align:center;color:#64748b;padding:16px;">Memuat data...</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -1481,46 +1696,344 @@
     })();
   </script>
   <script>
-    const AUTH_SESSION_KEY = 'cimory_me2n_auth_v1';
-    const AUTH_EXPECTED_HASH = '35aaefd200b8de1f84c41e42114ad62dc5fdb76ab8fe5af5c19c67d2a1badb5e';
+    // =========================================================================
+    // KONFIGURASI SUPABASE (WAJIB GANTI DENGAN MILIK PROJECT KAMU)
+    // Ambil di: Supabase Dashboard -> Project Settings -> API
+    // =========================================================================
+    const SUPABASE_URL = 'https://YOUR_PROJECT_REF.supabase.co';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
 
-    async function sha256Hex(str) {
-      const buf = new TextEncoder().encode(str);
-      const digest = await crypto.subtle.digest('SHA-256', buf);
-      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    const IS_SUPABASE_CONFIGURED =
+      SUPABASE_URL.startsWith('https://') &&
+      !SUPABASE_URL.includes('YOUR_PROJECT_REF') &&
+      SUPABASE_ANON_KEY &&
+      !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');
+
+    const sb = (IS_SUPABASE_CONFIGURED && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let currentProfile = null;
+
+    function showAuthError(msg) {
+      const el = document.getElementById('auth-error');
+      const info = document.getElementById('auth-info');
+      if (info) info.classList.remove('show');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.toggle('show', !!msg);
     }
 
-    function applyAuthState(isAuthed) {
+    function showAuthInfo(msg) {
+      const el = document.getElementById('auth-info');
+      const err = document.getElementById('auth-error');
+      if (err) err.classList.remove('show');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.toggle('show', !!msg);
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('tab-login').classList.toggle('active', isLogin);
+      document.getElementById('tab-signup').classList.toggle('active', !isLogin);
+      document.getElementById('auth-form').style.display = isLogin ? 'block' : 'none';
+      document.getElementById('signup-form').style.display = isLogin ? 'none' : 'block';
+      document.getElementById('auth-heading').textContent = isLogin ? 'Login ME2N Price Search' : 'Request Access Baru';
+      document.getElementById('auth-subheading').textContent = isLogin
+        ? 'Akses terbatas untuk internal procurement. Masuk atau ajukan akses baru.'
+        : 'Daftar untuk meminta izin akses. Akun aktif setelah disetujui admin.';
+      showAuthError('');
+      showAuthInfo('');
+    }
+
+    function setGateView(mode) {
+      // mode: 'auth' | 'pending' | 'app'
       const gate = document.getElementById('auth-gate');
-      gate.classList.toggle('hidden', isAuthed);
-      document.body.classList.toggle('locked', !isAuthed);
+      const formsWrap = document.getElementById('auth-forms-wrap');
+      const pendingBox = document.getElementById('pending-box');
+      const adminBtn = document.getElementById('btn-admin-panel');
+
+      if (mode === 'app') {
+        gate.classList.add('hidden');
+        document.body.classList.remove('locked');
+        if (adminBtn) {
+          adminBtn.style.display = (currentProfile && currentProfile.role === 'admin' && currentProfile.is_approved)
+            ? 'inline-block'
+            : 'none';
+        }
+      } else if (mode === 'pending') {
+        gate.classList.remove('hidden');
+        document.body.classList.add('locked');
+        formsWrap.style.display = 'none';
+        pendingBox.classList.add('show');
+        if (adminBtn) adminBtn.style.display = 'none';
+      } else {
+        gate.classList.remove('hidden');
+        document.body.classList.add('locked');
+        formsWrap.style.display = 'block';
+        pendingBox.classList.remove('show');
+        if (adminBtn) adminBtn.style.display = 'none';
+      }
+    }
+
+    async function fetchMyProfile(userId) {
+      const { data, error } = await sb
+        .from('profiles')
+        .select('id, email, full_name, role, is_approved')
+        .eq('id', userId)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    }
+
+    async function refreshMyAuthState() {
+      if (!sb) {
+        setGateView('auth');
+        showAuthError('Supabase belum dikonfigurasi. Isi SUPABASE_URL dan SUPABASE_ANON_KEY di dalam file index.html.');
+        return;
+      }
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session || !session.user) {
+          currentProfile = null;
+          setGateView('auth');
+          return;
+        }
+        const profile = await fetchMyProfile(session.user.id);
+        currentProfile = profile;
+        if (profile && profile.is_approved) {
+          setGateView('app');
+        } else {
+          const desc = document.getElementById('pending-desc');
+          if (desc) {
+            desc.textContent = `Akun ${session.user.email} sudah terdaftar dan sedang menunggu persetujuan admin sebelum dapat membuka data ME2N.`;
+          }
+          setGateView('pending');
+        }
+      } catch (err) {
+        showAuthError('Gagal memeriksa status akun: ' + (err.message || err));
+        setGateView('auth');
+      }
     }
 
     async function handleLogin(evt) {
       evt.preventDefault();
-      const u = (document.getElementById('auth-user').value || '').trim().toLowerCase();
-      const p = document.getElementById('auth-pass').value || '';
-      const errEl = document.getElementById('auth-error');
-      const h = await sha256Hex(u + ':' + p);
-      if (h === AUTH_EXPECTED_HASH) {
-        errEl.classList.remove('show');
-        try { sessionStorage.setItem(AUTH_SESSION_KEY, h); } catch (_) {}
+      if (!sb) return showAuthError('Supabase belum dikonfigurasi. Isi SUPABASE_URL & SUPABASE_ANON_KEY di index.html.');
+      const email = (document.getElementById('auth-user').value || '').trim();
+      const password = document.getElementById('auth-pass').value || '';
+      const btn = document.getElementById('btn-login-submit');
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+      showAuthError('');
+      try {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
         document.getElementById('auth-pass').value = '';
-        applyAuthState(true);
-      } else {
-        errEl.classList.add('show');
+        await refreshMyAuthState();
+      } catch (err) {
+        showAuthError(err.message || 'Login gagal. Periksa email dan password.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
       }
     }
 
-    function logoutSession() {
-      try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {}
-      document.getElementById('auth-pass').value = '';
-      document.getElementById('auth-error').classList.remove('show');
-      applyAuthState(false);
+    async function handleSignUp(evt) {
+      evt.preventDefault();
+      if (!sb) return showAuthError('Supabase belum dikonfigurasi. Isi SUPABASE_URL & SUPABASE_ANON_KEY di index.html.');
+      const fullName = (document.getElementById('su-name').value || '').trim();
+      const email = (document.getElementById('su-email').value || '').trim();
+      const department = (document.getElementById('su-dept').value || '').trim();
+      const reason = (document.getElementById('su-reason').value || '').trim();
+      const password = document.getElementById('su-pass').value || '';
+      const btn = document.getElementById('btn-signup-submit');
+
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+      showAuthError('');
+      showAuthInfo('');
+      try {
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: fullName, department, reason }
+          }
+        });
+        if (error) throw error;
+        document.getElementById('signup-form').reset();
+        if (data.session) {
+          await refreshMyAuthState();
+        } else {
+          switchAuthTab('login');
+          showAuthInfo('Permintaan akses berhasil dikirim! Cek email untuk verifikasi (jika aktif), lalu tunggu persetujuan admin.');
+        }
+      } catch (err) {
+        showAuthError(err.message || 'Gagal mengirim request access.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Request Access';
+      }
     }
 
+    async function logoutSession() {
+      closeAdminModal();
+      if (sb) {
+        try { await sb.auth.signOut(); } catch (_) {}
+      }
+      currentProfile = null;
+      showAuthError('');
+      showAuthInfo('');
+      setGateView('auth');
+    }
+
+    // =========================================================================
+    // ADMIN PANEL LOGIC
+    // =========================================================================
+    function openAdminModal() {
+      if (!currentProfile || currentProfile.role !== 'admin' || !currentProfile.is_approved) {
+        return showToast('Hanya admin yang bisa membuka Admin Panel');
+      }
+      document.getElementById('admin-modal').classList.add('open');
+      loadAdminData();
+    }
+
+    function closeAdminModal() {
+      const m = document.getElementById('admin-modal');
+      if (m) m.classList.remove('open');
+    }
+
+    function switchAdminTab(tab) {
+      const isReq = tab === 'requests';
+      document.getElementById('adm-tab-requests').classList.toggle('active', isReq);
+      document.getElementById('adm-tab-users').classList.toggle('active', !isReq);
+      document.getElementById('adm-view-requests').style.display = isReq ? 'block' : 'none';
+      document.getElementById('adm-view-users').style.display = isReq ? 'none' : 'block';
+    }
+
+    async function loadAdminData() {
+      if (!sb) return;
+      const reqBody = document.getElementById('adm-requests-body');
+      const usrBody = document.getElementById('adm-users-body');
+      reqBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:16px;">Memuat...</td></tr>';
+      usrBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:16px;">Memuat...</td></tr>';
+
+      try {
+        const [{ data: reqs, error: rErr }, { data: profs, error: pErr }] = await Promise.all([
+          sb.from('access_requests').select('*').order('created_at', { ascending: false }),
+          sb.from('profiles').select('*').order('created_at', { ascending: false })
+        ]);
+        if (rErr) throw rErr;
+        if (pErr) throw pErr;
+
+        if (!reqs || !reqs.length) {
+          reqBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:16px;">Belum ada request access.</td></tr>';
+        } else {
+          reqBody.innerHTML = reqs.map(r => {
+            const dt = r.created_at ? new Date(r.created_at).toLocaleString('id-ID') : '-';
+            const st = r.status || 'pending';
+            return `
+              <tr>
+                <td>${escapeHtml(dt)}</td>
+                <td><b>${escapeHtml(r.full_name || '-')}</b></td>
+                <td>${escapeHtml(r.email || '-')}</td>
+                <td>${escapeHtml(r.department || '-')}</td>
+                <td>${escapeHtml(r.reason || '-')}</td>
+                <td><span class="admin-badge ${escapeHtml(st)}">${escapeHtml(st)}</span></td>
+                <td style="display:flex;gap:5px;">
+                  <button type="button" class="admin-btn-sm admin-btn-approve" onclick="adminReviewRequest('${escapeHtml(r.id)}','${escapeHtml(r.user_id || '')}',true)">Approve</button>
+                  <button type="button" class="admin-btn-sm admin-btn-reject" onclick="adminReviewRequest('${escapeHtml(r.id)}','${escapeHtml(r.user_id || '')}',false)">Reject</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        if (!profs || !profs.length) {
+          usrBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:16px;">Belum ada user.</td></tr>';
+        } else {
+          usrBody.innerHTML = profs.map(p => {
+            const isSelf = currentProfile && p.id === currentProfile.id;
+            const nextApprove = !p.is_approved;
+            const nextRole = p.role === 'admin' ? 'user' : 'admin';
+            return `
+              <tr>
+                <td><b>${escapeHtml(p.full_name || '-')}</b></td>
+                <td>${escapeHtml(p.email || '-')}</td>
+                <td><span class="admin-badge ${p.role === 'admin' ? 'admin' : ''}">${escapeHtml(p.role || 'user')}</span></td>
+                <td><span class="admin-badge ${p.is_approved ? 'approved' : 'pending'}">${p.is_approved ? 'APPROVED' : 'PENDING'}</span></td>
+                <td style="display:flex;gap:5px;">
+                  ${isSelf ? '<span style="font-size:11px;color:#64748b;">(Akun Anda)</span>' : `
+                    <button type="button" class="admin-btn-sm ${nextApprove ? 'admin-btn-approve' : 'admin-btn-reject'}" onclick="adminToggleApprove('${escapeHtml(p.id)}', ${nextApprove})">
+                      ${nextApprove ? 'Approve' : 'Cabut Akses'}
+                    </button>
+                    <button type="button" class="admin-btn-sm" onclick="adminToggleRole('${escapeHtml(p.id)}', '${nextRole}')">
+                      Jadikan ${nextRole}
+                    </button>
+                  `}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        showToast('Gagal memuat Admin Panel: ' + (err.message || err));
+      }
+    }
+
+    async function adminReviewRequest(requestId, userId, approve) {
+      if (!sb || !currentProfile) return;
+      try {
+        if (userId) {
+          const { error: pErr } = await sb.from('profiles').update({ is_approved: approve }).eq('id', userId);
+          if (pErr) throw pErr;
+        }
+        const { error: rErr } = await sb.from('access_requests').update({
+          status: approve ? 'approved' : 'rejected',
+          reviewed_by: currentProfile.id,
+          reviewed_at: new Date().toISOString()
+        }).eq('id', requestId);
+        if (rErr) throw rErr;
+        showToast(approve ? 'Request disetujui' : 'Request ditolak');
+        loadAdminData();
+      } catch (err) {
+        showToast('Gagal update request: ' + (err.message || err));
+      }
+    }
+
+    async function adminToggleApprove(profileId, approve) {
+      if (!sb) return;
+      try {
+        const { error } = await sb.from('profiles').update({ is_approved: approve }).eq('id', profileId);
+        if (error) throw error;
+        showToast(approve ? 'Akses user diaktifkan' : 'Akses user dicabut');
+        loadAdminData();
+      } catch (err) {
+        showToast('Gagal mengubah status: ' + (err.message || err));
+      }
+    }
+
+    async function adminToggleRole(profileId, newRole) {
+      if (!sb) return;
+      try {
+        const { error } = await sb.from('profiles').update({ role: newRole }).eq('id', profileId);
+        if (error) throw error;
+        showToast('Role diubah menjadi ' + newRole);
+        loadAdminData();
+      } catch (err) {
+        showToast('Gagal mengubah role: ' + (err.message || err));
+      }
+    }
+
+    // Init auth on load
     (function initAuth() {
-      let saved = ''; try { saved = sessionStorage.getItem(AUTH_SESSION_KEY) || ''; } catch (_) {} applyAuthState(saved === AUTH_EXPECTED_HASH);
+      refreshMyAuthState();
+      if (sb) {
+        sb.auth.onAuthStateChange((_event, _session) => {
+          refreshMyAuthState();
+        });
+      }
     })();
   </script>
 </body>
