@@ -1609,6 +1609,7 @@
       else if (sortBy === 'price_desc') scored.sort((a, b) => (b.r.price || 0) - (a.r.price || 0));
       else scored.sort((a, b) => b.r._dateKey.localeCompare(a.r._dateKey) || (b.acc - a.acc));
 
+      const peerSlice = scored.map(x => x.r);
       lastFiltered = scored.map(x => ({ ...x.r, accuracy: x.acc }));
 
       let anchor = plantRef !== 'ALL' ? scored.map(x => x.r).filter(r => r.plant === plantRef).sort((a, b) => b._dateKey.localeCompare(a._dateKey))[0] : null;
@@ -1649,7 +1650,7 @@
         const { r, acc } = scored[i];
         const isLatest = latestRow && r.po === latestRow.po && r.date === latestRow.date && r.plant === latestRow.plant;
         const cls = acc >= 80 ? 'high' : (acc >= 50 ? 'mid' : '');
-        const anom = detectRowAnomaly(r, scored.map(x => x.r));
+        const anom = detectRowAnomaly(r, peerSlice);
         const tr = document.createElement('tr');
         if (isLatest) tr.className = 'latest-row';
         if (anom) tr.classList.add('anomaly-row');
@@ -1796,19 +1797,28 @@
       const desc = String(row.desc || '').trim().toLowerCase();
       const tokens = desc.replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter(t => t.length >= 4);
 
+      const exactSet = new Set();
       let matches = base.filter(r => {
-        if (mat && mat !== '-' && String(r.material || '').trim().toLowerCase() === mat) return true;
-        if (desc && desc !== '-' && String(r.desc || '').trim().toLowerCase() === desc) return true;
-        return false;
+        const hit = (mat && mat !== '-' && String(r.material || '').trim().toLowerCase() === mat)
+          || (desc && desc !== '-' && String(r.desc || '').trim().toLowerCase() === desc);
+        if (hit) exactSet.add(r);
+        return hit;
       });
 
-      if (matches.length < 2 && tokens.length) {
+      if (tokens.length) {
+        const needed = Math.min(2, tokens.length);
         const fuzzy = base.filter(r => {
+          if (exactSet.has(r)) return true;
           const hay = `${r.desc || ''} ${r.material || ''}`.toLowerCase();
-          const hit = tokens.filter(t => hay.includes(t)).length;
-          return hit >= Math.min(2, tokens.length);
+          let hit = 0;
+          for (const t of tokens) if (hay.includes(t)) hit++;
+          return hit >= needed;
         });
-        if (fuzzy.length > matches.length) matches = fuzzy;
+        const vCountExact = new Set(matches.map(x => (x.vendor || '').toLowerCase())).size;
+        const vCountFuzzy = new Set(fuzzy.map(x => (x.vendor || '').toLowerCase())).size;
+        if (fuzzy.length > matches.length && (matches.length < 4 || vCountFuzzy > vCountExact)) {
+          matches = fuzzy;
+        }
       }
       if (!matches.length) matches = [row];
       return matches.slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
@@ -1862,7 +1872,7 @@
         return { vendor, ...st, latestDate };
       });
       // Pemenang utama: frekuensi PO terbanyak, lalu total spend, lalu harga rata-rata terendah
-      list.sort((a, b) => (b.count - a.count) || (b.totalSpend - a.totalSpend) || (a.avg - b.avg));
+      list.sort((a, b) => (b.count - a.count) || String(b.latestDate).localeCompare(String(a.latestDate)) || (b.totalSpend - a.totalSpend) || (a.avg - b.avg));
       return list;
     }
 
@@ -1961,13 +1971,12 @@
     const KEY_ANOMALY_OVERRIDES = 'cimory_me2n_anomaly_overrides_v1';
     const PART_ONLY_KEYWORDS = [
       'display', 'panel', 'lcd', 'oled', 'touchscreen', 'digitizer', 'keyboard',
-      'battery', 'baterai', 'charger', 'adapter', 'casing', 'housing', 'hinge',
-      'cable', 'kabel', 'fan', 'heatsink', 'sparepart', 'spare part', 'part',
-      'modul', 'module', 'frame', 'bezel', 'trackpad', 'touchpad', 'webcam'
+      'battery', 'baterai', 'charger', 'casing', 'housing', 'hinge', 'heatsink', 'bezel', 'trackpad'
     ];
     const KNOWN_ANOMALY_PO = {
-      '4400007766': { reason: 'Pembelian part/display saja (bukan unit utuh)', severity: 'high' }
+      '4400007766': { reason: 'Pembelian part/display saja (bukan unit utuh)', severity: 'high', keywords: ['lenovo', 'e14', 'display', 'panel', 'lcd'] }
     };
+    const medianCacheByPeers = new WeakMap();
 
     (function initAnomalyOverrides() {
       try {
@@ -1984,32 +1993,56 @@
       return `${r.source || ''}|${r.po || ''}|${r.material || ''}|${r.vendor || ''}|${r.price || 0}`;
     }
 
+    function getUnitMedianMap(peerRows) {
+      if (!peerRows || !peerRows.length) return null;
+      let cached = medianCacheByPeers.get(peerRows);
+      if (cached) return cached;
+      const buckets = new Map();
+      for (const p of peerRows) {
+        const pr = Number(p.price || 0);
+        if (pr <= 0) continue;
+        const u = (p.unit || 'EA').trim() || 'EA';
+        if (!buckets.has(u)) buckets.set(u, []);
+        buckets.get(u).push(pr);
+      }
+      cached = new Map();
+      for (const [u, arr] of buckets.entries()) {
+        if (arr.length < 3) continue;
+        arr.sort((a, b) => a - b);
+        const mid = Math.floor(arr.length / 2);
+        cached.set(u, arr.length % 2 ? arr[mid] : (arr[mid - 1] + arr[mid]) / 2);
+      }
+      medianCacheByPeers.set(peerRows, cached);
+      return cached;
+    }
+
     function detectRowAnomaly(r, peerRows) {
       const po = String(r.po || '').trim();
       const key = rowAnomalyKey(r);
-      if (anomalyOverrides[key] === 'clean') return null;
-      if (anomalyOverrides[key] === 'exclude') {
+      const override = anomalyOverrides[key];
+      if (override === 'clean') return null;
+      if (override === 'exclude') {
         return { reason: 'Ditandai anomali manual oleh user', severity: 'high', manual: true };
       }
-      if (KNOWN_ANOMALY_PO[po]) {
-        return { ...KNOWN_ANOMALY_PO[po], poMatch: true };
-      }
       const desc = String(r.desc || '').toLowerCase();
-      const hitPart = PART_ONLY_KEYWORDS.find(kw => new RegExp(`\\b${kw}\\b`, 'i').test(desc));
-      const sameUnitPeers = (peerRows || []).filter(p => (p.unit || 'EA') === (r.unit || 'EA') && Number(p.price || 0) > 0);
-      if (sameUnitPeers.length >= 2) {
-        const prices = sameUnitPeers.map(p => Number(p.price || 0)).sort((a, b) => a - b);
-        const mid = Math.floor(prices.length / 2);
-        const median = prices.length % 2 ? prices[mid] : (prices[mid - 1] + prices[mid]) / 2;
-        const price = Number(r.price || 0);
-        if (median > 0 && price > 0) {
-          const ratio = price / median;
-          if (ratio < 0.45 && hitPart) {
-            return { reason: `Harga ${Math.round(ratio * 100)}% dari median (${hitPart})`, severity: 'high' };
-          }
-          if (ratio < 0.35 || ratio > 2.8) {
-            return { reason: `Outlier harga ekstrem (${Math.round(ratio * 100)}% dari median)`, severity: 'warn' };
-          }
+      const known = KNOWN_ANOMALY_PO[po];
+      if (known) {
+        const kwOk = !known.keywords || known.keywords.some(k => desc.includes(k));
+        if (kwOk) return { reason: known.reason, severity: known.severity, poMatch: true };
+      }
+      const medMap = getUnitMedianMap(peerRows);
+      if (!medMap) return null;
+      const u = (r.unit || 'EA').trim() || 'EA';
+      const median = medMap.get(u);
+      const price = Number(r.price || 0);
+      if (median > 0 && price > 0) {
+        const ratio = price / median;
+        const hitPart = PART_ONLY_KEYWORDS.find(kw => desc.includes(kw));
+        if (ratio < 0.35 && hitPart) {
+          return { reason: `Harga ${Math.round(ratio * 100)}% dari median (${hitPart})`, severity: 'high' };
+        }
+        if (ratio < 0.15 || ratio > 6.5) {
+          return { reason: `Outlier harga ekstrem (${Math.round(ratio * 100)}% dari median)`, severity: 'warn' };
         }
       }
       return null;
