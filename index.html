@@ -520,6 +520,70 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
+    .pill-anom {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      margin-left: 4px;
+    }
+    .pill-anom.warn {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+    tr.anomaly-row td {
+      background: #fff5f5 !important;
+    }
+    tr.anomaly-row.selected-row td {
+      background: #fee2e2 !important;
+      box-shadow: inset 3px 0 0 #b91c1c;
+    }
+    .anomaly-banner {
+      border: 1px solid #fca5a5;
+      border-left: 4px solid #b91c1c;
+      background: #fef2f2;
+      color: #7f1d1d;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .anomaly-toggle-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 10px 0 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      font-size: 12px;
+    }
+    .anomaly-toggle-bar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .anomaly-item-card {
+      border: 1px solid #fecaca;
+      background: #fff;
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+    }
+
     .unit-alert-banner {
       border: 1px solid #f59e0b;
       border-left: 4px solid #d97706;
@@ -1585,8 +1649,10 @@
         const { r, acc } = scored[i];
         const isLatest = latestRow && r.po === latestRow.po && r.date === latestRow.date && r.plant === latestRow.plant;
         const cls = acc >= 80 ? 'high' : (acc >= 50 ? 'mid' : '');
+        const anom = detectRowAnomaly(r, scored.map(x => x.r));
         const tr = document.createElement('tr');
         if (isLatest) tr.className = 'latest-row';
+        if (anom) tr.classList.add('anomaly-row');
         tr.dataset.rowIdx = String(i);
         if (selectedRowIdx === i) tr.classList.add('selected-row');
         tr.addEventListener('click', (ev) => {
@@ -1597,7 +1663,7 @@
           <td>${escapeHtml(r.date || '-')} ${isLatest ? '<span class="pill pill-latest">TERBARU</span>' : ''}</td>
           <td>${escapeHtml(PLANT_LABELS[r.plant] || r.plant || '-')}</td>
           <td><span class="pill pill-src">${escapeHtml(r.source || '-')}</span></td>
-          <td><b>${escapeHtml(r.po || '-')}</b></td>
+          <td><b>${escapeHtml(r.po || '-')}</b>${anom ? ` <span class="pill-anom ${anom.severity === 'warn' ? 'warn' : ''}" title="${escapeHtml(anom.reason)}">ANOMALI</span>` : ''}</td>
           <td>${escapeHtml(r.material || '-')}</td>
           <td>${escapeHtml(r.desc || '-')}</td>
           <td>${escapeHtml(r.vendor || '-')}</td>
@@ -1607,6 +1673,7 @@
           <td style="display:flex;gap:5px;">
             <button type="button" class="btn-copy" onclick="copyPOOnly(${i}, this)" title="Copy No PO saja">PO</button>
             <button type="button" class="btn-copy" onclick="copyRow(${i}, this)">Copy</button>
+            <button type="button" class="btn-copy" onclick="toggleRowAnomalyOverride(${i}, event)" title="Tandai / lepas status anomali">${anom ? '✓' : '!'}</button>
           </td>
         `;
         frag.appendChild(tr);
@@ -1720,6 +1787,8 @@
     let currentDrawerRow = null;
     let activeDrawerUnit = 'ALL';
     let expandedVendorKeys = new Set();
+    let excludeAnomalies = true;
+    let anomalyOverrides = {};
 
     function getItemRecords(row) {
       const base = (indexedCache && indexedCache.length) ? indexedCache : getCombinedData();
@@ -1889,6 +1958,81 @@
       `;
     }
 
+    const KEY_ANOMALY_OVERRIDES = 'cimory_me2n_anomaly_overrides_v1';
+    const PART_ONLY_KEYWORDS = [
+      'display', 'panel', 'lcd', 'oled', 'touchscreen', 'digitizer', 'keyboard',
+      'battery', 'baterai', 'charger', 'adapter', 'casing', 'housing', 'hinge',
+      'cable', 'kabel', 'fan', 'heatsink', 'sparepart', 'spare part', 'part',
+      'modul', 'module', 'frame', 'bezel', 'trackpad', 'touchpad', 'webcam'
+    ];
+    const KNOWN_ANOMALY_PO = {
+      '4400007766': { reason: 'Pembelian part/display saja (bukan unit utuh)', severity: 'high' }
+    };
+
+    (function initAnomalyOverrides() {
+      try {
+        const raw = localStorage.getItem(KEY_ANOMALY_OVERRIDES);
+        if (raw) anomalyOverrides = JSON.parse(raw) || {};
+      } catch (_) { anomalyOverrides = {}; }
+    })();
+
+    function saveAnomalyOverrides() {
+      try { localStorage.setItem(KEY_ANOMALY_OVERRIDES, JSON.stringify(anomalyOverrides)); } catch (_) {}
+    }
+
+    function rowAnomalyKey(r) {
+      return `${r.source || ''}|${r.po || ''}|${r.material || ''}|${r.vendor || ''}|${r.price || 0}`;
+    }
+
+    function detectRowAnomaly(r, peerRows) {
+      const po = String(r.po || '').trim();
+      const key = rowAnomalyKey(r);
+      if (anomalyOverrides[key] === 'clean') return null;
+      if (anomalyOverrides[key] === 'exclude') {
+        return { reason: 'Ditandai anomali manual oleh user', severity: 'high', manual: true };
+      }
+      if (KNOWN_ANOMALY_PO[po]) {
+        return { ...KNOWN_ANOMALY_PO[po], poMatch: true };
+      }
+      const desc = String(r.desc || '').toLowerCase();
+      const hitPart = PART_ONLY_KEYWORDS.find(kw => new RegExp(`\\b${kw}\\b`, 'i').test(desc));
+      const sameUnitPeers = (peerRows || []).filter(p => (p.unit || 'EA') === (r.unit || 'EA') && Number(p.price || 0) > 0);
+      if (sameUnitPeers.length >= 2) {
+        const prices = sameUnitPeers.map(p => Number(p.price || 0)).sort((a, b) => a - b);
+        const mid = Math.floor(prices.length / 2);
+        const median = prices.length % 2 ? prices[mid] : (prices[mid - 1] + prices[mid]) / 2;
+        const price = Number(r.price || 0);
+        if (median > 0 && price > 0) {
+          const ratio = price / median;
+          if (ratio < 0.45 && hitPart) {
+            return { reason: `Harga ${Math.round(ratio * 100)}% dari median (${hitPart})`, severity: 'high' };
+          }
+          if (ratio < 0.35 || ratio > 2.8) {
+            return { reason: `Outlier harga ekstrem (${Math.round(ratio * 100)}% dari median)`, severity: 'warn' };
+          }
+        }
+      }
+      return null;
+    }
+
+    function toggleRowAnomalyOverride(idx, ev) {
+      if (ev) ev.stopPropagation();
+      const r = lastFiltered[idx];
+      if (!r) return;
+      const key = rowAnomalyKey(r);
+      const current = detectRowAnomaly(r, lastFiltered);
+      anomalyOverrides[key] = current ? 'clean' : 'exclude';
+      saveAnomalyOverrides();
+      showToast(current ? `PO ${r.po || '-'} ditandai bersih (diikutkan)` : `PO ${r.po || '-'} ditandai anomali`);
+      renderResults();
+      if (currentDrawerRow && rowAnomalyKey(currentDrawerRow) === key) renderDrawerContent(currentDrawerRow);
+    }
+
+    function setExcludeAnomalies(checked) {
+      excludeAnomalies = !!checked;
+      if (currentDrawerRow) renderDrawerContent(currentDrawerRow);
+    }
+
     function renderDrawerContent(r) {
       const body = document.getElementById('drawer-body');
       const allItemRows = getItemRecords(r);
@@ -1901,9 +2045,41 @@
       const hasMixedUnits = distinctUnits.length > 1;
       if (activeDrawerUnit !== 'ALL' && !unitCounts.has(activeDrawerUnit)) activeDrawerUnit = 'ALL';
 
-      const itemRows = activeDrawerUnit === 'ALL'
+      const unitFilteredRows = activeDrawerUnit === 'ALL'
         ? allItemRows
         : allItemRows.filter(row => (String(row.unit || 'EA').trim() || 'EA') === activeDrawerUnit);
+
+      const flaggedEntries = unitFilteredRows
+        .map(row => ({ row, anom: detectRowAnomaly(row, unitFilteredRows) }))
+        .filter(x => x.anom);
+
+      const itemRows = excludeAnomalies
+        ? unitFilteredRows.filter(row => !detectRowAnomaly(row, unitFilteredRows))
+        : unitFilteredRows;
+
+      const anomalyBannerHtml = flaggedEntries.length ? `
+        <div class="anomaly-banner">
+          🛑 <b>Terdeteksi ${flaggedEntries.length} Anomali Harga/Item</b> (${excludeAnomalies ? 'dikecualikan dari statistik &amp; ranking vendor' : 'sedang diikutkan dalam perhitungan'}).
+          <div style="margin-top:6px;">
+            ${flaggedEntries.slice(0, 5).map(x => `
+              <div class="anomaly-item-card">
+                <b>PO ${escapeHtml(x.row.po || '-')}</b> • ${escapeHtml(x.row.vendor || '-')} • <b>${escapeHtml(formatIDR(x.row.price))}</b> (${escapeHtml(x.row.unit || 'EA')})<br/>
+                <span style="color:#991b1b;">${escapeHtml(x.anom.reason)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      const anomalyToggleHtml = `
+        <div class="anomaly-toggle-bar">
+          <label>
+            <input type="checkbox" ${excludeAnomalies ? 'checked' : ''} onchange="setExcludeAnomalies(this.checked)" />
+            Kecualikan anomali (part/display &amp; outlier) dari analisa
+          </label>
+          <span style="color:var(--muted);font-weight:700;">Aktif: ${itemRows.length} / ${unitFilteredRows.length} PO</span>
+        </div>
+      `;
 
       const unitWarningHtml = hasMixedUnits ? `
         <div class="unit-alert-banner">
@@ -2014,6 +2190,8 @@
           `).join('')}
           ${unitWarningHtml}
           ${unitFilterBarHtml}
+          ${anomalyBannerHtml}
+          ${anomalyToggleHtml}
           <div class="section-subhead">Seluruh Vendor Riwayat Barang Ini (${vendorStats.length}) — Klik vendor untuk lihat daftar PO</div>
           ${vendorStats.map((v, i) => {
             const vKey = encodeURIComponent(v.vendor);
@@ -2045,6 +2223,8 @@
       body.innerHTML = `
         ${unitWarningHtml}
         ${unitFilterBarHtml}
+        ${anomalyBannerHtml}
+        ${anomalyToggleHtml}
         <div class="section-subhead">Kesimpulan ${escapeHtml(activeDrawerUnit === "ALL" ? "All Plant" : "Unit " + activeDrawerUnit)} (${allStats.count} Record)</div>
         <div class="sparkline-box">
           <div class="sparkline-head">
@@ -2168,7 +2348,7 @@
       if (!lastFiltered.length) return alert('Tidak ada data untuk di-export.');
       const ws = XLSX.utils.json_to_sheet(lastFiltered.map((r, i) => ({
         No: i + 1, 'Doc Date': r.date, Plant: PLANT_LABELS[r.plant] || r.plant, Sumber: r.source,
-        'No PO': r.po, Material: r.material, 'Short Text': r.desc, Vendor: r.vendor, Qty: r.qty, 'Order Unit': r.unit || 'EA', 'Net Price': r.price
+        'No PO': r.po, Material: r.material, 'Short Text': r.desc, Vendor: r.vendor, Qty: r.qty, 'Order Unit': r.unit || 'EA', 'Net Price': r.price, Anomali: detectRowAnomaly(r, lastFiltered)?.reason || ''
       })));
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'ME2N_Search');
