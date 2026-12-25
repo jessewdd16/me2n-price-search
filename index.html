@@ -797,9 +797,9 @@
     <div class="meta-badges">
       <div class="badge" id="badge-c11">C11C13: Belum diupload</div>
       <div class="badge" id="badge-c03">C03: Belum diupload</div>
-      <div class="badge ok" id="badge-mode">Mode: Demo Sample (Siap Upload Harian)</div>
+      <div class="badge ok" id="badge-mode">Mode: Live Database (Supabase)</div>
       <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="showDetectedHeaders()">Cek Kolom</button>
-      <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="clearUploadedFiles()">Hapus File</button>
+      <button type="button" id="btn-file-mgmt" class="btn btn-primary" style="display:none;padding:5px 10px;font-size:11px;border-radius:999px;" onclick="openFileMgmtModal()">File Management</button>
       <button type="button" id="btn-admin-panel" class="btn btn-primary" style="display:none;padding:5px 10px;font-size:11px;border-radius:999px;" onclick="openAdminModal()">Admin Panel</button>
       <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="openSettingsModal()">Settings</button>
       <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="logoutSession()">Logout</button>
@@ -807,25 +807,7 @@
   </header>
 
   <main>
-    <section class="upload-grid">
-      <label class="upload-card" id="card-c11" for="file-c11">
-        <div>
-          <h3>📂 Upload Harian C11C13 (.xlsx / .xls / .csv)</h3>
-          <p>Klik untuk ganti/update data ME2N C11C13 hari ini</p>
-        </div>
-        <span class="upload-status" id="status-c11">Sample</span>
-        <input type="file" id="file-c11" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleUpload(event, 'C11C13')" />
-      </label>
 
-      <label class="upload-card" id="card-c03" for="file-c03">
-        <div>
-          <h3>📂 Upload Harian C03 (.xlsx / .xls / .csv)</h3>
-          <p>Klik untuk ganti/update data ME2N C03 hari ini</p>
-        </div>
-        <span class="upload-status" id="status-c03">Sample</span>
-        <input type="file" id="file-c03" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleUpload(event, 'C03')" />
-      </label>
-    </section>
 
     <section class="search-panel">
       <div class="search-row">
@@ -1029,6 +1011,44 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="file-mgmt-modal" onclick="if(event.target===this)closeFileMgmtModal()">
+    <div class="modal-card admin-modal-card" role="dialog" aria-modal="true" aria-label="File Management Admin">
+      <div class="modal-head">
+        <h3>File Management — Upload Data ME2N Live (Admin Only)</h3>
+        <button type="button" class="drawer-close" onclick="closeFileMgmtModal()" aria-label="Tutup">✕</button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="admin-note">
+          Hanya <b>Admin</b> yang dapat mengupload atau menghapus file <b>C11C13</b> dan <b>C03</b>. Semua data yang di-upload di halaman ini langsung tersimpan di Supabase dan otomatis tampil <b>live</b> untuk seluruh user yang sudah disetujui.
+        </div>
+        <div class="upload-grid" style="margin-bottom:16px;">
+          <label class="upload-card" id="fm-card-c11" for="admin-file-c11">
+            <div>
+              <h3>📂 Upload C11C13 (.xlsx / .xls / .csv)</h3>
+              <p id="fm-info-c11">Memuat status...</p>
+            </div>
+            <span class="upload-status" id="fm-status-c11">Upload</span>
+            <input type="file" id="admin-file-c11" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleAdminLiveUpload(event, 'C11C13')" />
+          </label>
+          <label class="upload-card" id="fm-card-c03" for="admin-file-c03">
+            <div>
+              <h3>📂 Upload C03 (.xlsx / .xls / .csv)</h3>
+              <p id="fm-info-c03">Memuat status...</p>
+            </div>
+            <span class="upload-status" id="fm-status-c03">Upload</span>
+            <input type="file" id="admin-file-c03" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleAdminLiveUpload(event, 'C03')" />
+          </label>
+        </div>
+        <div id="fm-progress" style="font-size:12.5px;font-weight:700;color:var(--brand);margin-bottom:12px;min-height:18px;"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn btn-reset" onclick="deleteLiveDataset('C11C13')">Hapus C11C13</button>
+          <button type="button" class="btn btn-reset" onclick="deleteLiveDataset('C03')">Hapus C03</button>
+          <button type="button" class="btn btn-outline" onclick="loadLiveDataFromSupabase()">↻ Refresh Data Live</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="bottom-system-header">SYSTEM MADE BY JESSE WIDODO</div>
 
   <script>
@@ -1214,13 +1234,23 @@
     function updateUploadBadges() {
       const hasC11 = !!(dataC11 && dataC11.length);
       const hasC03 = !!(dataC03 && dataC03.length);
-      document.getElementById('card-c11').classList.toggle('loaded', hasC11);
-      document.getElementById('badge-c11').textContent = hasC11 ? 'C11C13: ' + (metaInfo.c11 || dataC11.length + ' baris') : 'C11C13: Sample aktif';
-      document.getElementById('status-c11').textContent = hasC11 ? dataC11.length + ' baris' : 'Sample';
-      document.getElementById('card-c03').classList.toggle('loaded', hasC03);
-      document.getElementById('badge-c03').textContent = hasC03 ? 'C03: ' + (metaInfo.c03 || dataC03.length + ' baris') : 'C03: Sample aktif';
-      document.getElementById('status-c03').textContent = hasC03 ? dataC03.length + ' baris' : 'Sample';
-      document.getElementById('badge-mode').textContent = (hasC11 || hasC03) ? 'Mode: Data Upload Harian Aktif' : 'Mode: Demo Sample (Siap Upload Harian)';
+      const c11Card = document.getElementById('card-c11');
+      if (c11Card) c11Card.classList.toggle('loaded', hasC11);
+      const c11Status = document.getElementById('status-c11');
+      if (c11Status) c11Status.textContent = hasC11 ? dataC11.length + ' baris' : 'Sample';
+      const c03Card = document.getElementById('card-c03');
+      if (c03Card) c03Card.classList.toggle('loaded', hasC03);
+      const c03Status = document.getElementById('status-c03');
+      if (c03Status) c03Status.textContent = hasC03 ? dataC03.length + ' baris' : 'Sample';
+
+      const fmC11Card = document.getElementById('fm-card-c11');
+      if (fmC11Card) fmC11Card.classList.toggle('loaded', hasC11);
+      const fmC03Card = document.getElementById('fm-card-c03');
+      if (fmC03Card) fmC03Card.classList.toggle('loaded', hasC03);
+
+      document.getElementById('badge-c11').textContent = hasC11 ? 'C11C13: ' + (metaInfo.c11 || dataC11.length + ' baris') : 'C11C13: Belum tersedia';
+      document.getElementById('badge-c03').textContent = hasC03 ? 'C03: ' + (metaInfo.c03 || dataC03.length + ' baris') : 'C03: Belum tersedia';
+      document.getElementById('badge-mode').textContent = (hasC11 || hasC03) ? 'Mode: Data Live Supabase Aktif' : 'Mode: Demo Sample (Menunggu Upload Admin)';
     }
 
     function getCombinedData() {
@@ -1546,7 +1576,8 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { closeDetailDrawer(); closeSettingsModal(); }
+      if (e.key === 'Escape') { closeDetailDrawer(); closeSettingsModal(); closeAdminModal();
+      if (typeof closeFileMgmtModal === 'function') closeFileMgmtModal(); closeFileMgmtModal(); }
     });
 
     function copyRow(idx, btn) {
@@ -1757,23 +1788,26 @@
       if (mode === 'app') {
         gate.classList.add('hidden');
         document.body.classList.remove('locked');
-        if (adminBtn) {
-          adminBtn.style.display = (currentProfile && currentProfile.role === 'admin' && currentProfile.is_approved)
-            ? 'inline-block'
-            : 'none';
-        }
+        const isAdmin = !!(currentProfile && currentProfile.role === 'admin' && currentProfile.is_approved);
+        if (adminBtn) adminBtn.style.display = isAdmin ? 'inline-block' : 'none';
+        const fmBtn = document.getElementById('btn-file-mgmt');
+        if (fmBtn) fmBtn.style.display = isAdmin ? 'inline-block' : 'none';
       } else if (mode === 'pending') {
         gate.classList.remove('hidden');
         document.body.classList.add('locked');
         formsWrap.style.display = 'none';
         pendingBox.classList.add('show');
         if (adminBtn) adminBtn.style.display = 'none';
+        const fmBtnHide = document.getElementById('btn-file-mgmt');
+        if (fmBtnHide) fmBtnHide.style.display = 'none';
       } else {
         gate.classList.remove('hidden');
         document.body.classList.add('locked');
         formsWrap.style.display = 'block';
         pendingBox.classList.remove('show');
         if (adminBtn) adminBtn.style.display = 'none';
+        const fmBtnHide = document.getElementById('btn-file-mgmt');
+        if (fmBtnHide) fmBtnHide.style.display = 'none';
       }
     }
 
@@ -1804,6 +1838,7 @@
         currentProfile = profile;
         if (profile && profile.is_approved) {
           setGateView('app');
+          await loadLiveDataFromSupabase();
         } else {
           const desc = document.getElementById('pending-desc');
           if (desc) {
@@ -1879,6 +1914,7 @@
 
     async function logoutSession() {
       closeAdminModal();
+      if (typeof closeFileMgmtModal === 'function') closeFileMgmtModal();
       if (sb) {
         try { await sb.auth.signOut(); } catch (_) {}
       }
@@ -2023,6 +2059,190 @@
         loadAdminData();
       } catch (err) {
         showToast('Gagal mengubah role: ' + (err.message || err));
+      }
+    }
+
+
+    // =========================================================================
+    // FILE MANAGEMENT (ADMIN ONLY) & LIVE DATA FROM SUPABASE
+    // =========================================================================
+    function openFileMgmtModal() {
+      if (!currentProfile || currentProfile.role !== 'admin' || !currentProfile.is_approved) {
+        return showToast('Hanya admin yang dapat mengakses File Management');
+      }
+      const prog = document.getElementById('fm-progress');
+      if (prog) prog.textContent = '';
+      document.getElementById('file-mgmt-modal').classList.add('open');
+      refreshFileMgmtStatus();
+    }
+
+    function closeFileMgmtModal() {
+      const m = document.getElementById('file-mgmt-modal');
+      if (m) m.classList.remove('open');
+    }
+
+    async function refreshFileMgmtStatus() {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb.from('me2n_datasets').select('*');
+        if (error) throw error;
+        const map = {};
+        (data || []).forEach(d => { map[d.source] = d; });
+        ['C11C13', 'C03'].forEach(src => {
+          const suffix = src === 'C11C13' ? 'c11' : 'c03';
+          const infoEl = document.getElementById('fm-info-' + suffix);
+          const statusEl = document.getElementById('fm-status-' + suffix);
+          const cardEl = document.getElementById('fm-card-' + suffix);
+          const d = map[src];
+          if (infoEl) {
+            infoEl.textContent = d
+              ? `${d.file_name} (${d.row_count} baris • ${new Date(d.uploaded_at).toLocaleString('id-ID')})`
+              : 'Belum ada file live';
+          }
+          if (statusEl) statusEl.textContent = d ? 'Ganti File' : 'Upload';
+          if (cardEl) cardEl.classList.toggle('loaded', !!d);
+        });
+      } catch (err) {
+        showToast('Gagal memuat status file: ' + (err.message || err));
+      }
+    }
+
+    async function handleAdminLiveUpload(evt, sourceName) {
+      const file = evt.target && evt.target.files && evt.target.files[0];
+      if (!file || !sb) return;
+      if (!currentProfile || currentProfile.role !== 'admin' || !currentProfile.is_approved) {
+        evt.target.value = '';
+        return showToast('Hanya admin yang berhak upload file');
+      }
+      const prog = document.getElementById('fm-progress');
+      if (prog) prog.textContent = `Membaca file ${file.name}...`;
+
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+          let headerRowIdx = 0;
+          const markers = ['purchasing document', 'document date', 'short text', 'supplier', 'vendor', 'net price', 'plant'];
+          for (let r = 0; r < Math.min(matrix.length, 15); r++) {
+            const joined = (matrix[r] || []).map(v => normHeader(v)).join(' ');
+            if (markers.filter(m => joined.includes(normHeader(m))).length >= 2) { headerRowIdx = r; break; }
+          }
+          const raw = XLSX.utils.sheet_to_json(ws, { range: headerRowIdx, defval: '' });
+          lastDetectedHeaders[sourceName] = raw.length ? Object.keys(raw[0]) : [];
+          const keys = raw.length ? Object.keys(raw[0]) : [];
+
+          const rows = raw.map(r => {
+            let vendorVal = pickField(r, ['Supplier/Supplying Plant','Supplier / Supplying Plant','Supplier/Supplying','Supplying Plant','Supplier','Vendor','Vendor Name','Supplier Name','Name 1','Lifnr']);
+            if (!vendorVal) {
+              const supKey = keys.find(k => /supplier|vendor|lifnr/.test(normHeader(k)));
+              if (supKey) vendorVal = r[supKey];
+            }
+            const rawPrice = parseNumber(pickField(r, ['Net Price', 'Price', 'Harga', 'Netpr', 'Unit Price']));
+            const rawPriceUnit = parseNumber(pickField(r, ['Price unit', 'Price Unit', 'Peinh']) || 1) || 1;
+            return {
+              source: sourceName,
+              po: String(pickField(r, ['Purchasing Document', 'PO', 'No PO', 'Ebeln', 'Document Number'])).trim(),
+              date: parseDate(pickField(r, ['Document Date', 'Doc Date', 'Posting Date', 'Bedat', 'Date'])),
+              plant: String(pickField(r, ['Plant', 'Werks'])).trim(),
+              material: String(pickField(r, ['Material', 'Matnr', 'Kode Material'])).trim(),
+              desc: String(pickField(r, ['Short Text', 'Description', 'Txz01', 'Material Description'])).trim(),
+              vendor: String(vendorVal || '').trim(),
+              qty: parseNumber(pickField(r, ['Order Quantity', 'Qty', 'Quantity', 'Menge']) || 1),
+              price_unit: rawPriceUnit,
+              raw_net_price: rawPrice,
+              price: rawPrice / rawPriceUnit
+            };
+          }).filter(r => r.desc || r.material || r.po);
+
+          if (!rows.length) throw new Error('Tidak ada baris data valid di file tersebut.');
+
+          if (prog) prog.textContent = `Menyimpan metadata ${sourceName}...`;
+          const { error: dsErr } = await sb.from('me2n_datasets').upsert({
+            source: sourceName,
+            file_name: file.name,
+            row_count: rows.length,
+            uploaded_by: currentProfile.id,
+            uploaded_by_email: currentProfile.email,
+            uploaded_at: new Date().toISOString()
+          });
+          if (dsErr) throw dsErr;
+
+          if (prog) prog.textContent = `Menghapus data lama ${sourceName}...`;
+          const { error: delErr } = await sb.from('me2n_records').delete().eq('source', sourceName);
+          if (delErr) throw delErr;
+
+          const BATCH = 500;
+          for (let i = 0; i < rows.length; i += BATCH) {
+            const chunk = rows.slice(i, i + BATCH);
+            const { error: insErr } = await sb.from('me2n_records').insert(chunk);
+            if (insErr) throw insErr;
+            if (prog) prog.textContent = `Mengupload ${sourceName}: ${Math.min(i + BATCH, rows.length)} / ${rows.length} baris...`;
+          }
+
+          if (prog) prog.textContent = `Selesai! ${rows.length} baris ${sourceName} sudah LIVE untuk semua user.`;
+          showToast(`${sourceName} berhasil di-upload live (${rows.length} baris)`);
+          await refreshFileMgmtStatus();
+          await loadLiveDataFromSupabase();
+        } catch (err) {
+          if (prog) prog.textContent = 'Gagal upload: ' + (err.message || err);
+          showToast('Gagal upload: ' + (err.message || err));
+        } finally {
+          evt.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    async function deleteLiveDataset(sourceName) {
+      if (!sb || !currentProfile || currentProfile.role !== 'admin') return;
+      if (!confirm(`Hapus semua data live ${sourceName} dari database Supabase?`)) return;
+      try {
+        const { error } = await sb.from('me2n_datasets').delete().eq('source', sourceName);
+        if (error) throw error;
+        showToast(`Data live ${sourceName} dihapus`);
+        await refreshFileMgmtStatus();
+        await loadLiveDataFromSupabase();
+      } catch (err) {
+        showToast('Gagal menghapus: ' + (err.message || err));
+      }
+    }
+
+    async function loadLiveDataFromSupabase() {
+      if (!sb || !currentProfile || !currentProfile.is_approved) return;
+      try {
+        const { data: meta, error: mErr } = await sb.from('me2n_datasets').select('*');
+        if (mErr) throw mErr;
+        let all = [], from = 0, step = 1000;
+        while (true) {
+          const { data, error } = await sb
+            .from('me2n_records')
+            .select('source, po, date, plant, material, desc, vendor, qty, price_unit, raw_net_price, price')
+            .range(from, from + step - 1);
+          if (error) throw error;
+          if (!data || !data.length) break;
+          all.push(...data.map(r => ({
+            ...r,
+            priceUnit: r.price_unit,
+            rawNetPrice: r.raw_net_price
+          })));
+          if (data.length < step) break;
+          from += step;
+        }
+        dataC11 = all.filter(r => r.source === 'C11C13');
+        dataC03 = all.filter(r => r.source === 'C03');
+        const m11 = (meta || []).find(d => d.source === 'C11C13');
+        const m03 = (meta || []).find(d => d.source === 'C03');
+        metaInfo = {
+          c11: m11 ? `${m11.file_name} (${m11.row_count} baris)` : '',
+          c03: m03 ? `${m03.file_name} (${m03.row_count} baris)` : ''
+        };
+        rebuildIndex();
+        updateUploadBadges();
+        renderResults();
+      } catch (err) {
+        showToast('Gagal memuat data live: ' + (err.message || err));
       }
     }
 
