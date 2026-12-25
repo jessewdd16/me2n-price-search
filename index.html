@@ -520,6 +520,78 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
+    .unit-alert-banner {
+      border: 1px solid #f59e0b;
+      border-left: 4px solid #d97706;
+      background: #fffbeb;
+      color: #78350f;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+    .unit-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .unit-chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .unit-chip.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+    .vendor-row-card.clickable {
+      cursor: pointer;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+    .vendor-row-card.clickable:hover {
+      border-color: var(--brand);
+      box-shadow: 0 4px 12px rgba(19, 41, 75, 0.08);
+    }
+    .vendor-po-drawer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+      display: none;
+    }
+    .vendor-row-card.expanded .vendor-po-drawer {
+      display: block;
+    }
+    .vendor-po-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      background: #f8fafc;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .vendor-po-table th {
+      background: #e2e8f0;
+      color: var(--ink);
+      padding: 6px 8px;
+      font-size: 10.5px;
+      cursor: default;
+    }
+    .vendor-po-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    .vendor-po-table tr:last-child td { border-bottom: none; }
+
     .sparkline-box {
       border: 1px solid var(--line);
       border-radius: 8px;
@@ -1028,7 +1100,7 @@
               <th>Material</th>
               <th>Short Text / Deskripsi</th>
               <th>Vendor</th>
-              <th>Qty</th>
+              <th>Qty / Unit</th>
               <th onclick="setSort('price_asc')">Net Price ↕</th>
               <th onclick="setSort('score_desc')">Akurasi ↕</th>
               <th>Aksi</th>
@@ -1194,12 +1266,12 @@
     };
 
     const SAMPLE_ROWS = [
-      { source: 'C11C13', po: '4400008112', date: '2026-11-18', plant: '1001', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek 4mm', vendor: 'PT Mitra Solusi CCTV', qty: 4, price: 1485000 },
-      { source: 'C11C13', po: '4400007940', date: '2026-09-22', plant: '1000', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek', vendor: 'PT Mitra Solusi CCTV', qty: 6, price: 1520000 },
-      { source: 'C03',    po: '4500006210', date: '2026-10-05', plant: '1002', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek', vendor: 'CV Nusantara Security', qty: 2, price: 1510000 },
-      { source: 'C11C13', po: '4400007311', date: '2026-07-14', plant: '1003', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek', vendor: 'PT Mitra Solusi CCTV', qty: 8, price: 1495000 },
-      { source: 'C03',    po: '4500005988', date: '2026-08-29', plant: '4000', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek', vendor: 'PT Sentral IP Cam', qty: 5, price: 1540000 },
-      { source: 'C11C13', po: '4400006890', date: '2026-05-11', plant: '1001', material: 'NVR-HIK-7604', desc: 'NVR Hikvision DS-7604NI-Q1-4P PoE', vendor: 'PT Mitra Solusi CCTV', qty: 2, price: 1850000 }
+      { source: 'C11C13', po: '4400008112', date: '2026-11-18', plant: '1001', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek 4mm', vendor: 'PT Mitra Solusi CCTV', qty: 4, unit: 'EA', price: 1485000 },
+      { source: 'C11C13', po: '4400007940', date: '2026-09-22', plant: '1000', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek', vendor: 'PT Mitra Solusi CCTV', qty: 6, unit: 'EA', price: 1520000 },
+      { source: 'C03',    po: '4500006210', date: '2026-10-05', plant: '1002', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek', vendor: 'CV Nusantara Security', qty: 2, unit: 'EA', price: 1510000 },
+      { source: 'C11C13', po: '4400007311', date: '2026-07-14', plant: '1003', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek', vendor: 'PT Mitra Solusi CCTV', qty: 8, unit: 'EA', price: 1495000 },
+      { source: 'C03',    po: '4500005988', date: '2026-08-29', plant: '4000', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek', vendor: 'PT Sentral IP Cam', qty: 5, unit: 'EA', price: 1540000 },
+      { source: 'C11C13', po: '4400006890', date: '2026-05-11', plant: '1001', material: 'NVR-HIK-7604', desc: 'NVR Hikvision DS-7604NI-Q1-4P PoE', vendor: 'PT Mitra Solusi CCTV', qty: 2, unit: 'EA', price: 1850000 }
     ];
 
     const DB_NAME = 'cimory_me2n_db_v1';
@@ -1331,6 +1403,7 @@
               desc: String(pickField(r, ['Short Text', 'Description', 'Txz01', 'Material Description'])).trim(),
               vendor: String(vendorVal || '').trim(),
               qty: parseNumber(pickField(r, ['Order Quantity', 'Qty', 'Quantity', 'Menge']) || 1),
+              unit: String(pickField(r, ['Order Unit', 'Order unit', 'Unit', 'UoM', 'Meins', 'Base Unit of Measure']) || 'EA').trim() || 'EA',
               priceUnit: rawPriceUnit,
               rawNetPrice: rawPrice,
               price: rawPrice / rawPriceUnit
@@ -1528,7 +1601,7 @@
           <td>${escapeHtml(r.material || '-')}</td>
           <td>${escapeHtml(r.desc || '-')}</td>
           <td>${escapeHtml(r.vendor || '-')}</td>
-          <td>${escapeHtml(r.qty || 0)}</td>
+          <td>${escapeHtml(r.qty || 0)} <span style="color:var(--muted);font-size:11px;font-weight:700;">${escapeHtml(r.unit || 'EA')}</span></td>
           <td><b>${escapeHtml(formatIDR(r.price))}</b></td>
           <td><span class="acc-wrap"><span class="acc-bar"><span class="acc-fill ${cls}" style="width:${acc}%"></span></span>${acc}%</span></td>
           <td style="display:flex;gap:5px;">
@@ -1645,6 +1718,8 @@
 
     let activeDrawerTab = 'stats';
     let currentDrawerRow = null;
+    let activeDrawerUnit = 'ALL';
+    let expandedVendorKeys = new Set();
 
     function getItemRecords(row) {
       const base = (indexedCache && indexedCache.length) ? indexedCache : getCombinedData();
@@ -1762,9 +1837,98 @@
       `;
     }
 
+    function setDrawerUnitFilter(unitVal) {
+      activeDrawerUnit = unitVal || 'ALL';
+      expandedVendorKeys = new Set();
+      if (currentDrawerRow) renderDrawerContent(currentDrawerRow);
+    }
+
+    function toggleVendorPoList(encodedKey) {
+      if (expandedVendorKeys.has(encodedKey)) expandedVendorKeys.delete(encodedKey);
+      else expandedVendorKeys.add(encodedKey);
+      const card = document.querySelector(`[data-vendor-card="${encodedKey}"]`);
+      if (card) card.classList.toggle('expanded', expandedVendorKeys.has(encodedKey));
+    }
+
+    function renderVendorPoRowsHtml(rows) {
+      const sorted = rows.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      return `
+        <div class="vendor-po-drawer">
+          <div style="font-size:11px;font-weight:700;color:var(--brand);margin-bottom:6px;">
+            Daftar PO Barang &amp; Vendor Ini (${sorted.length} record — klik PO untuk copy)
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="vendor-po-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>No PO</th>
+                  <th>Plant</th>
+                  <th>Qty</th>
+                  <th>Unit</th>
+                  <th>Net Price</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${sorted.map(x => `
+                  <tr>
+                    <td>${escapeHtml(x.date || '-')}</td>
+                    <td><b>${escapeHtml(x.po || '-')}</b></td>
+                    <td>${escapeHtml(PLANT_LABELS[x.plant] || x.plant || '-')}</td>
+                    <td>${escapeHtml(x.qty ?? 0)}</td>
+                    <td><b>${escapeHtml(x.unit || 'EA')}</b></td>
+                    <td><b>${escapeHtml(formatIDR(x.price))}</b></td>
+                    <td><button type="button" class="btn-copy" onclick="event.stopPropagation(); writeClipboardSafe('${escapeHtml(x.po || '')}').then(ok => showToast(ok ? 'PO tersalin: ${escapeHtml(x.po || '')}' : 'Gagal copy'));">PO</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
     function renderDrawerContent(r) {
       const body = document.getElementById('drawer-body');
-      const itemRows = getItemRecords(r);
+      const allItemRows = getItemRecords(r);
+      const unitCounts = new Map();
+      for (const row of allItemRows) {
+        const u = String(row.unit || 'EA').trim() || 'EA';
+        unitCounts.set(u, (unitCounts.get(u) || 0) + 1);
+      }
+      const distinctUnits = Array.from(unitCounts.keys());
+      const hasMixedUnits = distinctUnits.length > 1;
+      if (activeDrawerUnit !== 'ALL' && !unitCounts.has(activeDrawerUnit)) activeDrawerUnit = 'ALL';
+
+      const itemRows = activeDrawerUnit === 'ALL'
+        ? allItemRows
+        : allItemRows.filter(row => (String(row.unit || 'EA').trim() || 'EA') === activeDrawerUnit);
+
+      const unitWarningHtml = hasMixedUnits ? `
+        <div class="unit-alert-banner">
+          ⚠️ <b>Peringatan Satuan Order Unit Berbeda (${distinctUnits.map(u => escapeHtml(u)).join(', ')})!</b>
+          Membandingkan harga lintas unit tanpa filter dapat membuat analisa perubahan harga terlihat ekstrem. Gunakan filter unit di bawah agar perbandingan apple-to-apple.
+        </div>
+      ` : '';
+
+      const unitFilterBarHtml = `
+        <div class="unit-filter-bar">
+          <span style="font-size:11px;font-weight:700;color:var(--muted);">Filter Order Unit:</span>
+          <button type="button" class="unit-chip ${activeDrawerUnit === 'ALL' ? 'active' : ''}" onclick="setDrawerUnitFilter('ALL')">Semua (${allItemRows.length})</button>
+          ${distinctUnits.map(u => `
+            <button type="button" class="unit-chip ${activeDrawerUnit === u ? 'active' : ''}" onclick="setDrawerUnitFilter('${escapeHtml(u)}')">${escapeHtml(u)} (${unitCounts.get(u)})</button>
+          `).join('')}
+        </div>
+      `;
+
+      const vendorRowsMap = new Map();
+      for (const row of itemRows) {
+        const vName = String(row.vendor || 'Tidak Tercatat').trim() || 'Tidak Tercatat';
+        if (!vendorRowsMap.has(vName)) vendorRowsMap.set(vName, []);
+        vendorRowsMap.get(vName).push(row);
+      }
+
       const allStats = computePriceStats(itemRows);
       const vendorStats = computeVendorStats(itemRows);
       const winner = vendorStats[0] || null;
@@ -1795,6 +1959,7 @@
           ['Plant', PLANT_LABELS[r.plant] || r.plant || '-'],
           ['Material', r.material || '-'],
           ['Order Quantity', r.qty ?? 0],
+          ['Order Unit', r.unit || 'EA'],
           ['Akurasi Pencarian', `${r.accuracy ?? 100}%`],
           ['Price Unit', r.priceUnit || 1],
           ['Vendor / Supplier', r.vendor || '-', true],
@@ -1847,18 +2012,27 @@
               </div>
             </div>
           `).join('')}
-          <div class="section-subhead">Seluruh Vendor Riwayat Barang Ini (${vendorStats.length})</div>
-          ${vendorStats.map((v, i) => `
-            <div class="vendor-row-card ${i === 0 ? 'winner' : ''}">
+          ${unitWarningHtml}
+          ${unitFilterBarHtml}
+          <div class="section-subhead">Seluruh Vendor Riwayat Barang Ini (${vendorStats.length}) — Klik vendor untuk lihat daftar PO</div>
+          ${vendorStats.map((v, i) => {
+            const vKey = encodeURIComponent(v.vendor);
+            const vRows = vendorRowsMap.get(v.vendor) || [];
+            const vUnits = Array.from(new Set(vRows.map(x => x.unit || 'EA'))).join(', ');
+            const isExp = expandedVendorKeys.has(vKey);
+            return `
+            <div class="vendor-row-card clickable ${i === 0 ? 'winner' : ''} ${isExp ? 'expanded' : ''}" data-vendor-card="${vKey}" onclick="toggleVendorPoList('${vKey}')">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <div>#${i + 1} <b>${escapeHtml(v.vendor)}</b>${i === 0 ? '<span class="winner-pill">TOP</span>' : ''}</div>
-                <span style="font-size:12px;font-weight:700;">${v.count} PO • Qty ${v.totalQty}</span>
+                <span style="font-size:12px;font-weight:700;">${v.count} PO • Qty ${v.totalQty} ${escapeHtml(vUnits)} ▾</span>
               </div>
               <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">
                 Avg: <b>${escapeHtml(formatIDR(v.avg))}</b> • Min: ${escapeHtml(formatIDR(v.min))} • Max: ${escapeHtml(formatIDR(v.max))} • Spend: <b>${escapeHtml(formatIDR(v.totalSpend))}</b> • PO Terakhir: ${escapeHtml(v.latestDate)}
               </div>
+              ${renderVendorPoRowsHtml(vRows)}
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         `;
         return;
       }
@@ -1869,7 +2043,9 @@
       const lowestPlant = plantGroups.slice().sort((a, b) => a.stats.avg - b.stats.avg)[0];
 
       body.innerHTML = `
-        <div class="section-subhead">Kesimpulan All Plant (${allStats.count} Record)</div>
+        ${unitWarningHtml}
+        ${unitFilterBarHtml}
+        <div class="section-subhead">Kesimpulan ${escapeHtml(activeDrawerUnit === "ALL" ? "All Plant" : "Unit " + activeDrawerUnit)} (${allStats.count} Record)</div>
         <div class="sparkline-box">
           <div class="sparkline-head">
             <span>📈 Pergerakan Net Price vs Waktu (All Plant)</span>
@@ -1907,7 +2083,7 @@
             <div class="plant-stat-card">
               <div class="plant-stat-top">
                 <b>🏭 ${escapeHtml(pLabel)}</b>
-                <span class="pill pill-src">${pg.stats.count} PO • Qty ${pg.stats.totalQty}</span>
+                <span class="pill pill-src">${pg.stats.count} PO • Qty ${pg.stats.totalQty} ${escapeHtml(Array.from(new Set(pg.rows.map(x => x.unit || "EA"))).join("/"))}</span>
               </div>
               <div class="plant-stat-grid">
                 <div><span>Min – Max</span><b>${escapeHtml(formatIDR(pg.stats.min))} – ${escapeHtml(formatIDR(pg.stats.max))}</b></div>
@@ -1951,6 +2127,8 @@
       document.getElementById('drawer-title').textContent = r.desc || r.material || `PO ${r.po || '-'}`;
       document.getElementById('drawer-subtitle').textContent = `Material: ${r.material || '-'} • PO Acuan: ${r.po || '-'} • ${PLANT_LABELS[r.plant] || r.plant || '-'}`;
 
+      activeDrawerUnit = 'ALL';
+      expandedVendorKeys = new Set();
       switchDrawerTab(activeDrawerTab || 'stats');
 
       backdrop.classList.add('open');
@@ -1990,7 +2168,7 @@
       if (!lastFiltered.length) return alert('Tidak ada data untuk di-export.');
       const ws = XLSX.utils.json_to_sheet(lastFiltered.map((r, i) => ({
         No: i + 1, 'Doc Date': r.date, Plant: PLANT_LABELS[r.plant] || r.plant, Sumber: r.source,
-        'No PO': r.po, Material: r.material, 'Short Text': r.desc, Vendor: r.vendor, Qty: r.qty, 'Net Price': r.price
+        'No PO': r.po, Material: r.material, 'Short Text': r.desc, Vendor: r.vendor, Qty: r.qty, 'Order Unit': r.unit || 'EA', 'Net Price': r.price
       })));
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'ME2N_Search');
@@ -2542,6 +2720,7 @@
               desc: String(pickField(r, ['Short Text', 'Description', 'Txz01', 'Material Description'])).trim(),
               vendor: String(vendorVal || '').trim(),
               qty: parseNumber(pickField(r, ['Order Quantity', 'Qty', 'Quantity', 'Menge']) || 1),
+              unit: String(pickField(r, ['Order Unit', 'Order unit', 'Unit', 'UoM', 'Meins', 'Base Unit of Measure']) || 'EA').trim() || 'EA',
               price_unit: rawPriceUnit,
               raw_net_price: rawPrice,
               price: rawPrice / rawPriceUnit
