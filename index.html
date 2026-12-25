@@ -1210,9 +1210,9 @@
           <span id="settings-logo-empty" style="font-size:12px;color:var(--muted);">Belum ada logo terpasang (memakai badge CIMORY)</span>
         </div>
         <label class="btn btn-primary" style="display:inline-block;text-align:center;width:100%;" for="settings-logo-input">
-          Pilih File Logo (PNG, JPG, WebP, SVG • maks 1.5 MB)
+          Pilih File Logo (PNG, JPG, WebP • maks 1.5 MB)
         </label>
-        <input id="settings-logo-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none" onchange="handleLogoFileChange(event)" />
+        <input id="settings-logo-input" type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="handleLogoFileChange(event)" />
         <div class="modal-actions">
           <button type="button" class="btn btn-reset" onclick="resetCompanyLogo()">Hapus Logo</button>
           <button type="button" class="btn btn-outline" onclick="closeSettingsModal()">Selesai</button>
@@ -1636,7 +1636,9 @@
       document.getElementById('kpi-count').textContent = scored.length;
 
       const elapsed = Math.max(1, Math.round(performance.now() - t0));
-      const limit = showAllRows ? scored.length : Math.min(scored.length, 150);
+      const isMobile = window.innerWidth <= 768;
+      const maxCap = isMobile ? 60 : 150;
+      const limit = showAllRows ? scored.length : Math.min(scored.length, maxCap);
       document.getElementById('result-info').textContent = `Acuan Plant: ${plantRef === 'ALL' ? 'Semua Plant' : (PLANT_LABELS[plantRef] || plantRef)} • Tampil ${limit} dari ${scored.length} hasil (${elapsed} ms)`;
 
       const tbody = document.getElementById('results-body');
@@ -2412,7 +2414,7 @@
 
 
     const KEY_COMPANY_LOGO = 'cimory_company_logo_v1';
-    const ALLOWED_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
+    const ALLOWED_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
     const MAX_LOGO_BYTES = 1.5 * 1024 * 1024;
     let companyLogoDataUrl = '';
 
@@ -2460,7 +2462,7 @@
       const file = evt.target && evt.target.files && evt.target.files[0];
       if (!file) return;
       if (!ALLOWED_LOGO_TYPES.includes(file.type)) {
-        showToast('Format logo harus PNG, JPG, WebP, atau SVG');
+        showToast('Format logo harus PNG, JPG, atau WebP (SVG ditolak)');
         evt.target.value = '';
         return;
       }
@@ -2702,6 +2704,9 @@
         try { await sb.auth.signOut(); } catch (_) {}
       }
       currentProfile = null;
+      dataC11 = null;
+      dataC03 = null;
+      indexedCache = null;
       showAuthError('');
       showAuthInfo('');
       setGateView('auth');
@@ -2993,40 +2998,100 @@
       }
     }
 
-    async function loadLiveDataFromSupabase() {
+    const KEY_LIVE_CACHE_PREFIX = 'cimory_me2n_live_cache_v1_';
+    let isLoadingLive = false;
+
+    function getLiveCacheKey(userId, versionTag) {
+      return `${KEY_LIVE_CACHE_PREFIX}${userId || 'anon'}_${versionTag || 'default'}`;
+    }
+
+    async function loadLiveDataFromSupabase(forceNetwork = false) {
       if (!sb || !currentProfile || !currentProfile.is_approved) return;
+      if (isLoadingLive && !forceNetwork) return;
+      isLoadingLive = true;
+      const badgeMode = document.getElementById('badge-mode');
       try {
         const { data: meta, error: mErr } = await sb.from('me2n_datasets').select('*');
         if (mErr) throw mErr;
-        let all = [], from = 0, step = 1000;
-        while (true) {
-          const { data, error } = await sb
-            .from('me2n_records')
-            .select('source, po, date, plant, material, desc, vendor, qty, price_unit, raw_net_price, price')
-            .range(from, from + step - 1);
-          if (error) throw error;
-          if (!data || !data.length) break;
-          all.push(...data.map(r => ({
-            ...r,
-            priceUnit: r.price_unit,
-            rawNetPrice: r.raw_net_price
-          })));
-          if (data.length < step) break;
-          from += step;
-        }
-        dataC11 = all.filter(r => r.source === 'C11C13');
-        dataC03 = all.filter(r => r.source === 'C03');
         const m11 = (meta || []).find(d => d.source === 'C11C13');
         const m03 = (meta || []).find(d => d.source === 'C03');
+        const versionTag = `${m11?.uploaded_at || ''}_${m11?.row_count || 0}|${m03?.uploaded_at || ''}_${m03?.row_count || 0}`;
+        const cacheKey = getLiveCacheKey(currentProfile.id, versionTag);
+
         metaInfo = {
           c11: m11 ? `${m11.file_name} (${m11.row_count} baris)` : '',
           c03: m03 ? `${m03.file_name} (${m03.row_count} baris)` : ''
         };
+
+        if (!forceNetwork && versionTag !== '0|0') {
+          const cached = await idbGet(cacheKey);
+          if (cached && Array.isArray(cached.c11) && Array.isArray(cached.c03) && (cached.c11.length || cached.c03.length)) {
+            dataC11 = cached.c11;
+            dataC03 = cached.c03;
+            rebuildIndex();
+            updateUploadBadges();
+            renderResults();
+            if (badgeMode) badgeMode.textContent = 'Mode: Data Live (Cache Lokal Cepat)';
+            isLoadingLive = false;
+            return;
+          }
+        }
+
+        const expectedTotal = (Number(m11?.row_count || 0) + Number(m03?.row_count || 0));
+        if (badgeMode) badgeMode.textContent = expectedTotal ? `Memuat live (0/${expectedTotal})...` : 'Memuat data live...';
+
+        const step = 1000;
+        const fetchPage = async (from) => {
+          const { data, error } = await sb
+            .from('me2n_records')
+            .select('source, po, date, plant, material, desc, vendor, qty, unit, price_unit, raw_net_price, price')
+            .range(from, from + step - 1);
+          if (error) throw error;
+          return data || [];
+        };
+
+        let all = [];
+        let from = 0;
+        const concurrency = 4;
+        while (true) {
+          const offsets = Array.from({ length: concurrency }, (_, i) => from + i * step);
+          const pages = await Promise.all(offsets.map(fetchPage));
+          let done = false;
+          for (const p of pages) {
+            if (!p.length) { done = true; break; }
+            all.push(...p);
+            if (p.length < step) { done = true; break; }
+          }
+          from += concurrency * step;
+          if (badgeMode) {
+            badgeMode.textContent = expectedTotal
+              ? `Memuat live (${Math.min(all.length, expectedTotal)}/${expectedTotal})...`
+              : `Memuat live (${all.length} baris)...`;
+          }
+          if (done) break;
+        }
+
+        const normRows = all.map(r => ({
+          ...r,
+          unit: r.unit || 'EA',
+          priceUnit: r.price_unit,
+          rawNetPrice: r.raw_net_price
+        }));
+        dataC11 = normRows.filter(r => r.source === 'C11C13');
+        dataC03 = normRows.filter(r => r.source === 'C03');
+
+        if (versionTag !== '0|0') {
+          try { await idbSet(cacheKey, { c11: dataC11, c03: dataC03, savedAt: Date.now() }); } catch (_) {}
+        }
+
         rebuildIndex();
         updateUploadBadges();
         renderResults();
       } catch (err) {
+        if (badgeMode) badgeMode.textContent = 'Error Live: ' + (err.message || err);
         showToast('Gagal memuat data live: ' + (err.message || err));
+      } finally {
+        isLoadingLive = false;
       }
     }
 
@@ -3034,8 +3099,15 @@
     (function initAuth() {
       refreshMyAuthState();
       if (sb) {
-        sb.auth.onAuthStateChange((_event, _session) => {
-          refreshMyAuthState();
+        sb.auth.onAuthStateChange((event, session) => {
+          if (event === 'SIGNED_OUT' || !session) {
+            currentProfile = null;
+            setGateView('auth');
+            return;
+          }
+          if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
+            refreshMyAuthState();
+          }
         });
       }
     })();
