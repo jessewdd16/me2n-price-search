@@ -9,7 +9,7 @@
   <style>
   /* =====================================================================
      APPLE HUMAN INTERFACE DESIGN SYSTEM — ME2N CIMORY GROUP
-     Minimalist • Translucent • High-Legibility • Zero Visual Noise
+     Minimalist • Translucent • High-Legibility • Zero aVisual Noise
      ===================================================================== */
   :root {
     --bg: #f5f5f7;
@@ -1785,7 +1785,7 @@
         const anom = detectRowAnomaly(r, peerSlice);
         const tr = document.createElement('tr');
         if (isLatest) tr.className = 'latest-row';
-        if (anom) tr.classList.add('anomaly-row');
+        // anomaly UI removed
         tr.dataset.rowIdx = String(i);
         if (selectedRowIdx === i) tr.classList.add('selected-row');
         tr.addEventListener('click', (ev) => {
@@ -1796,7 +1796,7 @@
           <td>${escapeHtml(r.date || '-')} ${isLatest ? '<span class="pill pill-latest">TERBARU</span>' : ''}</td>
           <td>${escapeHtml(PLANT_LABELS[r.plant] || r.plant || '-')}</td>
           <td><span class="pill pill-src">${escapeHtml(r.source || '-')}</span></td>
-          <td><b>${escapeHtml(r.po || '-')}</b>${anom ? ` <span class="pill-anom ${anom.severity === 'warn' ? 'warn' : ''}" title="${escapeHtml(anom.reason)}">ANOMALI</span>` : ''}</td>
+          <td><b>${escapeHtml(r.po || '-')}</b></td>
           <td>${escapeHtml(r.material || '-')}</td>
           <td>${escapeHtml(r.desc || '-')}</td>
           <td>${escapeHtml(r.vendor || '-')}</td>
@@ -1806,7 +1806,7 @@
           <td style="display:flex;gap:5px;">
             <button type="button" class="btn-copy" onclick="copyPOOnly(${i}, this)" title="Copy No PO saja">PO</button>
             <button type="button" class="btn-copy" onclick="copyRow(${i}, this)">Copy</button>
-            <button type="button" class="btn-copy" onclick="toggleRowAnomalyOverride(${i}, event)" title="Tandai / lepas status anomali">${anom ? '✓' : '!'}</button>
+            
           </td>
         `;
         frag.appendChild(tr);
@@ -2411,38 +2411,101 @@
       const selectedPrice = Number(r.price || 0);
       const selectedVendor = String(r.vendor || '').trim().toLowerCase();
 
-      const vendorMap = new Map();
+      const plantOrder = ['1000', '1001', '1002', '1003', '4000'];
+      const plantMap = new Map();
       for (const row of filteredRows) {
-        const vName = String(row.vendor || 'Tidak Tercatat').trim() || 'Tidak Tercatat';
-        if (!vendorMap.has(vName)) vendorMap.set(vName, []);
-        vendorMap.get(vName).push(row);
+        const p = String(row.plant || 'LAINNYA').trim() || 'LAINNYA';
+        if (!plantMap.has(p)) plantMap.set(p, []);
+        plantMap.get(p).push(row);
       }
+      const selectedPlant = String(r.plant || '').trim();
+      const sortedPlants = Array.from(plantMap.keys()).sort((a, b) => {
+        if (a === selectedPlant) return -1;
+        if (b === selectedPlant) return 1;
+        const ia = plantOrder.indexOf(a);
+        const ib = plantOrder.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b);
+      });
 
-      const vendorGroups = Array.from(vendorMap.entries()).map(([vendor, vRows]) => {
-        const sorted = vRows.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-        const latestRow = sorted[0];
-        const latestPrice = Number(latestRow?.price || 0);
-        const totalQty = vRows.reduce((s, x) => s + Number(x.qty || 0), 0);
-        const totalSpend = vRows.reduce((s, x) => s + (Number(x.price || 0) * (Number(x.qty || 0) > 0 ? Number(x.qty || 0) : 1)), 0);
-        const plants = Array.from(new Set(vRows.map(x => PLANT_LABELS[x.plant] || x.plant).filter(Boolean)));
-        const deltaPct = selectedPrice > 0 ? ((latestPrice - selectedPrice) / selectedPrice) * 100 : 0;
-        return {
-          vendor,
-          rows: sorted,
-          count: vRows.length,
-          latestDate: latestRow?.date || '-',
-          latestPo: latestRow?.po || '-',
-          latestPrice,
-          latestUnit: latestRow?.unit || 'EA',
-          totalQty,
-          totalSpend,
-          plants,
-          deltaPct,
-          isSelectedVendor: vendor.toLowerCase() === selectedVendor
-        };
-      }).sort((a, b) => String(b.latestDate).localeCompare(String(a.latestDate)) || (a.latestPrice - b.latestPrice));
+      const sectionsHtml = sortedPlants.map(plantCode => {
+        const pRows = plantMap.get(plantCode) || [];
+        const pLabel = PLANT_LABELS[plantCode] || plantCode;
+        const isCurrentPlant = plantCode === selectedPlant;
 
-      const otherVendorsCount = vendorGroups.filter(v => !v.isSelectedVendor).length;
+        const vendorMap = new Map();
+        for (const row of pRows) {
+          const vName = String(row.vendor || 'Tidak Tercatat').trim() || 'Tidak Tercatat';
+          if (!vendorMap.has(vName)) vendorMap.set(vName, []);
+          vendorMap.get(vName).push(row);
+        }
+
+        const vendorGroups = Array.from(vendorMap.entries()).map(([vendor, vRows]) => {
+          const sorted = vRows.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+          const latestRow = sorted[0];
+          const latestPrice = Number(latestRow?.price || 0);
+          const totalSpend = vRows.reduce((s, x) => s + (Number(x.price || 0) * (Number(x.qty || 0) > 0 ? Number(x.qty || 0) : 1)), 0);
+          const deltaPct = selectedPrice > 0 ? ((latestPrice - selectedPrice) / selectedPrice) * 100 : 0;
+          return {
+            vendor,
+            rows: sorted,
+            count: vRows.length,
+            latestDate: latestRow?.date || '-',
+            latestPrice,
+            totalSpend,
+            deltaPct,
+            isSelectedVendor: isCurrentPlant && (vendor.toLowerCase() === selectedVendor)
+          };
+        }).sort((a, b) => String(b.latestDate).localeCompare(String(a.latestDate)) || (a.latestPrice - b.latestPrice));
+
+        return `
+          <div style="margin-top:16px;">
+            <div class="section-subhead" style="margin:10px 0 8px;display:flex;justify-content:space-between;align-items:center;">
+              <span>🏭 ${escapeHtml(pLabel)} ${isCurrentPlant ? '• PLANT PO ACUAN' : ''}</span>
+              <span style="font-weight:500;text-transform:none;">${vendorGroups.length} vendor • ${pRows.length} PO</span>
+            </div>
+            ${vendorGroups.map(vg => {
+              const vKey = encodeURIComponent(plantCode + '::' + vg.vendor);
+              let deltaHtml = '';
+              if (isCurrentPlant) {
+                if (vg.isSelectedVendor) {
+                  deltaHtml = '<span class="delta-pill same">PO Acuan</span>';
+                } else if (selectedPrice > 0) {
+                  if (vg.deltaPct <= -0.5) deltaHtml = `<span class="delta-pill cheaper">${vg.deltaPct.toFixed(1)}% vs PO</span>`;
+                  else if (vg.deltaPct >= 0.5) deltaHtml = `<span class="delta-pill higher">+${vg.deltaPct.toFixed(1)}% vs PO</span>`;
+                  else deltaHtml = '<span class="delta-pill same">Setara</span>';
+                }
+              } else {
+                deltaHtml = '<span class="delta-pill same">Info Plant Lain</span>';
+              }
+              return `
+                <div class="vendor-history-card ${vg.isSelectedVendor ? 'current-vendor' : ''}" data-vendor-card="${vKey}" onclick="toggleVendorPoList('${vKey}')">
+                  <div class="vendor-history-top">
+                    <div>
+                      <b>${escapeHtml(vg.vendor)}</b>
+                      ${vg.isSelectedVendor ? '<span class="winner-pill">VENDOR PO INI</span>' : ''}
+                    </div>
+                    ${deltaHtml}
+                  </div>
+                  <div class="vendor-history-metrics">
+                    <div><span>Harga Terakhir</span><b>${escapeHtml(formatIDR(vg.latestPrice))}</b></div>
+                    <div><span>PO Terakhir</span><b>${escapeHtml(vg.latestDate)}</b></div>
+                    <div><span>Frekuensi</span><b>${vg.count} PO</b></div>
+                    <div><span>Total Valuasi</span><b>${escapeHtml(formatIDR(vg.totalSpend))}</b></div>
+                  </div>
+                  <div style="font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;">
+                    <span>Plant: ${escapeHtml(pLabel)}</span>
+                    <span>Klik untuk lihat daftar PO ▾</span>
+                  </div>
+                  ${renderVendorPoRowsHtml(vg.rows)}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }).join('');
 
       body.innerHTML = `
         <div class="drawer-price-box">
@@ -2459,39 +2522,7 @@
           `).join('')}
         </div>
 
-        <div class="section-subhead">Riwayat Pembelian Vendor Lain (${otherVendorsCount} Vendor Pembanding • ${vendorGroups.length} Total Vendor)</div>
-        ${vendorGroups.map(vg => {
-          const vKey = encodeURIComponent(vg.vendor);
-          const isExp = expandedVendorKeys.has(vKey);
-          let deltaHtml = '<span class="delta-pill same">PO Acuan</span>';
-          if (!vg.isSelectedVendor && selectedPrice > 0) {
-            if (vg.deltaPct <= -0.5) deltaHtml = `<span class="delta-pill cheaper">${vg.deltaPct.toFixed(1)}% vs PO</span>`;
-            else if (vg.deltaPct >= 0.5) deltaHtml = `<span class="delta-pill higher">+${vg.deltaPct.toFixed(1)}% vs PO</span>`;
-            else deltaHtml = '<span class="delta-pill same">Setara</span>';
-          }
-          return `
-            <div class="vendor-history-card ${vg.isSelectedVendor ? 'current-vendor' : ''}" data-vendor-card="${vKey}" onclick="toggleVendorPoList('${vKey}')">
-              <div class="vendor-history-top">
-                <div>
-                  <b>${escapeHtml(vg.vendor)}</b>
-                  ${vg.isSelectedVendor ? '<span class="winner-pill">VENDOR PO INI</span>' : ''}
-                </div>
-                ${deltaHtml}
-              </div>
-              <div class="vendor-history-metrics">
-                <div><span>Harga Terakhir</span><b>${escapeHtml(formatIDR(vg.latestPrice))}</b></div>
-                <div><span>PO Terakhir</span><b>${escapeHtml(vg.latestDate)}</b></div>
-                <div><span>Frekuensi</span><b>${vg.count} PO</b></div>
-                <div><span>Total Valuasi</span><b>${escapeHtml(formatIDR(vg.totalSpend))}</b></div>
-              </div>
-              <div style="font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;">
-                <span>Plant: ${escapeHtml(vg.plants.join(', ') || '-')}</span>
-                <span>Klik untuk lihat daftar PO ▾</span>
-              </div>
-              ${renderVendorPoRowsHtml(vg.rows)}
-            </div>
-          `;
-        }).join('')}
+        ${sectionsHtml}
       `;
     }
 
@@ -2549,7 +2580,7 @@
       if (!lastFiltered.length) return alert('Tidak ada data untuk di-export.');
       const ws = XLSX.utils.json_to_sheet(lastFiltered.map((r, i) => ({
         No: i + 1, 'Doc Date': r.date, Plant: PLANT_LABELS[r.plant] || r.plant, Sumber: r.source,
-        'No PO': r.po, Material: r.material, 'Short Text': r.desc, Vendor: r.vendor, Qty: r.qty, 'Order Unit': r.unit || 'EA', 'Net Price': r.price, Anomali: detectRowAnomaly(r, lastFiltered)?.reason || ''
+        'No PO': r.po, Material: r.material, 'Short Text': r.desc, Vendor: r.vendor, Qty: r.qty, 'Order Unit': r.unit || 'EA', 'Net Price': r.price
       })));
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'ME2N_Search');
@@ -2910,12 +2941,15 @@
       usrBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:16px;">Memuat...</td></tr>';
 
       try {
-        const [{ data: reqs, error: rErr }, { data: profs, error: pErr }] = await Promise.all([
+        const [{ data: reqsRaw, error: rErr }, { data: profsRaw, error: pErr }] = await Promise.all([
           sb.from('access_requests').select('*').order('created_at', { ascending: false }),
           sb.from('profiles').select('*').order('created_at', { ascending: false })
         ]);
         if (rErr) throw rErr;
         if (pErr) throw pErr;
+
+        const reqs = (reqsRaw || []).filter(r => (r.status || 'pending') !== 'rejected');
+        const profs = (profsRaw || []).filter(p => p.is_approved || p.role === 'admin');
 
         if (!reqs || !reqs.length) {
           reqBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:16px;">Belum ada request access.</td></tr>';
@@ -2975,17 +3009,27 @@
     async function adminReviewRequest(requestId, userId, approve) {
       if (!sb || !currentProfile) return;
       try {
-        if (userId) {
-          const { error: pErr } = await sb.from('profiles').update({ is_approved: approve }).eq('id', userId);
-          if (pErr) throw pErr;
+        if (approve) {
+          if (userId) {
+            const { error: pErr } = await sb.from('profiles').update({ is_approved: true }).eq('id', userId);
+            if (pErr) throw pErr;
+          }
+          const { error: rErr } = await sb.from('access_requests').update({
+            status: 'approved',
+            reviewed_by: currentProfile.id,
+            reviewed_at: new Date().toISOString()
+          }).eq('id', requestId);
+          if (rErr) throw rErr;
+          showToast('Request disetujui');
+        } else {
+          // Reject: langsung hapus dari access_requests & profiles agar tampilan bersih
+          const { error: rErr } = await sb.from('access_requests').delete().eq('id', requestId);
+          if (rErr) throw rErr;
+          if (userId) {
+            await sb.from('profiles').delete().eq('id', userId);
+          }
+          showToast('Request ditolak & dihapus dari daftar');
         }
-        const { error: rErr } = await sb.from('access_requests').update({
-          status: approve ? 'approved' : 'rejected',
-          reviewed_by: currentProfile.id,
-          reviewed_at: new Date().toISOString()
-        }).eq('id', requestId);
-        if (rErr) throw rErr;
-        showToast(approve ? 'Request disetujui' : 'Request ditolak');
         loadAdminData();
       } catch (err) {
         showToast('Gagal update request: ' + (err.message || err));
@@ -2995,9 +3039,17 @@
     async function adminToggleApprove(profileId, approve) {
       if (!sb) return;
       try {
-        const { error } = await sb.from('profiles').update({ is_approved: approve }).eq('id', profileId);
-        if (error) throw error;
-        showToast(approve ? 'Akses user diaktifkan' : 'Akses user dicabut');
+        if (approve) {
+          const { error } = await sb.from('profiles').update({ is_approved: true }).eq('id', profileId);
+          if (error) throw error;
+          showToast('Akses user diaktifkan');
+        } else {
+          // Cabut Akses: langsung hapus dari profiles & access_requests agar tampilan bersih
+          await sb.from('access_requests').delete().eq('user_id', profileId);
+          const { error } = await sb.from('profiles').delete().eq('id', profileId);
+          if (error) throw error;
+          showToast('Akses dicabut & data user dihapus dari daftar');
+        }
         loadAdminData();
       } catch (err) {
         showToast('Gagal mengubah status: ' + (err.message || err));
