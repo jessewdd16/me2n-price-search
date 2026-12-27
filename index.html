@@ -235,7 +235,7 @@
       border-radius: 4px;
     }
     .top-scroll-inner { height: 1px; }
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; contain: layout style; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th {
       text-align: left;
@@ -408,10 +408,11 @@
       box-shadow: -18px 0 48px rgba(15, 23, 42, 0.22);
       display: flex;
       flex-direction: column;
-      transform: translateX(100%);
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(100%, 0, 0);
+      will-change: transform;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .detail-drawer.open { transform: translateX(0); }
+    .detail-drawer.open { transform: translate3d(0, 0, 0); }
 
     .drawer-head {
       padding: 18px 20px;
@@ -1545,21 +1546,25 @@
     function setSort(mode) { document.getElementById('sort-by').value = mode; renderResults(); }
 
     function rebuildIndex() {
+      clearItemRecordsCache();
       const base = getCombinedData();
       const vendorSet = new Set();
       indexedCache = base.map(r => {
         const vendor = String(r.vendor || '').trim();
         if (vendor) vendorSet.add(vendor);
         const hay = `${r.desc || ''} ${r.material || ''} ${r.po || ''} ${vendor} ${r.plant || ''}`.toLowerCase();
+        const priceNum = Number(r.price || 0);
         return {
           ...r,
           vendor,
+          price: priceNum,
           _descL: String(r.desc || '').toLowerCase(),
           _vendorL: vendor.toLowerCase(),
           _vendorWords: vendor.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean),
           _hay: hay,
           _words: hay.split(/[^a-z0-9]+/).filter(Boolean),
-          _dateKey: String(r.date || '')
+          _dateKey: String(r.date || ''),
+          _anomKey: `${r.source || ''}|${r.po || ''}|${r.material || ''}|${vendor}|${priceNum}`
         };
       });
       const dl = document.getElementById('vendor-list');
@@ -1579,7 +1584,7 @@
       return Math.min(100, Math.max(15, Math.round((tokens.length ? matched / tokens.length : 1) * 78 + Math.min(22, score * 0.35))));
     }
 
-    function scheduleRender() { showAllRows = false; clearTimeout(searchTimer); searchTimer = setTimeout(renderResults, 20); }
+    function scheduleRender() { showAllRows = false; clearTimeout(searchTimer); searchTimer = setTimeout(() => requestAnimationFrame(renderResults), 45); }
 
     function renderResults() {
       if (!indexedCache) rebuildIndex();
@@ -1630,8 +1635,13 @@
       }
 
       if (scored.length) {
-        const prices = scored.map(x => x.r.price || 0);
-        document.getElementById('kpi-range').textContent = `${formatIDR(Math.min(...prices))} – ${formatIDR(Math.max(...prices))}`;
+        let minP = Infinity, maxP = -Infinity;
+        for (let i = 0; i < scored.length; i++) {
+          const p = scored[i].r.price || 0;
+          if (p < minP) minP = p;
+          if (p > maxP) maxP = p;
+        }
+        document.getElementById('kpi-range').textContent = `${formatIDR(minP)} – ${formatIDR(maxP)}`;
       } else document.getElementById('kpi-range').textContent = '-';
       document.getElementById('kpi-count').textContent = scored.length;
 
@@ -1647,42 +1657,54 @@
         return;
       }
 
-      const frag = document.createDocumentFragment();
+      // Event delegation on tbody for faster DOM creation & lower memory
+      if (!tbody.dataset.delegated) {
+        tbody.dataset.delegated = '1';
+        tbody.addEventListener('click', (ev) => {
+          const tr = ev.target.closest('tr[data-row-idx]');
+          if (!tr) return;
+          const idx = Number(tr.dataset.rowIdx);
+          const btn = ev.target.closest('button[data-act]');
+          if (btn) {
+            const act = btn.dataset.act;
+            if (act === 'po') copyPOOnly(idx, btn);
+            else if (act === 'copy') copyRow(idx, btn);
+            else if (act === 'anom') toggleRowAnomalyOverride(idx, ev);
+            return;
+          }
+          openDetailDrawer(idx);
+        });
+      }
+
+      const rowsHtml = new Array(limit);
       for (let i = 0; i < limit; i++) {
         const { r, acc } = scored[i];
         const isLatest = latestRow && r.po === latestRow.po && r.date === latestRow.date && r.plant === latestRow.plant;
         const cls = acc >= 80 ? 'high' : (acc >= 50 ? 'mid' : '');
         const anom = detectRowAnomaly(r, peerSlice);
-        const tr = document.createElement('tr');
-        if (isLatest) tr.className = 'latest-row';
-        if (anom) tr.classList.add('anomaly-row');
-        tr.dataset.rowIdx = String(i);
-        if (selectedRowIdx === i) tr.classList.add('selected-row');
-        tr.addEventListener('click', (ev) => {
-          if (ev.target.closest('button')) return;
-          openDetailDrawer(i);
-        });
-        tr.innerHTML = `
-          <td>${escapeHtml(r.date || '-')} ${isLatest ? '<span class="pill pill-latest">TERBARU</span>' : ''}</td>
-          <td>${escapeHtml(PLANT_LABELS[r.plant] || r.plant || '-')}</td>
-          <td><span class="pill pill-src">${escapeHtml(r.source || '-')}</span></td>
-          <td><b>${escapeHtml(r.po || '-')}</b>${anom ? ` <span class="pill-anom ${anom.severity === 'warn' ? 'warn' : ''}" title="${escapeHtml(anom.reason)}">ANOMALI</span>` : ''}</td>
-          <td>${escapeHtml(r.material || '-')}</td>
-          <td>${escapeHtml(r.desc || '-')}</td>
-          <td>${escapeHtml(r.vendor || '-')}</td>
-          <td>${escapeHtml(r.qty || 0)} <span style="color:var(--muted);font-size:11px;font-weight:700;">${escapeHtml(r.unit || 'EA')}</span></td>
-          <td><b>${escapeHtml(formatIDR(r.price))}</b></td>
-          <td><span class="acc-wrap"><span class="acc-bar"><span class="acc-fill ${cls}" style="width:${acc}%"></span></span>${acc}%</span></td>
-          <td style="display:flex;gap:5px;">
-            <button type="button" class="btn-copy" onclick="copyPOOnly(${i}, this)" title="Copy No PO saja">PO</button>
-            <button type="button" class="btn-copy" onclick="copyRow(${i}, this)">Copy</button>
-            <button type="button" class="btn-copy" onclick="toggleRowAnomalyOverride(${i}, event)" title="Tandai / lepas status anomali">${anom ? '✓' : '!'}</button>
-          </td>
-        `;
-        frag.appendChild(tr);
+        const trClass = [
+          isLatest ? 'latest-row' : '',
+          anom ? 'anomaly-row' : '',
+          selectedRowIdx === i ? 'selected-row' : ''
+        ].filter(Boolean).join(' ');
+        rowsHtml[i] = `<tr class="${trClass}" data-row-idx="${i}">` +
+          `<td>${escapeHtml(r.date || '-')}${isLatest ? ' <span class="pill pill-latest">TERBARU</span>' : ''}</td>` +
+          `<td>${escapeHtml(PLANT_LABELS[r.plant] || r.plant || '-')}</td>` +
+          `<td><span class="pill pill-src">${escapeHtml(r.source || '-')}</span></td>` +
+          `<td><b>${escapeHtml(r.po || '-')}</b>${anom ? ` <span class="pill-anom ${anom.severity === 'warn' ? 'warn' : ''}" title="${escapeHtml(anom.reason)}">ANOMALI</span>` : ''}</td>` +
+          `<td>${escapeHtml(r.material || '-')}</td>` +
+          `<td>${escapeHtml(r.desc || '-')}</td>` +
+          `<td>${escapeHtml(r.vendor || '-')}</td>` +
+          `<td>${escapeHtml(r.qty || 0)} <span style="color:var(--muted);font-size:11px;font-weight:700;">${escapeHtml(r.unit || 'EA')}</span></td>` +
+          `<td><b>${escapeHtml(formatIDR(r.price))}</b></td>` +
+          `<td><span class="acc-wrap"><span class="acc-bar"><span class="acc-fill ${cls}" style="width:${acc}%"></span></span>${acc}%</span></td>` +
+          `<td style="display:flex;gap:5px;">` +
+            `<button type="button" class="btn-copy" data-act="po" title="Copy No PO saja">PO</button>` +
+            `<button type="button" class="btn-copy" data-act="copy">Copy</button>` +
+            `<button type="button" class="btn-copy" data-act="anom" title="Tandai / lepas status anomali">${anom ? '✓' : '!'}</button>` +
+          `</td></tr>`;
       }
-      tbody.innerHTML = '';
-      tbody.appendChild(frag);
+      tbody.innerHTML = rowsHtml.join('');
       syncTopScrollbar();
     }
 
@@ -1792,6 +1814,8 @@
     let expandedVendorKeys = new Set();
     let excludeAnomalies = true;
     let anomalyOverrides = {};
+    const itemRecordsCache = new Map();
+    function clearItemRecordsCache() { itemRecordsCache.clear(); }
 
     function getItemRecords(row) {
       const base = (indexedCache && indexedCache.length) ? indexedCache : getCombinedData();
@@ -1832,8 +1856,11 @@
       if (!prices.length) {
         return { count: 0, min: 0, max: 0, avg: 0, latest: 0, first: 0, deltaAbs: 0, deltaPct: null, firstDate: '-', latestDate: '-', totalQty: 0, totalSpend: 0 };
       }
-      const min = Math.min(...prices);
-      const max = Math.max(...prices);
+      let min = Infinity, max = -Infinity;
+      for (let i = 0; i < prices.length; i++) {
+        if (prices[i] < min) min = prices[i];
+        if (prices[i] > max) max = prices[i];
+      }
       const sum = prices.reduce((a, b) => a + b, 0);
       const avg = sum / prices.length;
       const firstRow = rows[0];
@@ -1992,7 +2019,7 @@
     }
 
     function rowAnomalyKey(r) {
-      return `${r.source || ''}|${r.po || ''}|${r.material || ''}|${r.vendor || ''}|${r.price || 0}`;
+      return r._anomKey || `${r.source || ''}|${r.po || ''}|${r.material || ''}|${r.vendor || ''}|${r.price || 0}`;
     }
 
     function getUnitMedianMap(peerRows) {
@@ -2988,6 +3015,8 @@
       if (!sb || !currentProfile || currentProfile.role !== 'admin') return;
       if (!confirm(`Hapus semua data live ${sourceName} dari database Supabase?`)) return;
       try {
+        const { error: recErr } = await sb.from('me2n_records').delete().eq('source', sourceName);
+        if (recErr) throw recErr;
         const { error } = await sb.from('me2n_datasets').delete().eq('source', sourceName);
         if (error) throw error;
         showToast(`Data live ${sourceName} dihapus`);
@@ -3052,15 +3081,14 @@
 
         let all = [];
         let from = 0;
-        const concurrency = 4;
+        const concurrency = 6;
         while (true) {
           const offsets = Array.from({ length: concurrency }, (_, i) => from + i * step);
           const pages = await Promise.all(offsets.map(fetchPage));
-          let done = false;
+          let gotPartialOrEmpty = false;
           for (const p of pages) {
-            if (!p.length) { done = true; break; }
-            all.push(...p);
-            if (p.length < step) { done = true; break; }
+            if (p.length) all.push(...p);
+            if (p.length < step) gotPartialOrEmpty = true;
           }
           from += concurrency * step;
           if (badgeMode) {
@@ -3068,7 +3096,7 @@
               ? `Memuat live (${Math.min(all.length, expectedTotal)}/${expectedTotal})...`
               : `Memuat live (${all.length} baris)...`;
           }
-          if (done) break;
+          if (gotPartialOrEmpty) break;
         }
 
         const normRows = all.map(r => ({
