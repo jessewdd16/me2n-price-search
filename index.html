@@ -846,7 +846,177 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
-</style>
+
+  /* ================= PAGE SWITCHER & SUMMARY DASHBOARD ================= */
+  .page-switch {
+    display: inline-flex;
+    background: var(--surface-subtle);
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--line-subtle);
+    gap: 2px;
+  }
+  .page-tab {
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s var(--ease-apple);
+  }
+  .page-tab.active {
+    background: #ffffff;
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: var(--shadow-pill);
+  }
+  .page-view { display: none; }
+  .page-view.active { display: block; }
+  .summary-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .summary-head h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .summary-head p {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .summary-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .summary-filters select {
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-family: inherit;
+  }
+  .summary-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .bar-row { margin-bottom: 12px; }
+  .bar-row-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    margin-bottom: 5px;
+  }
+  .bar-track {
+    height: 7px;
+    background: var(--surface-subtle);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--brand);
+    border-radius: 999px;
+  }
+  .bar-fill.blue { background: var(--accent-blue); }
+  .plant-matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .plant-dom-card {
+    background: var(--surface);
+    border: 1px solid var(--line-subtle);
+    border-radius: var(--radius-md);
+    padding: 15px 16px;
+    box-shadow: var(--shadow-card);
+  }
+  .plant-dom-card h3 {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .plant-dom-vendor {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--brand);
+  }
+  .plant-dom-meta {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .vendor-history-card {
+    border: 1px solid var(--line-subtle);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    background: var(--surface);
+    margin-bottom: 12px;
+  }
+  .vendor-history-card.current-vendor {
+    border-color: rgba(0, 113, 227, 0.35);
+    background: rgba(0, 113, 227, 0.03);
+  }
+  .vendor-history-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .vendor-history-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    font-size: 11.5px;
+    margin-bottom: 10px;
+  }
+  .vendor-history-metrics div {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .vendor-history-metrics span {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+  }
+  .delta-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+  .delta-pill.cheaper { background: var(--ok-bg); color: var(--ok-ink); }
+  .delta-pill.higher { background: var(--err-bg); color: var(--err-ink); }
+  .delta-pill.same { background: var(--soft); color: var(--ink-secondary); }
+  @media (max-width: 900px) {
+    .summary-grid-2 { grid-template-columns: 1fr; }
+    .vendor-history-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  </style>
 </head>
 <body class="locked">
   <div class="auth-gate" id="auth-gate">
@@ -929,6 +1099,10 @@
       </div>
     </div>
     <div class="meta-badges">
+      <div class="page-switch" role="tablist" aria-label="Navigasi Halaman">
+        <button type="button" class="page-tab active" id="nav-search" onclick="switchPage('search')">ME2N Search</button>
+        <button type="button" class="page-tab" id="nav-summary" onclick="switchPage('summary')">Summary Analysis</button>
+      </div>
       <div class="badge" id="badge-c11">C11C13: Belum diupload</div>
       <div class="badge" id="badge-c03">C03: Belum diupload</div>
       <div class="badge ok" id="badge-mode">Mode: Live Database (Supabase)</div>
@@ -941,8 +1115,7 @@
   </header>
 
   <main>
-
-
+    <div class="page-view active" id="page-search">
     <section class="search-panel">
       <div class="search-row">
         <div class="search-input-wrap">
@@ -1048,6 +1221,88 @@
         </table>
       </div>
     </section>
+    </div>
+
+    <section class="page-view" id="page-summary">
+      <div class="summary-head">
+        <div>
+          <h2>Dashboard Summary Analysis — Cimory Group</h2>
+          <p>Dominasi vendor berdasarkan jumlah item/PO (All Plant &amp; per Plant) serta valuasi pembelian per tahun hingga kuartal.</p>
+        </div>
+        <div class="summary-filters">
+          <select id="sum-year" onchange="renderSummaryDashboard()">
+            <option value="ALL">Semua Tahun</option>
+          </select>
+          <select id="sum-quarter" onchange="renderSummaryDashboard()">
+            <option value="ALL">Semua Kuartal</option>
+            <option value="Q1">Q1 (Jan–Mar)</option>
+            <option value="Q2">Q2 (Apr–Jun)</option>
+            <option value="Q3">Q3 (Jul–Sep)</option>
+            <option value="Q4">Q4 (Okt–Des)</option>
+          </select>
+          <select id="sum-source" onchange="renderSummaryDashboard()">
+            <option value="ALL">C11C13 + C03</option>
+            <option value="C11C13">C11C13 saja</option>
+            <option value="C03">C03 saja</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><span>Total Valuasi Pembelian</span><strong id="sum-kpi-spend">-</strong></div>
+        <div class="kpi"><span>Total Item / Baris PO</span><strong id="sum-kpi-count">0</strong></div>
+        <div class="kpi"><span>Vendor Dominan (Item / PO)</span><strong id="sum-kpi-dom-item">-</strong></div>
+        <div class="kpi"><span>Vendor Dominan (Valuasi)</span><strong id="sum-kpi-dom-val">-</strong></div>
+      </div>
+
+      <div class="summary-grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Top Vendor — Kuasa Item Pembelian (All Plant)</h2>
+            <span id="sum-item-sub" style="font-size:11.5px;color:var(--muted);">Berdasarkan jumlah PO/item</span>
+          </div>
+          <div id="sum-top-items"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Top Vendor — Kuasa Valuasi Pembelian (All Plant)</h2>
+            <span id="sum-val-sub" style="font-size:11.5px;color:var(--muted);">Net Price × Qty</span>
+          </div>
+          <div id="sum-top-val"></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:18px;">
+        <div class="panel-head">
+          <h2>Penguasaan Vendor Per Plant (Item &amp; Valuasi)</h2>
+          <span style="font-size:11.5px;color:var(--muted);">1000, 1001, 1002, 1003, 4000</span>
+        </div>
+        <div class="plant-matrix-grid" id="sum-plant-matrix"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Valuasi Pembelian Per Tahun &amp; Kuartal (Top Vendor)</h2>
+          <span style="font-size:11.5px;color:var(--muted);">Breakdown Tahunan → Q1–Q4</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Periode (Tahun / Kuartal)</th>
+                <th>Vendor Teratas (Valuasi)</th>
+                <th>Valuasi Vendor</th>
+                <th>Share</th>
+                <th>Total Item / PO</th>
+                <th>Total Valuasi Periode</th>
+              </tr>
+            </thead>
+            <tbody id="sum-yq-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
     <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDetailDrawer()"></div>
@@ -1064,9 +1319,8 @@
       <button type="button" class="btn btn-outline" style="padding:7px 11px;font-size:12px;" onclick="copySelectedSummary(this)">Copy Ringkasan</button>
     </div>
     <div class="drawer-tabs" role="tablist">
-      <button type="button" class="drawer-tab active" id="dtab-stats" onclick="switchDrawerTab('stats')">📊 Statistik &amp; Plant</button>
-      <button type="button" class="drawer-tab" id="dtab-vendors" onclick="switchDrawerTab('vendors')">🏆 Vendor Pemenang</button>
-      <button type="button" class="drawer-tab" id="dtab-detail" onclick="switchDrawerTab('detail')">📄 Detail Baris</button>
+      <button type="button" class="drawer-tab active" id="dtab-vendors" onclick="switchDrawerTab('vendors')">🧾 Riwayat Vendor Lain</button>
+      <button type="button" class="drawer-tab" id="dtab-detail" onclick="switchDrawerTab('detail')">📄 Detail PO</button>
     </div>
     <div class="drawer-body" id="drawer-body"></div>
   </aside>
@@ -1662,7 +1916,7 @@
       showToast(ok ? 'Ringkasan PO tersalin' : 'Gagal menyalin');
     }
 
-    let activeDrawerTab = 'stats';
+    let activeDrawerTab = 'vendors';
     let currentDrawerRow = null;
     let activeDrawerUnit = 'ALL';
     let expandedVendorKeys = new Set();
@@ -1754,11 +2008,19 @@
       return list;
     }
 
+    function switchPage(page) {
+      const isSummary = page === 'summary';
+      document.getElementById('nav-search').classList.toggle('active', !isSummary);
+      document.getElementById('nav-summary').classList.toggle('active', isSummary);
+      document.getElementById('page-search').classList.toggle('active', !isSummary);
+      document.getElementById('page-summary').classList.toggle('active', isSummary);
+      if (isSummary) renderSummaryDashboard();
+    }
+
     function switchDrawerTab(tab) {
-      activeDrawerTab = tab;
-      document.getElementById('dtab-stats').classList.toggle('active', tab === 'stats');
-      document.getElementById('dtab-vendors').classList.toggle('active', tab === 'vendors');
-      document.getElementById('dtab-detail').classList.toggle('active', tab === 'detail');
+      activeDrawerTab = tab === 'detail' ? 'detail' : 'vendors';
+      document.getElementById('dtab-vendors').classList.toggle('active', activeDrawerTab === 'vendors');
+      document.getElementById('dtab-detail').classList.toggle('active', activeDrawerTab === 'detail');
       if (currentDrawerRow) renderDrawerContent(currentDrawerRow);
     }
 
@@ -1942,96 +2204,162 @@
       if (currentDrawerRow) renderDrawerContent(currentDrawerRow);
     }
 
+    function getYearQuarter(dateStr) {
+      const s = String(dateStr || '');
+      const m = s.match(/^(\d{4})-(\d{2})/);
+      if (!m) return { year: 'Unknown', q: 'Unknown', yq: 'Unknown' };
+      const year = m[1];
+      const month = parseInt(m[2], 10);
+      const q = month <= 3 ? 'Q1' : (month <= 6 ? 'Q2' : (month <= 9 ? 'Q3' : 'Q4'));
+      return { year, q, yq: `${year} ${q}` };
+    }
+
+    function populateSummaryYearOptions(rows) {
+      const sel = document.getElementById('sum-year');
+      if (!sel) return;
+      const prev = sel.value || 'ALL';
+      const years = Array.from(new Set(rows.map(r => getYearQuarter(r.date).year).filter(y => /^\d{4}$/.test(y)))).sort().reverse();
+      sel.innerHTML = '<option value="ALL">Semua Tahun</option>' + years.map(y => `<option value="${y}">${y}</option>`).join('');
+      if (years.includes(prev)) sel.value = prev;
+    }
+
+    function renderSummaryDashboard() {
+      const base = (indexedCache && indexedCache.length) ? indexedCache : getCombinedData();
+      populateSummaryYearOptions(base);
+
+      const yr = (document.getElementById('sum-year')?.value) || 'ALL';
+      const qr = (document.getElementById('sum-quarter')?.value) || 'ALL';
+      const srcF = (document.getElementById('sum-source')?.value) || 'ALL';
+
+      const rows = base.filter(r => {
+        if (srcF !== 'ALL' && r.source !== srcF) return false;
+        const yq = getYearQuarter(r.date);
+        if (yr !== 'ALL' && yq.year !== yr) return false;
+        if (qr !== 'ALL' && yq.q !== qr) return false;
+        return true;
+      });
+
+      const byVendor = new Map();
+      let totalSpend = 0;
+      for (const r of rows) {
+        const v = String(r.vendor || 'Tidak Tercatat').trim() || 'Tidak Tercatat';
+        const price = Number(r.price || 0);
+        const qty = Number(r.qty || 0);
+        const spend = price * (qty > 0 ? qty : 1);
+        totalSpend += spend;
+        if (!byVendor.has(v)) byVendor.set(v, { vendor: v, count: 0, spend: 0, plants: new Set() });
+        const cur = byVendor.get(v);
+        cur.count += 1;
+        cur.spend += spend;
+        if (r.plant) cur.plants.add(r.plant);
+      }
+
+      const vendorList = Array.from(byVendor.values());
+      const topByCount = vendorList.slice().sort((a, b) => (b.count - a.count) || (b.spend - a.spend));
+      const topBySpend = vendorList.slice().sort((a, b) => (b.spend - a.spend) || (b.count - a.count));
+
+      document.getElementById('sum-kpi-spend').textContent = formatIDR(totalSpend);
+      document.getElementById('sum-kpi-count').textContent = rows.length.toLocaleString('id-ID');
+      document.getElementById('sum-kpi-dom-item').textContent = topByCount[0] ? `${topByCount[0].vendor} (${topByCount[0].count})` : '-';
+      document.getElementById('sum-kpi-dom-val').textContent = topBySpend[0] ? topBySpend[0].vendor : '-';
+
+      const maxCount = topByCount[0]?.count || 1;
+      document.getElementById('sum-top-items').innerHTML = topByCount.slice(0, 8).map((v, idx) => {
+        const pct = Math.round((v.count / maxCount) * 100);
+        return `
+          <div class="bar-row">
+            <div class="bar-row-head">
+              <span><b>#${idx + 1}</b> ${escapeHtml(v.vendor)}</span>
+              <b>${v.count.toLocaleString('id-ID')} PO/item</b>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('') || '<div style="color:var(--muted);font-size:12.5px;">Tidak ada data.</div>';
+
+      const maxSpend = topBySpend[0]?.spend || 1;
+      document.getElementById('sum-top-val').innerHTML = topBySpend.slice(0, 8).map((v, idx) => {
+        const pct = Math.round((v.spend / maxSpend) * 100);
+        const share = totalSpend > 0 ? ((v.spend / totalSpend) * 100).toFixed(1) : '0.0';
+        return `
+          <div class="bar-row">
+            <div class="bar-row-head">
+              <span><b>#${idx + 1}</b> ${escapeHtml(v.vendor)}</span>
+              <b>${escapeHtml(formatIDR(v.spend))} <span style="color:var(--muted);font-weight:500;">(${share}%)</span></b>
+            </div>
+            <div class="bar-track"><div class="bar-fill blue" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('') || '<div style="color:var(--muted);font-size:12.5px;">Tidak ada data.</div>';
+
+      const plantOrder = ['1000', '1001', '1002', '1003', '4000'];
+      const plantBuckets = new Map();
+      for (const r of rows) {
+        const p = String(r.plant || 'LAINNYA');
+        if (!plantBuckets.has(p)) plantBuckets.set(p, { map: new Map(), totalSpend: 0, totalCount: 0 });
+        const b = plantBuckets.get(p);
+        const v = String(r.vendor || 'Tidak Tercatat').trim() || 'Tidak Tercatat';
+        const spend = Number(r.price || 0) * (Number(r.qty || 0) > 0 ? Number(r.qty || 0) : 1);
+        b.totalSpend += spend;
+        b.totalCount += 1;
+        if (!b.map.has(v)) b.map.set(v, { vendor: v, count: 0, spend: 0 });
+        const cur = b.map.get(v);
+        cur.count += 1;
+        cur.spend += spend;
+      }
+
+      const plantsToShow = [...plantOrder, ...Array.from(plantBuckets.keys()).filter(k => !plantOrder.includes(k))];
+      document.getElementById('sum-plant-matrix').innerHTML = plantsToShow.map(p => {
+        const b = plantBuckets.get(p);
+        if (!b || !b.totalCount) {
+          return `<div class="plant-dom-card"><h3>${escapeHtml(PLANT_LABELS[p] || p)}</h3><div class="plant-dom-meta">Tidak ada data pada filter ini.</div></div>`;
+        }
+        const arr = Array.from(b.map.values());
+        const domItem = arr.slice().sort((a, x) => (x.count - a.count) || (x.spend - a.spend))[0];
+        const domVal = arr.slice().sort((a, x) => (x.spend - a.spend) || (x.count - a.count))[0];
+        return `
+          <div class="plant-dom-card">
+            <h3>🏭 ${escapeHtml(PLANT_LABELS[p] || p)}</h3>
+            <div class="plant-dom-vendor">${escapeHtml(domItem.vendor)}</div>
+            <div class="plant-dom-meta">Kuasa Item: <b>${domItem.count}</b> dari ${b.totalCount} PO/item</div>
+            <div class="plant-dom-meta" style="margin-top:6px;">Kuasa Valuasi: <b>${escapeHtml(domVal.vendor)}</b> (${escapeHtml(formatIDR(domVal.spend))})</div>
+          </div>
+        `;
+      }).join('');
+
+      const yqMap = new Map();
+      for (const r of rows) {
+        const { yq } = getYearQuarter(r.date);
+        if (!yqMap.has(yq)) yqMap.set(yq, { totalSpend: 0, totalCount: 0, vendors: new Map() });
+        const entry = yqMap.get(yq);
+        const v = String(r.vendor || 'Tidak Tercatat').trim() || 'Tidak Tercatat';
+        const spend = Number(r.price || 0) * (Number(r.qty || 0) > 0 ? Number(r.qty || 0) : 1);
+        entry.totalSpend += spend;
+        entry.totalCount += 1;
+        entry.vendors.set(v, (entry.vendors.get(v) || 0) + spend);
+      }
+
+      const yqRows = Array.from(yqMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+      const yqBody = document.getElementById('sum-yq-body');
+      yqBody.innerHTML = yqRows.map(([yq, entry]) => {
+        const topV = Array.from(entry.vendors.entries()).sort((a, b) => b[1] - a[1])[0];
+        const share = entry.totalSpend > 0 && topV ? ((topV[1] / entry.totalSpend) * 100).toFixed(1) : '0.0';
+        return `
+          <tr>
+            <td><b>${escapeHtml(yq)}</b></td>
+            <td>${escapeHtml(topV ? topV[0] : '-')}</td>
+            <td><b>${escapeHtml(formatIDR(topV ? topV[1] : 0))}</b></td>
+            <td>${share}%</td>
+            <td>${entry.totalCount.toLocaleString('id-ID')}</td>
+            <td>${escapeHtml(formatIDR(entry.totalSpend))}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px;">Tidak ada data periode.</td></tr>';
+    }
+
     function renderDrawerContent(r) {
       const body = document.getElementById('drawer-body');
       const allItemRows = getItemRecords(r);
-      const unitCounts = new Map();
-      for (const row of allItemRows) {
-        const u = String(row.unit || 'EA').trim() || 'EA';
-        unitCounts.set(u, (unitCounts.get(u) || 0) + 1);
-      }
-      const distinctUnits = Array.from(unitCounts.keys());
-      const hasMixedUnits = distinctUnits.length > 1;
-      if (activeDrawerUnit !== 'ALL' && !unitCounts.has(activeDrawerUnit)) activeDrawerUnit = 'ALL';
-
-      const unitFilteredRows = activeDrawerUnit === 'ALL'
-        ? allItemRows
-        : allItemRows.filter(row => (String(row.unit || 'EA').trim() || 'EA') === activeDrawerUnit);
-
-      const flaggedEntries = unitFilteredRows
-        .map(row => ({ row, anom: detectRowAnomaly(row, unitFilteredRows) }))
-        .filter(x => x.anom);
-
-      const itemRows = excludeAnomalies
-        ? unitFilteredRows.filter(row => !detectRowAnomaly(row, unitFilteredRows))
-        : unitFilteredRows;
-
-      const anomalyBannerHtml = flaggedEntries.length ? `
-        <div class="anomaly-banner">
-          🛑 <b>Terdeteksi ${flaggedEntries.length} Anomali Harga/Item</b> (${excludeAnomalies ? 'dikecualikan dari statistik &amp; ranking vendor' : 'sedang diikutkan dalam perhitungan'}).
-          <div style="margin-top:6px;">
-            ${flaggedEntries.slice(0, 5).map(x => `
-              <div class="anomaly-item-card">
-                <b>PO ${escapeHtml(x.row.po || '-')}</b> • ${escapeHtml(x.row.vendor || '-')} • <b>${escapeHtml(formatIDR(x.row.price))}</b> (${escapeHtml(x.row.unit || 'EA')})<br/>
-                <span style="color:#991b1b;">${escapeHtml(x.anom.reason)}</span>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      ` : '';
-
-      const anomalyToggleHtml = `
-        <div class="anomaly-toggle-bar">
-          <label>
-            <input type="checkbox" ${excludeAnomalies ? 'checked' : ''} onchange="setExcludeAnomalies(this.checked)" />
-            Kecualikan anomali (part/display &amp; outlier) dari analisa
-          </label>
-          <span style="color:var(--muted);font-weight:700;">Aktif: ${itemRows.length} / ${unitFilteredRows.length} PO</span>
-        </div>
-      `;
-
-      const unitWarningHtml = hasMixedUnits ? `
-        <div class="unit-alert-banner">
-          ⚠️ <b>Peringatan Satuan Order Unit Berbeda (${distinctUnits.map(u => escapeHtml(u)).join(', ')})!</b>
-          Membandingkan harga lintas unit tanpa filter dapat membuat analisa perubahan harga terlihat ekstrem. Gunakan filter unit di bawah agar perbandingan apple-to-apple.
-        </div>
-      ` : '';
-
-      const unitFilterBarHtml = `
-        <div class="unit-filter-bar">
-          <span style="font-size:11px;font-weight:700;color:var(--muted);">Filter Order Unit:</span>
-          <button type="button" class="unit-chip ${activeDrawerUnit === 'ALL' ? 'active' : ''}" onclick="setDrawerUnitFilter('ALL')">Semua (${allItemRows.length})</button>
-          ${distinctUnits.map(u => `
-            <button type="button" class="unit-chip ${activeDrawerUnit === u ? 'active' : ''}" onclick="setDrawerUnitFilter('${escapeHtml(u)}')">${escapeHtml(u)} (${unitCounts.get(u)})</button>
-          `).join('')}
-        </div>
-      `;
-
-      const vendorRowsMap = new Map();
-      for (const row of itemRows) {
-        const vName = String(row.vendor || 'Tidak Tercatat').trim() || 'Tidak Tercatat';
-        if (!vendorRowsMap.has(vName)) vendorRowsMap.set(vName, []);
-        vendorRowsMap.get(vName).push(row);
-      }
-
-      const allStats = computePriceStats(itemRows);
-      const vendorStats = computeVendorStats(itemRows);
-      const winner = vendorStats[0] || null;
-
-      // Group per plant
-      const plantMap = new Map();
-      for (const row of itemRows) {
-        const pKey = String(row.plant || 'LAINNYA').trim() || 'LAINNYA';
-        if (!plantMap.has(pKey)) plantMap.set(pKey, []);
-        plantMap.get(pKey).push(row);
-      }
-      const plantGroups = Array.from(plantMap.entries())
-        .map(([plant, pRows]) => {
-          const st = computePriceStats(pRows);
-          const pVendors = computeVendorStats(pRows);
-          return { plant, rows: pRows, stats: st, winner: pVendors[0] || null };
-        })
-        .sort((a, b) => b.stats.count - a.stats.count);
 
       if (activeDrawerTab === 'detail') {
         const rawPriceInfo = (r.priceUnit && r.priceUnit > 1)
@@ -2052,7 +2380,7 @@
         ];
         body.innerHTML = `
           <div class="drawer-price-box">
-            <div class="lbl">Net Price Baris Terpilih</div>
+            <div class="lbl">Net Price PO Terpilih</div>
             <div class="val">${escapeHtml(formatIDR(r.price))}</div>
             <div class="sub">${escapeHtml(rawPriceInfo)}</div>
           </div>
@@ -2068,138 +2396,102 @@
         return;
       }
 
-      if (activeDrawerTab === 'vendors') {
-        const cheapest = vendorStats.slice().sort((a, b) => a.avg - b.avg)[0];
-        body.innerHTML = `
-          <div class="section-subhead">Ringkasan Vendor Pemenang (All Plant)</div>
-          ${winner ? `
-            <div class="vendor-row-card winner">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <div><b>${escapeHtml(winner.vendor)}</b><span class="winner-pill">PEMENANG UTAMA</span></div>
-                <b>${winner.count} PO (${allStats.count ? Math.round((winner.count / allStats.count) * 100) : 0}%)</b>
-              </div>
-              <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">
-                Total Spend: <b>${escapeHtml(formatIDR(winner.totalSpend))}</b> • Avg: <b>${escapeHtml(formatIDR(winner.avg))}</b> • Range: ${escapeHtml(formatIDR(winner.min))} – ${escapeHtml(formatIDR(winner.max))}
-              </div>
-            </div>
-          ` : ''}
-          ${cheapest && winner && cheapest.vendor !== winner.vendor ? `
-            <div class="admin-note">
-              <b>Harga Rata-rata Terendah:</b> ${escapeHtml(cheapest.vendor)} (${escapeHtml(formatIDR(cheapest.avg))} dari ${cheapest.count} PO).
-            </div>
-          ` : ''}
-          <div class="section-subhead">Pemenang Per Plant</div>
-          ${plantGroups.map(pg => `
-            <div class="vendor-row-card" style="padding:8px 12px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">
-                <span>🏭 <b>${escapeHtml(PLANT_LABELS[pg.plant] || pg.plant)}</b></span>
-                <span><b>${escapeHtml(pg.winner ? pg.winner.vendor : '-')}</b> (${pg.winner ? pg.winner.count : 0} PO • Avg ${escapeHtml(formatIDR(pg.winner ? pg.winner.avg : 0))})</span>
-              </div>
-            </div>
-          `).join('')}
-          ${unitWarningHtml}
-          ${unitFilterBarHtml}
-          ${anomalyBannerHtml}
-          ${anomalyToggleHtml}
-          <div class="section-subhead">Seluruh Vendor Riwayat Barang Ini (${vendorStats.length}) — Klik vendor untuk lihat daftar PO</div>
-          ${vendorStats.map((v, i) => {
-            const vKey = encodeURIComponent(v.vendor);
-            const vRows = vendorRowsMap.get(v.vendor) || [];
-            const vUnits = Array.from(new Set(vRows.map(x => x.unit || 'EA'))).join(', ');
-            const isExp = expandedVendorKeys.has(vKey);
-            return `
-            <div class="vendor-row-card clickable ${i === 0 ? 'winner' : ''} ${isExp ? 'expanded' : ''}" data-vendor-card="${vKey}" onclick="toggleVendorPoList('${vKey}')">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <div>#${i + 1} <b>${escapeHtml(v.vendor)}</b>${i === 0 ? '<span class="winner-pill">TOP</span>' : ''}</div>
-                <span style="font-size:12px;font-weight:700;">${v.count} PO • Qty ${v.totalQty} ${escapeHtml(vUnits)} ▾</span>
-              </div>
-              <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">
-                Avg: <b>${escapeHtml(formatIDR(v.avg))}</b> • Min: ${escapeHtml(formatIDR(v.min))} • Max: ${escapeHtml(formatIDR(v.max))} • Spend: <b>${escapeHtml(formatIDR(v.totalSpend))}</b> • PO Terakhir: ${escapeHtml(v.latestDate)}
-              </div>
-              ${renderVendorPoRowsHtml(vRows)}
-            </div>
-          `;
-          }).join('')}
-        `;
-        return;
+      const unitCounts = new Map();
+      for (const row of allItemRows) {
+        const u = String(row.unit || 'EA').trim() || 'EA';
+        unitCounts.set(u, (unitCounts.get(u) || 0) + 1);
+      }
+      const distinctUnits = Array.from(unitCounts.keys());
+      if (activeDrawerUnit !== 'ALL' && !unitCounts.has(activeDrawerUnit)) activeDrawerUnit = 'ALL';
+
+      const filteredRows = activeDrawerUnit === 'ALL'
+        ? allItemRows
+        : allItemRows.filter(row => (String(row.unit || 'EA').trim() || 'EA') === activeDrawerUnit);
+
+      const selectedPrice = Number(r.price || 0);
+      const selectedVendor = String(r.vendor || '').trim().toLowerCase();
+
+      const vendorMap = new Map();
+      for (const row of filteredRows) {
+        const vName = String(row.vendor || 'Tidak Tercatat').trim() || 'Tidak Tercatat';
+        if (!vendorMap.has(vName)) vendorMap.set(vName, []);
+        vendorMap.get(vName).push(row);
       }
 
-      // Default tab: stats (All Plant summary + Per Plant breakdown + Analisa)
-      const spreadPct = allStats.min > 0 ? (((allStats.max - allStats.min) / allStats.min) * 100) : 0;
-      const highestPlant = plantGroups.slice().sort((a, b) => b.stats.avg - a.stats.avg)[0];
-      const lowestPlant = plantGroups.slice().sort((a, b) => a.stats.avg - b.stats.avg)[0];
+      const vendorGroups = Array.from(vendorMap.entries()).map(([vendor, vRows]) => {
+        const sorted = vRows.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        const latestRow = sorted[0];
+        const latestPrice = Number(latestRow?.price || 0);
+        const totalQty = vRows.reduce((s, x) => s + Number(x.qty || 0), 0);
+        const totalSpend = vRows.reduce((s, x) => s + (Number(x.price || 0) * (Number(x.qty || 0) > 0 ? Number(x.qty || 0) : 1)), 0);
+        const plants = Array.from(new Set(vRows.map(x => PLANT_LABELS[x.plant] || x.plant).filter(Boolean)));
+        const deltaPct = selectedPrice > 0 ? ((latestPrice - selectedPrice) / selectedPrice) * 100 : 0;
+        return {
+          vendor,
+          rows: sorted,
+          count: vRows.length,
+          latestDate: latestRow?.date || '-',
+          latestPo: latestRow?.po || '-',
+          latestPrice,
+          latestUnit: latestRow?.unit || 'EA',
+          totalQty,
+          totalSpend,
+          plants,
+          deltaPct,
+          isSelectedVendor: vendor.toLowerCase() === selectedVendor
+        };
+      }).sort((a, b) => String(b.latestDate).localeCompare(String(a.latestDate)) || (a.latestPrice - b.latestPrice));
+
+      const otherVendorsCount = vendorGroups.filter(v => !v.isSelectedVendor).length;
 
       body.innerHTML = `
-        ${unitWarningHtml}
-        ${unitFilterBarHtml}
-        ${anomalyBannerHtml}
-        ${anomalyToggleHtml}
-        <div class="section-subhead">Kesimpulan ${escapeHtml(activeDrawerUnit === "ALL" ? "All Plant" : "Unit " + activeDrawerUnit)} (${allStats.count} Record)</div>
-        <div class="sparkline-box">
-          <div class="sparkline-head">
-            <span>📈 Pergerakan Net Price vs Waktu (All Plant)</span>
-            <span>${escapeHtml(allStats.firstDate)} → ${escapeHtml(allStats.latestDate)}</span>
-          </div>
-          ${buildSparklineSvg(itemRows, '#13294b')}
-        </div>
-        <div class="stat-mini-grid">
-          <div class="stat-mini-card">
-            <div class="k">Harga Min – Max</div>
-            <div class="v" style="font-size:13.5px;">${escapeHtml(formatIDR(allStats.min))} – ${escapeHtml(formatIDR(allStats.max))}</div>
-            <div class="s">Spread: ${spreadPct.toFixed(1)}%</div>
-          </div>
-          <div class="stat-mini-card">
-            <div class="k">Rata-rata (Average)</div>
-            <div class="v">${escapeHtml(formatIDR(allStats.avg))}</div>
-            <div class="s">Total Spend: ${escapeHtml(formatIDR(allStats.totalSpend))}</div>
-          </div>
-          <div class="stat-mini-card">
-            <div class="k">Peningkatan Harga vs Waktu</div>
-            <div class="v" style="font-size:14px;">${formatTrendBadge(allStats.deltaAbs, allStats.deltaPct)}</div>
-            <div class="s">${escapeHtml(allStats.firstDate)} → ${escapeHtml(allStats.latestDate)}</div>
-          </div>
-          <div class="stat-mini-card">
-            <div class="k">Vendor Pemenang</div>
-            <div class="v" style="font-size:13px;">${escapeHtml(winner ? winner.vendor : '-')}</div>
-            <div class="s">${winner ? `${winner.count} PO (${allStats.count ? Math.round((winner.count / allStats.count) * 100) : 0}% share)` : '-'}</div>
-          </div>
+        <div class="drawer-price-box">
+          <div class="lbl">PO Acuan Perbandingan</div>
+          <div class="val">${escapeHtml(formatIDR(selectedPrice))} <span style="font-size:13px;font-weight:500;color:var(--muted);">/ ${escapeHtml(r.unit || 'EA')}</span></div>
+          <div class="sub">${escapeHtml(r.vendor || '-')} • PO ${escapeHtml(r.po || '-')} • ${escapeHtml(r.date || '-')} • ${escapeHtml(PLANT_LABELS[r.plant] || r.plant || '-')}</div>
         </div>
 
-        <div class="section-subhead">Statistik Lengkap Per Plant (${plantGroups.length} Plant)</div>
-        ${plantGroups.map(pg => {
-          const pLabel = PLANT_LABELS[pg.plant] || pg.plant;
+        <div class="unit-filter-bar">
+          <span style="font-size:11px;font-weight:600;color:var(--muted);">Unit:</span>
+          <button type="button" class="unit-chip ${activeDrawerUnit === 'ALL' ? 'active' : ''}" onclick="setDrawerUnitFilter('ALL')">Semua (${allItemRows.length})</button>
+          ${distinctUnits.map(u => `
+            <button type="button" class="unit-chip ${activeDrawerUnit === u ? 'active' : ''}" onclick="setDrawerUnitFilter('${escapeHtml(u)}')">${escapeHtml(u)} (${unitCounts.get(u)})</button>
+          `).join('')}
+        </div>
+
+        <div class="section-subhead">Riwayat Pembelian Vendor Lain (${otherVendorsCount} Vendor Pembanding • ${vendorGroups.length} Total Vendor)</div>
+        ${vendorGroups.map(vg => {
+          const vKey = encodeURIComponent(vg.vendor);
+          const isExp = expandedVendorKeys.has(vKey);
+          let deltaHtml = '<span class="delta-pill same">PO Acuan</span>';
+          if (!vg.isSelectedVendor && selectedPrice > 0) {
+            if (vg.deltaPct <= -0.5) deltaHtml = `<span class="delta-pill cheaper">${vg.deltaPct.toFixed(1)}% vs PO</span>`;
+            else if (vg.deltaPct >= 0.5) deltaHtml = `<span class="delta-pill higher">+${vg.deltaPct.toFixed(1)}% vs PO</span>`;
+            else deltaHtml = '<span class="delta-pill same">Setara</span>';
+          }
           return `
-            <div class="plant-stat-card">
-              <div class="plant-stat-top">
-                <b>🏭 ${escapeHtml(pLabel)}</b>
-                <span class="pill pill-src">${pg.stats.count} PO • Qty ${pg.stats.totalQty} ${escapeHtml(Array.from(new Set(pg.rows.map(x => x.unit || "EA"))).join("/"))}</span>
+            <div class="vendor-history-card ${vg.isSelectedVendor ? 'current-vendor' : ''}" data-vendor-card="${vKey}" onclick="toggleVendorPoList('${vKey}')">
+              <div class="vendor-history-top">
+                <div>
+                  <b>${escapeHtml(vg.vendor)}</b>
+                  ${vg.isSelectedVendor ? '<span class="winner-pill">VENDOR PO INI</span>' : ''}
+                </div>
+                ${deltaHtml}
               </div>
-              <div class="plant-stat-grid">
-                <div><span>Min – Max</span><b>${escapeHtml(formatIDR(pg.stats.min))} – ${escapeHtml(formatIDR(pg.stats.max))}</b></div>
-                <div><span>Average</span><b>${escapeHtml(formatIDR(pg.stats.avg))}</b></div>
-                <div><span>Trend Waktu</span>${formatTrendBadge(pg.stats.deltaAbs, pg.stats.deltaPct)}</div>
+              <div class="vendor-history-metrics">
+                <div><span>Harga Terakhir</span><b>${escapeHtml(formatIDR(vg.latestPrice))}</b></div>
+                <div><span>PO Terakhir</span><b>${escapeHtml(vg.latestDate)}</b></div>
+                <div><span>Frekuensi</span><b>${vg.count} PO</b></div>
+                <div><span>Total Valuasi</span><b>${escapeHtml(formatIDR(vg.totalSpend))}</b></div>
               </div>
-              <div style="font-size:11px;color:var(--muted);margin-top:6px;">
-                ${buildSparklineSvg(pg.rows, "#0f766e")}<br/>Periode: ${escapeHtml(pg.stats.firstDate)} s/d ${escapeHtml(pg.stats.latestDate)} • Vendor Dominan: <b>${escapeHtml(pg.winner ? pg.winner.vendor : '-')}</b> (${pg.winner ? pg.winner.count : 0} PO)
+              <div style="font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;">
+                <span>Plant: ${escapeHtml(vg.plants.join(', ') || '-')}</span>
+                <span>Klik untuk lihat daftar PO ▾</span>
               </div>
+              ${renderVendorPoRowsHtml(vg.rows)}
             </div>
           `;
         }).join('')}
-
-        <div class="analysis-box">
-          <b>🧠 Analisa Procurement Otomatis</b>
-          <ul>
-            <li><b>Pergerakan Harga:</b> Dari ${escapeHtml(allStats.firstDate)} ke ${escapeHtml(allStats.latestDate)}, harga berubah ${formatTrendBadge(allStats.deltaAbs, allStats.deltaPct)} (dari ${escapeHtml(formatIDR(allStats.first))} menjadi ${escapeHtml(formatIDR(allStats.latest))}).</li>
-            <li><b>Perbandingan Plant:</b> ${lowestPlant && highestPlant && lowestPlant.plant !== highestPlant.plant
-              ? `Plant termurah rata-rata adalah <b>${escapeHtml(PLANT_LABELS[lowestPlant.plant] || lowestPlant.plant)}</b> (${escapeHtml(formatIDR(lowestPlant.stats.avg))}), sedangkan tertinggi <b>${escapeHtml(PLANT_LABELS[highestPlant.plant] || highestPlant.plant)}</b> (${escapeHtml(formatIDR(highestPlant.stats.avg))}).`
-              : `Seluruh record berada pada plant yang sama atau rata-rata setara.`
-            }</li>
-            <li><b>Konsentrasi Vendor:</b> ${winner
-              ? `<b>${escapeHtml(winner.vendor)}</b> mendominasi dengan ${winner.count} PO (avg ${escapeHtml(formatIDR(winner.avg))}). Disarankan jadikan harga rata-rata ${escapeHtml(formatIDR(allStats.avg))} dan harga terendah ${escapeHtml(formatIDR(allStats.min))} sebagai acuan negosiasi/HPS.`
-              : 'Belum ada data vendor yang cukup.'
-            }</li>
-          </ul>
-        </div>
       `;
     }
 
