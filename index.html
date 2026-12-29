@@ -9,7 +9,7 @@
   <style>
   /* =====================================================================
      APPLE HUMAN INTERFACE DESIGN SYSTEM — ME2N CIMORY GROUP
-     Minimalist • Translucent • High-Legibility • Zero aVisual Noise
+     Minimalist • Translucent • High-Legibility • Zero Visual Noise
      ===================================================================== */
   :root {
     --bg: #f5f5f7;
@@ -971,6 +971,15 @@
     padding: 14px 16px;
     background: var(--surface);
     margin-bottom: 12px;
+    cursor: pointer;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .vendor-history-card:hover {
+    border-color: var(--line);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+  .vendor-history-card.expanded .vendor-po-drawer {
+    display: block;
   }
   .vendor-history-card.current-vendor {
     border-color: rgba(0, 113, 227, 0.35);
@@ -1014,6 +1023,69 @@
   @media (max-width: 900px) {
     .summary-grid-2 { grid-template-columns: 1fr; }
     .vendor-history-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+
+  /* ================= NIGHT MODE (PER DEVICE) ================= */
+  body.dark-mode {
+    --bg: #0f1115;
+    --surface: #181b22;
+    --surface-elevated: rgba(24, 27, 34, 0.88);
+    --surface-subtle: #222631;
+    --ink: #f1f5f9;
+    --ink-secondary: #cbd5e1;
+    --muted: #94a3b8;
+    --line: rgba(255, 255, 255, 0.12);
+    --line-subtle: rgba(255, 255, 255, 0.06);
+    --brand: #3b82f6;
+    --brand-hover: #2563eb;
+    --accent-blue: #60a5fa;
+    --soft: rgba(255, 255, 255, 0.08);
+    --ok-bg: rgba(52, 199, 89, 0.18);
+    --ok-ink: #4ade80;
+    --warn-bg: rgba(255, 159, 10, 0.18);
+    --warn-ink: #fbbf24;
+    --err-bg: rgba(255, 59, 48, 0.18);
+    --err-ink: #f87171;
+    --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.35), 0 0 1px rgba(255, 255, 255, 0.05);
+    --shadow-float: 0 16px 48px rgba(0, 0, 0, 0.55), 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+  body.dark-mode .topbar {
+    background: rgba(15, 17, 21, 0.82);
+  }
+  body.dark-mode .auth-gate {
+    background: radial-gradient(circle at 50% 0%, #1e2433 0%, #0f1115 65%, #090b0f 100%);
+  }
+  body.dark-mode .auth-card {
+    background: rgba(24, 27, 34, 0.92);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+  body.dark-mode .auth-field input,
+  body.dark-mode .field select,
+  body.dark-mode .field input,
+  body.dark-mode .search-input-wrap:focus-within,
+  body.dark-mode .summary-filters select,
+  body.dark-mode .admin-btn-sm,
+  body.dark-mode .plant-stat-card,
+  body.dark-mode .vendor-row-card,
+  body.dark-mode .chip.active,
+  body.dark-mode .auth-tab.active,
+  body.dark-mode .drawer-tab.active,
+  body.dark-mode .page-tab.active {
+    background: #222631;
+    color: var(--ink);
+  }
+  body.dark-mode .hero-result {
+    background: linear-gradient(180deg, #181b22 0%, #14171d 100%);
+  }
+  body.dark-mode tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.04) !important;
+  }
+  body.dark-mode tbody tr.selected-row td {
+    background: rgba(59, 130, 246, 0.14) !important;
+  }
+  body.dark-mode .btn-copy:hover {
+    background: #333949;
   }
 
   </style>
@@ -1109,7 +1181,8 @@
       <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="showDetectedHeaders()">Cek Kolom</button>
       <button type="button" id="btn-file-mgmt" class="btn btn-primary" style="display:none;padding:5px 10px;font-size:11px;border-radius:999px;" onclick="openFileMgmtModal()">File Management</button>
       <button type="button" id="btn-admin-panel" class="btn btn-primary" style="display:none;padding:5px 10px;font-size:11px;border-radius:999px;" onclick="openAdminModal()">Admin Panel</button>
-      <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="openSettingsModal()">Settings</button>
+      <button type="button" id="btn-night-mode" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="toggleNightMode()">🌙 Night Mode</button>
+      <button type="button" id="btn-settings-logo" class="btn btn-outline" style="display:none;padding:5px 10px;font-size:11px;border-radius:999px;" onclick="openSettingsModal()">Settings</button>
       <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="logoutSession()">Logout</button>
     </div>
   </header>
@@ -1316,6 +1389,7 @@
     </div>
     <div class="drawer-actions-bar">
       <button type="button" class="btn-po-copy" id="drawer-copy-po" onclick="copySelectedPO(this)">📋 Copy No PO</button>
+      <button type="button" class="btn btn-outline" style="padding:7px 11px;font-size:12px;" onclick="copySelectedPrice(this)">💰 Copy Harga / Unit</button>
       <button type="button" class="btn btn-outline" style="padding:7px 11px;font-size:12px;" onclick="copySelectedSummary(this)">Copy Ringkasan</button>
     </div>
     <div class="drawer-tabs" role="tablist">
@@ -1805,8 +1879,8 @@
           <td><span class="acc-wrap"><span class="acc-bar"><span class="acc-fill ${cls}" style="width:${acc}%"></span></span>${acc}%</span></td>
           <td style="display:flex;gap:5px;">
             <button type="button" class="btn-copy" onclick="copyPOOnly(${i}, this)" title="Copy No PO saja">PO</button>
+            <button type="button" class="btn-copy" onclick="copyPriceOnly(${i}, this)" title="Copy Harga per Unit">Harga</button>
             <button type="button" class="btn-copy" onclick="copyRow(${i}, this)">Copy</button>
-            
           </td>
         `;
         frag.appendChild(tr);
@@ -1901,6 +1975,37 @@
     async function copySelectedPO(btn) {
       if (selectedRowIdx < 0 || !lastFiltered[selectedRowIdx]) return;
       await copyPOOnly(selectedRowIdx, btn);
+    }
+
+    async function copyPriceOnly(idx, btn) {
+      const r = lastFiltered[idx];
+      if (!r) return;
+      selectedRowIdx = idx;
+      highlightSelectedRow();
+      const rawVal = Number(r.price || 0);
+      const priceText = String(Number.isInteger(rawVal) ? rawVal : Math.round(rawVal * 100) / 100);
+      const ok = await writeClipboardSafe(priceText);
+      if (btn) {
+        const prev = btn.textContent;
+        btn.textContent = ok ? 'Harga ✓' : 'Gagal';
+        btn.classList.toggle('copied', ok);
+        setTimeout(() => { btn.textContent = prev; btn.classList.remove('copied'); }, 1200);
+      }
+      showToast(ok ? `Harga per unit tersalin: ${formatIDR(rawVal)}` : 'Gagal menyalin harga');
+    }
+
+    async function copySelectedPrice(btn) {
+      const r = currentDrawerRow || lastFiltered[selectedRowIdx];
+      if (!r) return showToast('Tidak ada baris terpilih');
+      const rawVal = Number(r.price || 0);
+      const priceText = String(Number.isInteger(rawVal) ? rawVal : Math.round(rawVal * 100) / 100);
+      const ok = await writeClipboardSafe(priceText);
+      if (btn) {
+        const prev = btn.textContent;
+        btn.textContent = ok ? 'Copied ✓' : 'Gagal';
+        setTimeout(() => { btn.textContent = prev; }, 1200);
+      }
+      showToast(ok ? `Harga per unit tersalin: ${formatIDR(rawVal)}` : 'Gagal menyalin harga');
     }
 
     async function copySelectedSummary(btn) {
@@ -2063,10 +2168,15 @@
     }
 
     function toggleVendorPoList(encodedKey) {
-      if (expandedVendorKeys.has(encodedKey)) expandedVendorKeys.delete(encodedKey);
-      else expandedVendorKeys.add(encodedKey);
+      const willExpand = !expandedVendorKeys.has(encodedKey);
+      if (willExpand) expandedVendorKeys.add(encodedKey);
+      else expandedVendorKeys.delete(encodedKey);
       const card = document.querySelector(`[data-vendor-card="${encodedKey}"]`);
-      if (card) card.classList.toggle('expanded', expandedVendorKeys.has(encodedKey));
+      if (card) {
+        card.classList.toggle('expanded', willExpand);
+        const hint = card.querySelector('.po-toggle-hint');
+        if (hint) hint.textContent = willExpand ? 'Sembunyikan daftar PO ▴' : 'Klik untuk lihat daftar PO ▾';
+      }
     }
 
     function renderVendorPoRowsHtml(rows) {
@@ -2098,7 +2208,10 @@
                     <td>${escapeHtml(x.qty ?? 0)}</td>
                     <td><b>${escapeHtml(x.unit || 'EA')}</b></td>
                     <td><b>${escapeHtml(formatIDR(x.price))}</b></td>
-                    <td><button type="button" class="btn-copy" onclick="event.stopPropagation(); writeClipboardSafe('${escapeHtml(x.po || '')}').then(ok => showToast(ok ? 'PO tersalin: ${escapeHtml(x.po || '')}' : 'Gagal copy'));">PO</button></td>
+                    <td style="display:flex;gap:4px;">
+                      <button type="button" class="btn-copy" onclick="event.stopPropagation(); writeClipboardSafe('${escapeHtml(x.po || '')}').then(ok => showToast(ok ? 'PO tersalin: ${escapeHtml(x.po || '')}' : 'Gagal copy'));">PO</button>
+                      <button type="button" class="btn-copy" onclick="event.stopPropagation(); writeClipboardSafe('${Number.isInteger(Number(x.price||0)) ? Number(x.price||0) : Math.round(Number(x.price||0)*100)/100}').then(ok => showToast(ok ? 'Harga tersalin: ${escapeHtml(formatIDR(x.price))}' : 'Gagal copy'));">Harga</button>
+                    </td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -2497,7 +2610,7 @@
                   </div>
                   <div style="font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;">
                     <span>Plant: ${escapeHtml(pLabel)}</span>
-                    <span>Klik untuk lihat daftar PO ▾</span>
+                    <span class="po-toggle-hint">Klik untuk lihat daftar PO ▾</span>
                   </div>
                   ${renderVendorPoRowsHtml(vg.rows)}
                 </div>
@@ -2610,6 +2723,25 @@
     }
 
 
+
+    const KEY_NIGHT_MODE = 'cimory_me2n_night_mode_v1';
+    function applyNightMode(isDark) {
+      document.body.classList.toggle('dark-mode', !!isDark);
+      const btn = document.getElementById('btn-night-mode');
+      if (btn) btn.textContent = isDark ? '☀️ Light Mode' : '🌙 Night Mode';
+    }
+    function toggleNightMode() {
+      const next = !document.body.classList.contains('dark-mode');
+      applyNightMode(next);
+      try { localStorage.setItem(KEY_NIGHT_MODE, next ? '1' : '0'); } catch (_) {}
+    }
+    (function initNightMode() {
+      try {
+        const saved = localStorage.getItem(KEY_NIGHT_MODE);
+        if (saved === '1') applyNightMode(true);
+      } catch (_) {}
+    })();
+
     const KEY_COMPANY_LOGO = 'cimory_company_logo_v1';
     const ALLOWED_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
     const MAX_LOGO_BYTES = 1.5 * 1024 * 1024;
@@ -2645,6 +2777,9 @@
     }
 
     function openSettingsModal() {
+      if (!currentProfile || currentProfile.role !== 'admin' || !currentProfile.is_approved) {
+        return showToast('Hanya admin yang dapat mengubah logo perusahaan');
+      }
       applyCompanyLogo(companyLogoDataUrl);
       const modal = document.getElementById('settings-modal');
       if (modal) modal.classList.add('open');
@@ -2656,6 +2791,10 @@
     }
 
     function handleLogoFileChange(evt) {
+      if (!currentProfile || currentProfile.role !== 'admin' || !currentProfile.is_approved) {
+        if (evt && evt.target) evt.target.value = '';
+        return showToast('Hanya admin yang dapat mengupload logo');
+      }
       const file = evt.target && evt.target.files && evt.target.files[0];
       if (!file) return;
       if (!ALLOWED_LOGO_TYPES.includes(file.type)) {
@@ -2774,6 +2913,8 @@
         if (adminBtn) adminBtn.style.display = isAdmin ? 'inline-block' : 'none';
         const fmBtn = document.getElementById('btn-file-mgmt');
         if (fmBtn) fmBtn.style.display = isAdmin ? 'inline-block' : 'none';
+        const setBtn = document.getElementById('btn-settings-logo');
+        if (setBtn) setBtn.style.display = isAdmin ? 'inline-block' : 'none';
       } else if (mode === 'pending') {
         gate.classList.remove('hidden');
         document.body.classList.add('locked');
@@ -2782,6 +2923,8 @@
         if (adminBtn) adminBtn.style.display = 'none';
         const fmBtnHide = document.getElementById('btn-file-mgmt');
         if (fmBtnHide) fmBtnHide.style.display = 'none';
+        const setBtnHide = document.getElementById('btn-settings-logo');
+        if (setBtnHide) setBtnHide.style.display = 'none';
       } else {
         gate.classList.remove('hidden');
         document.body.classList.add('locked');
@@ -2790,6 +2933,8 @@
         if (adminBtn) adminBtn.style.display = 'none';
         const fmBtnHide = document.getElementById('btn-file-mgmt');
         if (fmBtnHide) fmBtnHide.style.display = 'none';
+        const setBtnHide = document.getElementById('btn-settings-logo');
+        if (setBtnHide) setBtnHide.style.display = 'none';
       }
     }
 
