@@ -135,9 +135,11 @@
   body.locked { overflow: hidden; }
   .drawer-backdrop { position: fixed; inset: 0; z-index: 9500; background: rgba(0, 0, 0, 0.25); opacity: 0; visibility: hidden; transition: opacity 0.26s ease, visibility 0.26s ease; }
   .drawer-backdrop.open { opacity: 1; visibility: visible; }
-  .detail-drawer { position: fixed; top: 12px; right: 12px; bottom: 12px; width: min(540px, calc(100vw - 24px)); z-index: 9600; background: var(--surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-float); display: flex; flex-direction: column; overflow: hidden; transform: translateX(calc(100% + 24px)); transition: transform 0.36s var(--ease-apple); }
+  .detail-drawer { position: fixed; top: 12px; right: 12px; bottom: 12px; width: min(560px, calc(100vw - 24px)); z-index: 9600; background: var(--surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-float); display: flex; flex-direction: column; overflow: hidden; transform: translateX(calc(100% + 24px)); transition: transform 0.36s var(--ease-apple); }
   .detail-drawer.open { transform: translate3d(0, 0, 0); }
   .drawer-head, .drawer-actions-bar { padding: 16px 22px; border-bottom: 1px solid var(--line-subtle); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .drawer-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+  .drawer-head p { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
   .drawer-close { border: none; background: var(--surface-subtle); color: var(--ink-secondary); border-radius: 999px; width: 30px; height: 30px; font-weight: 600; cursor: pointer; }
   .btn-po-copy { background: var(--brand); color: #fff; border: none; border-radius: 999px; padding: 7px 14px; font-size: 12px; cursor: pointer; }
   .drawer-tabs { display: flex; gap: 4px; margin: 12px 22px 0; padding: 4px; border-radius: 10px; background: var(--surface-subtle); }
@@ -151,12 +153,21 @@
   .detail-item.full { grid-column: 1 / -1; }
   .detail-item .k { font-size: 10.5px; color: var(--muted); }
   .detail-item .v { font-size: 14px; font-weight: 600; margin-top: 3px; word-break: break-word; }
-  .vendor-history-card { border: 1px solid var(--line-subtle); border-radius: var(--radius-md); padding: 14px 16px; background: var(--surface); margin-bottom: 12px; }
+  .vendor-history-card { border: 1px solid var(--line-subtle); border-radius: var(--radius-md); padding: 14px 16px; background: var(--surface); margin-bottom: 12px; transition: border-color 0.18s ease, box-shadow 0.18s ease; }
+  .vendor-history-card.active-vendor { border-color: var(--accent-blue); box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.16); }
   .vendor-history-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
   .vendor-history-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; font-size: 11.5px; }
   .vendor-history-metrics div { background: var(--bg); border-radius: 8px; padding: 8px 10px; min-width: 0; }
   .vendor-history-metrics div b { display: block; margin-top: 3px; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
-  .winner-pill { display: inline-block; background: var(--ok-bg); color: var(--ok-ink); font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .vendor-compare-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .vendor-compare-box { background: var(--bg); border: 1px solid var(--line-subtle); border-radius: 10px; padding: 10px 12px; }
+  .vendor-compare-box span { font-size: 10.5px; color: var(--muted); display: block; }
+  .vendor-compare-box b { font-size: 13px; margin-top: 2px; display: block; font-variant-numeric: tabular-nums; }
+  .vendor-po-drilldown { margin-top: 10px; border-top: 1px solid var(--line-subtle); padding-top: 10px; }
+  .vendor-po-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: var(--bg); margin-bottom: 6px; font-size: 11.5px; }
+  .vendor-po-row:last-child { margin-bottom: 0; }
+  .pill-win { background: var(--ok-bg); color: var(--ok-ink); font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .pill-ref { background: rgba(0, 113, 227, 0.14); color: var(--accent-blue); font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
   .modal-backdrop { position: fixed; inset: 0; z-index: 9700; background: rgba(0, 0, 0, 0.28); display: flex; align-items: center; justify-content: center; padding: 18px; opacity: 0; visibility: hidden; transition: opacity 0.22s ease, visibility 0.22s ease; }
   .modal-backdrop.open { opacity: 1; visibility: visible; }
   .modal-card { width: min(460px, 96vw); background: var(--surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-float); overflow: hidden; }
@@ -261,13 +272,12 @@
   .cs-text-err { color: var(--err-ink); }
   .cs-toast-action { border: none; background: transparent; color: #7dd3fc; font-weight: 700; cursor: pointer; text-decoration: underline; margin-left: 10px; font-family: inherit; font-size: 12px; }
   @media (max-width: 900px) {
-    .summary-grid-2, .upload-grid, .cs-paste-grid, .cs-paste-top { grid-template-columns: 1fr; }
+    .summary-grid-2, .upload-grid, .cs-paste-grid, .cs-paste-top, .vendor-compare-summary { grid-template-columns: 1fr; }
     .vendor-history-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   </style>
 </head>
 <body class="locked">
-  <!-- Datalist khusus Cost Saving -->
   <datalist id="cs-vendorSuggestions"></datalist>
 
   <div class="auth-gate" id="auth-gate">
@@ -335,7 +345,6 @@
   </header>
 
   <main>
-    <!-- ==================== HALAMAN 1: ME2N SEARCH ==================== -->
     <div class="page-view active" id="page-search">
       <section class="search-panel">
         <div class="search-row">
@@ -399,7 +408,6 @@
       </section>
     </div>
 
-    <!-- ==================== HALAMAN 2: SUMMARY ANALYSIS ==================== -->
     <section class="page-view" id="page-summary">
       <div class="summary-head">
         <div><h2>Dashboard Summary Analysis — Cimory Group</h2><p>Dominasi vendor berdasarkan jumlah item/PO (All Plant &amp; per Plant) serta valuasi pembelian per tahun hingga kuartal.</p></div>
@@ -426,7 +434,6 @@
       </div>
     </section>
 
-    <!-- ==================== HALAMAN 3: COST SAVING BUILDER (INDEPENDEN) ==================== -->
     <section class="page-view" id="page-costsaving">
       <div class="cs-head">
         <div>
@@ -452,7 +459,6 @@
         </div>
       </div>
 
-      <!-- SUBTAB 1: INPUT SAP GRID -->
       <div id="cs-tab-input" class="cs-tab-panel active">
         <div class="cs-toolbar">
           <div class="cs-toolbar-group">
@@ -466,7 +472,6 @@
             <button type="button" id="cs-clearActiveRoundItemsBtn" class="btn btn-soft-danger">Hapus Item Ronde Ini</button>
           </div>
         </div>
-
         <div class="panel">
           <div class="table-wrap">
             <table class="cs-grid-table">
@@ -487,7 +492,6 @@
         </div>
       </div>
 
-      <!-- SUBTAB 2: PREVIEW EXCEL -->
       <div id="cs-tab-preview" class="cs-tab-panel">
         <div class="panel" style="margin-bottom:16px;">
           <div class="panel-head">
@@ -502,28 +506,22 @@
           </div>
           <div id="cs-previewMatrixWrap" class="cs-excel-preview table-wrap"></div>
         </div>
-
         <div class="panel">
           <div class="panel-head"><h2>Ringkasan Cost Saving per Item</h2></div>
           <div id="cs-previewSummaryWrap" class="cs-summary-cards"></div>
         </div>
       </div>
 
-      <!-- SUBTAB 3: VENDORS & ROUNDS -->
       <div id="cs-tab-vendors" class="cs-tab-panel">
         <div class="summary-grid-2">
           <div class="panel">
-            <div class="panel-head">
-              <h2>Daftar Vendor</h2>
-              <span style="font-size:11px;color:var(--muted);">Bisa hapus vendor jika salah</span>
-            </div>
+            <div class="panel-head"><h2>Daftar Vendor</h2><span style="font-size:11px;color:var(--muted);">Bisa hapus vendor jika salah</span></div>
             <div style="display:flex;gap:8px;margin-bottom:12px;">
               <input id="cs-newVendorInput" type="text" placeholder="Ketik nama vendor baru" class="cs-input" style="flex:1;" />
               <button type="button" id="cs-addVendorBtn" class="btn btn-primary">Tambah</button>
             </div>
             <ul id="cs-vendorList" class="cs-list"></ul>
           </div>
-
           <div class="panel">
             <div class="panel-head">
               <h2>Daftar Ronde Negosiasi</h2>
@@ -550,7 +548,6 @@
     </section>
   </main>
 
-  <!-- Modal Bulk Paste Cost Saving -->
   <div class="modal-backdrop" id="cs-bulkPasteModal" onclick="if(event.target===this)csCloseBulkPaste()">
     <div class="modal-card admin-modal-card" role="dialog" aria-modal="true" aria-label="Bulk Paste SAP ME2N">
       <div class="modal-head">
@@ -569,18 +566,9 @@
           </div>
         </div>
         <div class="cs-paste-grid">
-          <div>
-            <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;">1. Short Text</label>
-            <textarea id="cs-pasteShortText" rows="8" placeholder="Tempel daftar nama item (1 baris per item)" class="cs-textarea"></textarea>
-          </div>
-          <div>
-            <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;">2. QTY</label>
-            <textarea id="cs-pasteQty" rows="8" placeholder="Tempel daftar QTY (1 baris per item)" class="cs-textarea"></textarea>
-          </div>
-          <div>
-            <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;">3. Harga</label>
-            <textarea id="cs-pastePrice" rows="8" placeholder="Tempel daftar harga satuan" class="cs-textarea"></textarea>
-          </div>
+          <div><label style="display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;">1. Short Text</label><textarea id="cs-pasteShortText" rows="8" placeholder="Tempel daftar nama item (1 baris per item)" class="cs-textarea"></textarea></div>
+          <div><label style="display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;">2. QTY</label><textarea id="cs-pasteQty" rows="8" placeholder="Tempel daftar QTY (1 baris per item)" class="cs-textarea"></textarea></div>
+          <div><label style="display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;">3. Harga</label><textarea id="cs-pastePrice" rows="8" placeholder="Tempel daftar harga satuan" class="cs-textarea"></textarea></div>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
           <button type="button" class="btn btn-outline" onclick="csCloseBulkPaste()">Batal</button>
@@ -602,7 +590,7 @@
       <button type="button" class="btn btn-outline" style="padding:7px 11px;font-size:12px;" onclick="copySelectedSummary(this)">Copy Ringkasan</button>
     </div>
     <div class="drawer-tabs" role="tablist">
-      <button type="button" class="drawer-tab active" id="dtab-vendors" onclick="switchDrawerTab('vendors')">🧾 Riwayat Vendor Lain</button>
+      <button type="button" class="drawer-tab active" id="dtab-vendors" onclick="switchDrawerTab('vendors')">🧾 Pembanding Vendor &amp; PO</button>
       <button type="button" class="drawer-tab" id="dtab-detail" onclick="switchDrawerTab('detail')">📄 Detail PO</button>
     </div>
     <div class="drawer-body" id="drawer-body"></div>
@@ -687,7 +675,8 @@
     const PLANT_LABELS = { '1000': '1000 (CMD HO)', '1001': '1001 (CMD Sentul)', '1002': '1002 (CMD Semarang)', '1003': '1003 (CMD Pasuruan)', '4000': '4000 (MSN)' };
     const SAMPLE_ROWS = [
       { source: 'C11C13', po: '4400008112', date: '2026-11-18', plant: '1001', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek 4mm', vendor: 'PT Mitra Solusi CCTV', qty: 4, unit: 'EA', price: 1485000 },
-      { source: 'C03', po: '4500006210', date: '2026-10-05', plant: '1002', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek', vendor: 'CV Nusantara Security', qty: 2, unit: 'EA', price: 1510000 }
+      { source: 'C03', po: '4500006210', date: '2026-10-05', plant: '1002', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek', vendor: 'CV Nusantara Security', qty: 2, unit: 'EA', price: 1510000 },
+      { source: 'C11C13', po: '4400007901', date: '2026-08-14', plant: '1000', material: 'CCTV-HIK-2063', desc: 'CCTV DS-2CD2063G2-LI(2U) Outdoor AcuSeek 4mm', vendor: 'PT Mitra Solusi CCTV', qty: 6, unit: 'EA', price: 1525000 }
     ];
 
     const DB_NAME = 'cimory_me2n_db_v1';
@@ -707,7 +696,7 @@
 
     let currentProfile = null, dataC11 = null, dataC03 = null, metaInfo = {}, hasLiveMeta = false, partialLoadWarn = false;
     let activePlantChip = 'ALL', lastFiltered = [], lastDetectedHeaders = { C11C13: [], C03: [] };
-    let indexedCache = null, searchTimer = null, selectedRowIdx = -1, currentDrawerRow = null, activeDrawerTab = 'vendors';
+    let indexedCache = null, searchTimer = null, selectedRowIdx = -1, currentDrawerRow = null, activeDrawerTab = 'vendors', selectedVendorGroupKey = '';
     const schemaCaps = { hasReviewedBy: true, hasRevokedAt: true };
 
     const KEY_SEC_LOGS = 'cimory_me2n_sec_logs_v1';
@@ -746,31 +735,19 @@
       setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 240); }, 2300);
     }
 
-    function isMissingColumnError(err) {
-      const msg = String(err?.message || err || '');
-      return err?.code === '42703' || /column .* does not exist/i.test(msg);
-    }
-
+    function isMissingColumnError(err) { const msg = String(err?.message || err || ''); return err?.code === '42703' || /column .* does not exist/i.test(msg); }
     function formatAuthzError(err) {
       const msg = String(err?.message || err || '');
-      if (err?.status === 401 || err?.status === 403 || /row-level security|permission denied|forbidden/i.test(msg)) {
-        return 'Akses ditolak oleh kebijakan RLS/AuthZ Supabase (403).';
-      }
+      if (err?.status === 401 || err?.status === 403 || /row-level security|permission denied|forbidden/i.test(msg)) return 'Akses ditolak oleh kebijakan RLS/AuthZ Supabase (403).';
       return msg || 'Terjadi kesalahan.';
     }
 
     async function assertAdminSession(actionName) {
       if (!sb) return { ok: false, reason: 'Supabase belum terkonfigurasi' };
       const { data: { session } } = await sb.auth.getSession();
-      if (!session || !session.user) {
-        recordSecurityEvent('HIGH', 'AUTHZ_DENIED', `Aksi admin '${actionName}' tanpa sesi aktif`);
-        return { ok: false, reason: 'Sesi login tidak aktif' };
-      }
+      if (!session || !session.user) { recordSecurityEvent('HIGH', 'AUTHZ_DENIED', `Aksi admin '${actionName}' tanpa sesi aktif`); return { ok: false, reason: 'Sesi login tidak aktif' }; }
       const isAdmin = !!(currentProfile && currentProfile.id === session.user.id && currentProfile.role === 'admin' && currentProfile.is_approved);
-      if (!isAdmin) {
-        recordSecurityEvent('HIGH', 'AUTHZ_DENIED', `Non-admin mencoba memanggil '${actionName}'`, { session_user_id: session.user.id });
-        return { ok: false, reason: 'Akses ditolak: hanya admin terverifikasi' };
-      }
+      if (!isAdmin) { recordSecurityEvent('HIGH', 'AUTHZ_DENIED', `Non-admin mencoba memanggil '${actionName}'`, { session_user_id: session.user.id }); return { ok: false, reason: 'Akses ditolak: hanya admin terverifikasi' }; }
       return { ok: true, session };
     }
 
@@ -786,15 +763,7 @@
     }
 
     function recordSecurityEvent(severity, type, detail, meta = {}) {
-      const evt = {
-        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
-        ts: new Date().toISOString(),
-        severity: String(severity || 'LOW').toUpperCase(),
-        type: String(type || 'EVENT'),
-        actor: currentProfile?.email || document.getElementById('auth-user')?.value?.trim().toLowerCase() || 'anonymous',
-        detail: String(detail || ''),
-        meta
-      };
+      const evt = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, ts: new Date().toISOString(), severity: String(severity || 'LOW').toUpperCase(), type: String(type || 'EVENT'), actor: currentProfile?.email || document.getElementById('auth-user')?.value?.trim().toLowerCase() || 'anonymous', detail: String(detail || ''), meta };
       secBuffer.unshift(evt);
       if (!secFlushTimer) secFlushTimer = setTimeout(() => flushSecBuffer(false), 350);
     }
@@ -803,78 +772,27 @@
       if (secFlushTimer) { clearTimeout(secFlushTimer); secFlushTimer = null; }
       const batch = secBuffer.splice(0, secBuffer.length);
       if (batch.length) {
-        try {
-          const merged = batch.concat(loadSecLogsSync()).slice(0, 250);
-          localStorage.setItem(KEY_SEC_LOGS, JSON.stringify(merged));
-        } catch (_) {}
+        try { const merged = batch.concat(loadSecLogsSync()).slice(0, 250); localStorage.setItem(KEY_SEC_LOGS, JSON.stringify(merged)); } catch (_) {}
       }
-
-      const toSend = secSyncState.pendingQueue.concat(batch.map(e => ({
-        actor_email: e.actor,
-        severity: e.severity,
-        event_type: e.type,
-        detail: e.detail,
-        meta: e.meta || {},
-        created_at: e.ts
-      })));
+      const toSend = secSyncState.pendingQueue.concat(batch.map(e => ({ actor_email: e.actor, severity: e.severity, event_type: e.type, detail: e.detail, meta: e.meta || {}, created_at: e.ts })));
       if (!toSend.length) { updateSecSyncUI(); return true; }
-
-      if (!sb) {
-        secSyncState = { ok: false, lastError: 'Supabase client tidak tersedia', pendingQueue: toSend.slice(-50) };
-        updateSecSyncUI();
-        return false;
-      }
-
+      if (!sb) { secSyncState = { ok: false, lastError: 'Supabase client tidak tersedia', pendingQueue: toSend.slice(-50) }; updateSecSyncUI(); return false; }
       let session = null;
       try { ({ data: { session } } = await sb.auth.getSession()); } catch (_) {}
       const accessToken = session?.access_token || '';
       const actorId = session?.user?.id || '';
-      if (!accessToken || !actorId) {
-        secSyncState = { ok: false, lastError: 'Token auth/actor tidak tersedia', pendingQueue: toSend.slice(-50) };
-        updateSecSyncUI();
-        return false;
-      }
-
+      if (!accessToken || !actorId) { secSyncState = { ok: false, lastError: 'Token auth/actor tidak tersedia', pendingQueue: toSend.slice(-50) }; updateSecSyncUI(); return false; }
       const rows = toSend.map(item => ({ ...item, actor_id: actorId }));
-
       if (useBeacon) {
         try {
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/security_audit_logs`, {
-            method: 'POST',
-            keepalive: true,
-            headers: {
-              'Content-Type': 'application/json',
-              apikey: SUPABASE_ANON_KEY,
-              Authorization: 'Bearer ' + accessToken,
-              Prefer: 'return=minimal'
-            },
-            body: JSON.stringify(rows)
-          });
-          if (!res.ok) {
-            const errText = await res.text().catch(() => `HTTP ${res.status}`);
-            secSyncState = { ok: false, lastError: formatAuthzError({ status: res.status, message: errText }), pendingQueue: rows.slice(-50) };
-            updateSecSyncUI();
-            return false;
-          }
-          secSyncState = { ok: true, lastError: '', pendingQueue: [] };
-          updateSecSyncUI();
-          return true;
-        } catch (err) {
-          secSyncState = { ok: false, lastError: err?.message || 'Keepalive fetch gagal', pendingQueue: rows.slice(-50) };
-          updateSecSyncUI();
-          return false;
-        }
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/security_audit_logs`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + accessToken, Prefer: 'return=minimal' }, body: JSON.stringify(rows) });
+          if (!res.ok) { const errText = await res.text().catch(() => `HTTP ${res.status}`); secSyncState = { ok: false, lastError: formatAuthzError({ status: res.status, message: errText }), pendingQueue: rows.slice(-50) }; updateSecSyncUI(); return false; }
+          secSyncState = { ok: true, lastError: '', pendingQueue: [] }; updateSecSyncUI(); return true;
+        } catch (err) { secSyncState = { ok: false, lastError: err?.message || 'Keepalive fetch gagal', pendingQueue: rows.slice(-50) }; updateSecSyncUI(); return false; }
       }
-
       const { error } = await sb.from('security_audit_logs').insert(rows, { count: 'exact' });
-      if (error) {
-        secSyncState = { ok: false, lastError: formatAuthzError(error), pendingQueue: rows.slice(-50) };
-        updateSecSyncUI();
-        return false;
-      }
-      secSyncState = { ok: true, lastError: '', pendingQueue: [] };
-      updateSecSyncUI();
-      return true;
+      if (error) { secSyncState = { ok: false, lastError: formatAuthzError(error), pendingQueue: rows.slice(-50) }; updateSecSyncUI(); return false; }
+      secSyncState = { ok: true, lastError: '', pendingQueue: [] }; updateSecSyncUI(); return true;
     }
 
     function detectPayloadThreats(val) {
@@ -884,7 +802,6 @@
       if (/('\s*(or|and)\s*'\d+'\s*=\s*'\d+|union\s+select|drop\s+table|--\s*$|xp_cmdshell)/i.test(s)) return { severity: 'HIGH', type: 'SQLI_PROBE', detail: `Indikasi SQLi: ${s.slice(0, 90)}` };
       return null;
     }
-
     function evaluateSearchBurst() {
       const now = Date.now();
       secCounters.searchTimestamps.push(now);
@@ -893,23 +810,18 @@
     }
 
     async function clearSecurityLogs() {
-      const gate = await assertAdminSession('clearSecurityLogs');
-      if (!gate.ok) { showToast(gate.reason); return; }
+      const gate = await assertAdminSession('clearSecurityLogs'); if (!gate.ok) { showToast(gate.reason); return; }
       const logs = loadSecLogsSync();
       recordSecurityEvent('HIGH', 'SEC_LOG_CLEAR_ATTEMPT', 'Admin memulai pembersihan log keamanan', { session_user_id: gate.session.user.id, role: currentProfile.role });
       if (!confirm('Bersihkan log telemetri keamanan lokal? (Audit log server tetap append-only)')) return;
-      secBuffer.length = 0;
-      localStorage.removeItem(KEY_SEC_LOGS);
+      secBuffer.length = 0; localStorage.removeItem(KEY_SEC_LOGS);
       recordSecurityEvent('MEDIUM', 'SEC_LOG_CLEARED', `Log lokal dibersihkan (${logs.length} event)`, { session_user_id: gate.session.user.id, cleared_count: logs.length });
-      await flushSecBuffer(false);
-      renderSecurityMonitor();
-      showToast('Log keamanan lokal dibersihkan');
+      await flushSecBuffer(false); renderSecurityMonitor(); showToast('Log keamanan lokal dibersihkan');
     }
 
     function renderSecurityMonitor() {
       updateSecSyncUI();
-      const tbody = document.getElementById('sec-events-body');
-      if (!tbody) return;
+      const tbody = document.getElementById('sec-events-body'); if (!tbody) return;
       const logs = loadSecLogsSync();
       const sevFilter = document.getElementById('sec-filter-sev')?.value || 'ALL';
       const qFilter = (document.getElementById('sec-filter-q')?.value || '').trim().toLowerCase();
@@ -1066,16 +978,13 @@
       const s = String(dateStr || '').trim();
       const m = s.match(/^(\d{4})-(\d{2})/);
       if (!m) return null;
-      const year = m[1];
-      const month = Number(m[2]);
+      const year = m[1], month = Number(m[2]);
       const qNum = month >= 1 && month <= 3 ? 1 : month >= 4 && month <= 6 ? 2 : month >= 7 && month <= 9 ? 3 : month >= 10 && month <= 12 ? 4 : 0;
-      if (!qNum) return null;
-      return { year, quarter: `Q${qNum}`, period: `${year}-Q${qNum}` };
+      return qNum ? { year, quarter: `Q${qNum}`, period: `${year}-Q${qNum}` } : null;
     }
 
     function syncSummaryYearOptions(rows) {
-      const sel = document.getElementById('sum-year');
-      if (!sel) return;
+      const sel = document.getElementById('sum-year'); if (!sel) return;
       const prev = sel.value || 'ALL';
       const years = Array.from(new Set(rows.map(r => getYearQuarter(r.date)?.year).filter(Boolean))).sort().reverse();
       sel.innerHTML = '<option value="ALL">Semua Tahun</option>' + years.map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`).join('');
@@ -1091,15 +1000,10 @@
       document.getElementById('page-search').classList.toggle('active', target === 'search');
       document.getElementById('page-summary').classList.toggle('active', target === 'summary');
       document.getElementById('page-costsaving').classList.toggle('active', target === 'costsaving');
-
       const isCS = target === 'costsaving';
       document.getElementById('topbar-main-title').textContent = isCS ? 'Cost Saving Builder' : 'ME2N Historical Price Search';
       document.getElementById('topbar-main-subtitle').textContent = isCS ? 'SAP Nego & Excel Template Export • Independen' : 'Pencarian Harga Historikal Terbaru (C11C13 & C03) • Cimory Group';
-      ['badge-c11', 'badge-c03', 'badge-mode', 'btn-check-cols'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = isCS ? 'none' : '';
-      });
-
+      ['badge-c11', 'badge-c03', 'badge-mode', 'btn-check-cols'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = isCS ? 'none' : ''; });
       if (target === 'summary') renderSummaryDashboard();
       if (target === 'costsaving') csRenderAll();
     }
@@ -1110,7 +1014,6 @@
       const yearFilter = document.getElementById('sum-year')?.value || 'ALL';
       const quarterFilter = document.getElementById('sum-quarter')?.value || 'ALL';
       const sourceFilter = document.getElementById('sum-source')?.value || 'ALL';
-
       const rows = allRows.filter(r => {
         if (sourceFilter !== 'ALL' && r.source !== sourceFilter) return false;
         const yq = getYearQuarter(r.date);
@@ -1118,11 +1021,9 @@
         if (quarterFilter !== 'ALL' && yq?.quarter !== quarterFilter) return false;
         return true;
       });
-
       const totalSpend = rows.reduce((s, r) => s + Number(r.price || 0) * (Number(r.qty || 0) > 0 ? Number(r.qty || 0) : 1), 0);
       document.getElementById('sum-kpi-spend').textContent = formatIDR(totalSpend);
       document.getElementById('sum-kpi-count').textContent = rows.length.toLocaleString('id-ID');
-
       const byV = new Map();
       for (const r of rows) {
         const v = String(r.vendor || 'Tidak Tercatat').trim();
@@ -1141,11 +1042,9 @@
         const pRows = rows.filter(r => r.plant === p);
         return `<div class="plant-dom-card"><h3>${escapeHtml(PLANT_LABELS[p])}</h3><div>${pRows.length} PO/item</div></div>`;
       }).join('');
-
       const byPeriod = new Map();
       for (const r of rows) {
-        const yq = getYearQuarter(r.date);
-        if (!yq) continue;
+        const yq = getYearQuarter(r.date); if (!yq) continue;
         const spend = Number(r.price || 0) * (Number(r.qty || 0) > 0 ? Number(r.qty || 0) : 1);
         const slot = byPeriod.get(yq.period) || { period: yq.period, count: 0, totalSpend: 0, vendors: new Map() };
         slot.count++; slot.totalSpend += spend;
@@ -1155,10 +1054,7 @@
       }
       const periods = Array.from(byPeriod.values()).sort((a, b) => b.period.localeCompare(a.period));
       const yqBody = document.getElementById('sum-yq-body');
-      if (!periods.length) {
-        yqBody.innerHTML = '<tr><td colspan="6" class="empty-state-box">Tidak ada data periode untuk filter ini.</td></tr>';
-        return;
-      }
+      if (!periods.length) { yqBody.innerHTML = '<tr><td colspan="6" class="empty-state-box">Tidak ada data periode untuk filter ini.</td></tr>'; return; }
       yqBody.innerHTML = periods.map(p => {
         const topV = Array.from(p.vendors.entries()).sort((a, b) => b[1] - a[1])[0] || ['-', 0];
         const share = p.totalSpend > 0 ? ((topV[1] / p.totalSpend) * 100).toFixed(1) + '%' : '0%';
@@ -1173,21 +1069,165 @@
       if (currentDrawerRow) renderDrawerContent(currentDrawerRow);
     }
 
+    function computeVendorCompareGroups(r) {
+      const all = getCombinedData();
+      const matKey = String(r.material || '').trim().toLowerCase();
+      const descKey = String(r.desc || '').trim().toLowerCase();
+      const tokens = descKey.split(/[^a-z0-9]+/).filter(t => t.length >= 3).slice(0, 4);
+      let rows = all.filter(x =>
+        (matKey && matKey !== '-' && String(x.material || '').trim().toLowerCase() === matKey) ||
+        (descKey && String(x.desc || '').trim().toLowerCase() === descKey)
+      );
+      if (!rows.length && tokens.length) {
+        rows = all.filter(x => {
+          const h = `${x.material || ''} ${x.desc || ''}`.toLowerCase();
+          return tokens.every(t => h.includes(t));
+        });
+      }
+      if (!rows.length) rows = [r];
+
+      const groupsMap = new Map();
+      for (const x of rows) {
+        const vendor = String(x.vendor || 'Vendor Tidak Tercatat').trim();
+        const plant = String(x.plant || '').trim();
+        const key = `${vendor.toLowerCase()}||${plant}`;
+        const slot = groupsMap.get(key) || { key, vendor, plant, pos: [], minPrice: Infinity, maxPrice: -Infinity, sumPrice: 0, latestDate: '' };
+        const p = Number(x.price || 0);
+        slot.pos.push(x);
+        if (p > 0) { slot.minPrice = Math.min(slot.minPrice, p); slot.maxPrice = Math.max(slot.maxPrice, p); }
+        slot.sumPrice += p;
+        const d = String(x.date || '');
+        if (d.localeCompare(slot.latestDate) > 0) slot.latestDate = d;
+        groupsMap.set(key, slot);
+      }
+
+      const groups = Array.from(groupsMap.values()).map(g => {
+        g.pos.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (Number(a.price || 0) - Number(b.price || 0)));
+        g.latestPrice = Number(g.pos[0]?.price || 0);
+        g.avgPrice = g.pos.length ? g.sumPrice / g.pos.length : 0;
+        if (g.minPrice === Infinity) g.minPrice = g.latestPrice;
+        if (g.maxPrice === -Infinity) g.maxPrice = g.latestPrice;
+        return g;
+      });
+
+      const globalMin = Math.min(...groups.map(g => g.minPrice).filter(v => v > 0), Infinity);
+      groups.sort((a, b) => (a.minPrice - b.minPrice) || String(b.latestDate).localeCompare(String(a.latestDate)));
+      groups.forEach((g, idx) => {
+        g.isWinner = (globalMin !== Infinity && g.minPrice === globalMin) || (idx === 0 && globalMin === Infinity);
+        g.isSelectedPOVendor = (String(g.vendor).toLowerCase() === String(r.vendor || '').trim().toLowerCase() && String(g.plant || '') === String(r.plant || '').trim());
+      });
+      return { rows, groups, globalMin };
+    }
+
     function renderDrawerContent(r) {
       const body = document.getElementById('drawer-body');
       if (activeDrawerTab === 'detail') {
-        body.innerHTML = `<div class="drawer-price-box"><div>Net Price</div><div class="val">${escapeHtml(formatIDR(r.price))}</div></div><div class="detail-grid"><div class="detail-item"><div class="k">No PO</div><div class="v">${escapeHtml(r.po || '-')}</div></div><div class="detail-item"><div class="k">Vendor</div><div class="v">${escapeHtml(r.vendor || '-')}</div></div><div class="detail-item full"><div class="k">Deskripsi</div><div class="v">${escapeHtml(r.desc || '-')}</div></div></div>`;
+        const totalVal = Number(r.price || 0) * (Number(r.qty || 0) > 0 ? Number(r.qty || 0) : 1);
+        body.innerHTML = `
+          <div class="drawer-price-box">
+            <div style="font-size:11px;color:var(--muted);">Net Price / Unit</div>
+            <div class="val">${escapeHtml(formatIDR(r.price))}</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Total Estimasi: <b>${escapeHtml(formatIDR(totalVal))}</b> (${escapeHtml(r.qty || 0)} ${escapeHtml(r.unit || 'EA')})</div>
+          </div>
+          <div class="detail-grid">
+            <div class="detail-item"><div class="k">No PO</div><div class="v">${escapeHtml(r.po || '-')}</div></div>
+            <div class="detail-item"><div class="k">Doc Date</div><div class="v">${escapeHtml(r.date || '-')}</div></div>
+            <div class="detail-item"><div class="k">Plant</div><div class="v">${escapeHtml(PLANT_LABELS[r.plant] || r.plant || '-')}</div></div>
+            <div class="detail-item"><div class="k">Sumber</div><div class="v">${escapeHtml(r.source || '-')}</div></div>
+            <div class="detail-item"><div class="k">Material</div><div class="v">${escapeHtml(r.material || '-')}</div></div>
+            <div class="detail-item"><div class="k">Qty / Unit</div><div class="v">${escapeHtml(r.qty || 0)} ${escapeHtml(r.unit || 'EA')}</div></div>
+            <div class="detail-item full"><div class="k">Vendor</div><div class="v">${escapeHtml(r.vendor || '-')}</div></div>
+            <div class="detail-item full"><div class="k">Deskripsi</div><div class="v">${escapeHtml(r.desc || '-')}</div></div>
+          </div>`;
         return;
       }
-      const rows = getCombinedData().filter(x => (x.material && x.material === r.material) || (x.desc && x.desc === r.desc));
-      const groups = new Map();
-      for (const x of rows) { const k = `${x.plant || 'NA'}::${x.vendor || 'NA'}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
-      body.innerHTML = Array.from(groups.entries()).map(([k, list]) => `<div class="vendor-history-card" data-vkey="${escapeHtml(k)}"><div class="vendor-history-top"><b>${escapeHtml(list[0].vendor || '-')}</b><span class="winner-pill">${escapeHtml(PLANT_LABELS[list[0].plant] || list[0].plant || '-')}</span></div><div class="vendor-history-metrics"><div>Harga<b>${escapeHtml(formatIDR(list[0].price))}</b></div><div>PO<b>${list.length}</b></div><div>Tanggal<b>${escapeHtml(list[0].date || '-')}</b></div><div>Unit<b>${escapeHtml(list[0].unit || 'EA')}</b></div></div></div>`).join('');
+
+      const { rows, groups, globalMin } = computeVendorCompareGroups(r);
+      const winnerGroup = groups.find(g => g.isWinner) || groups[0];
+      if (!selectedVendorGroupKey || !groups.some(g => g.key === selectedVendorGroupKey)) {
+        const matchSel = groups.find(g => g.isSelectedPOVendor);
+        selectedVendorGroupKey = (matchSel || winnerGroup)?.key || '';
+      }
+      const allPrices = rows.map(x => Number(x.price || 0)).filter(p => p > 0);
+      const minP = allPrices.length ? Math.min(...allPrices) : 0;
+      const maxP = allPrices.length ? Math.max(...allPrices) : 0;
+
+      const summaryHtml = `
+        <div class="vendor-compare-summary">
+          <div class="vendor-compare-box"><span>Vendor Pemenang (Termurah)</span><b>${escapeHtml(winnerGroup?.vendor || '-')}</b></div>
+          <div class="vendor-compare-box"><span>Range Harga Pembanding</span><b>${escapeHtml(formatIDR(minP))} – ${escapeHtml(formatIDR(maxP))}</b></div>
+          <div class="vendor-compare-box"><span>Total Vendor / PO</span><b>${groups.length} Vendor • ${rows.length} PO</b></div>
+        </div>`;
+
+      const cardsHtml = groups.map(g => {
+        const isActive = g.key === selectedVendorGroupKey;
+        const diffPct = (globalMin > 0 && globalMin !== Infinity && g.minPrice > globalMin)
+          ? `+${(((g.minPrice - globalMin) / globalMin) * 100).toFixed(1)}% vs menang`
+          : 'Termurah';
+        const poListHtml = isActive ? `
+          <div class="vendor-po-drilldown">
+            <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;">Daftar PO Historikal (${g.pos.length} PO) — klik Copy PO:</div>
+            ${g.pos.map(poRow => {
+              const isCurrentPO = String(poRow.po || '') === String(r.po || '') && String(poRow.date || '') === String(r.date || '');
+              return `
+                <div class="vendor-po-row">
+                  <div>
+                    <b>PO ${escapeHtml(poRow.po || '-')}</b>
+                    <span style="color:var(--muted);"> • ${escapeHtml(poRow.date || '-')} • ${escapeHtml(poRow.source || '-')}</span>
+                    ${isCurrentPO ? '<span class="pill-ref" style="margin-left:6px;">PO Terpilih</span>' : ''}
+                    <div style="font-size:11px;color:var(--muted);margin-top:2px;">Qty: ${escapeHtml(poRow.qty || 0)} ${escapeHtml(poRow.unit || 'EA')} • ${escapeHtml(poRow.desc || '-')}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <b>${escapeHtml(formatIDR(poRow.price))}</b>
+                    <button type="button" class="btn-copy" data-po-copy="${escapeHtml(poRow.po || '')}">Copy PO</button>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>` : '';
+
+        return `
+          <div class="vendor-history-card ${isActive ? 'active-vendor' : ''}" data-vkey="${escapeHtml(g.key)}" style="cursor:pointer;">
+            <div class="vendor-history-top">
+              <div>
+                <b>${escapeHtml(g.vendor)}</b>
+                <div style="font-size:11px;color:var(--muted);">${escapeHtml(PLANT_LABELS[g.plant] || g.plant || 'All Plant')} • ${escapeHtml(diffPct)}</div>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                ${g.isWinner ? '<span class="pill-win">🏆 Menang</span>' : ''}
+                ${g.isSelectedPOVendor ? '<span class="pill-ref">PO Aktif</span>' : ''}
+              </div>
+            </div>
+            <div class="vendor-history-metrics">
+              <div>Harga Min<b>${escapeHtml(formatIDR(g.minPrice))}</b></div>
+              <div>Total PO<b>${g.pos.length}</b></div>
+              <div>Tgl Terbaru<b>${escapeHtml(g.latestDate || '-')}</b></div>
+              <div>Unit<b>${escapeHtml(g.pos[0]?.unit || 'EA')}</b></div>
+            </div>
+            ${poListHtml}
+          </div>`;
+      }).join('');
+
+      body.innerHTML = summaryHtml + cardsHtml;
+
+      body.querySelectorAll('.vendor-history-card').forEach(card => {
+        card.addEventListener('click', (ev) => {
+          const copyBtn = ev.target.closest('button[data-po-copy]');
+          if (copyBtn) {
+            ev.stopPropagation();
+            const poVal = copyBtn.dataset.poCopy || '';
+            if (!poVal) return showToast('No PO kosong');
+            writeClipboardSafe(poVal).then(ok => showToast(ok ? `No PO tersalin: ${poVal}` : 'Gagal menyalin No PO'));
+            return;
+          }
+          selectedVendorGroupKey = card.dataset.vkey || '';
+          renderDrawerContent(r);
+        });
+      });
     }
 
     function openDetailDrawer(idx) {
       const r = lastFiltered[idx]; if (!r) return;
-      selectedRowIdx = idx; currentDrawerRow = r;
+      selectedRowIdx = idx; currentDrawerRow = r; selectedVendorGroupKey = '';
       document.getElementById('drawer-title').textContent = r.desc || r.material || `PO ${r.po || '-'}`;
       document.getElementById('drawer-subtitle').textContent = `Material: ${r.material || '-'} • PO: ${r.po || '-'}`;
       switchDrawerTab('vendors');
@@ -1202,24 +1242,8 @@
 
     async function writeClipboardSafe(text) {
       const val = String(text ?? '');
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(val);
-          return true;
-        }
-      } catch (_) {}
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = val;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand('copy');
-        ta.remove();
-        return !!ok;
-      } catch (_) { return false; }
+      try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(val); return true; } } catch (_) {}
+      try { const ta = document.createElement('textarea'); ta.value = val; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return !!ok; } catch (_) { return false; }
     }
 
     async function copySelectedPO() { const r = currentDrawerRow || lastFiltered[selectedRowIdx]; if (!r?.po) return showToast('No PO tidak tersedia'); const ok = await writeClipboardSafe(String(r.po)); showToast(ok ? 'No PO disalin' : 'Gagal menyalin No PO'); }
@@ -1270,21 +1294,17 @@
       if (schemaCaps.hasReviewedBy && auditMeta.reviewed_by) pFull.reviewed_by = auditMeta.reviewed_by;
       if (schemaCaps.hasRevokedAt && 'revoked_at' in auditMeta) pFull.revoked_at = auditMeta.revoked_at;
       payloads.push(pFull);
-
       const pNoRevoked = { ...basePayload };
       if (schemaCaps.hasReviewedBy && auditMeta.reviewed_by) pNoRevoked.reviewed_by = auditMeta.reviewed_by;
       payloads.push(pNoRevoked);
       payloads.push({ ...basePayload });
-
       let lastErr = null;
       for (let i = 0; i < payloads.length; i++) {
         const { data, error } = await sb.from(table).update(payloads[i]).eq(matchCol, matchVal).select('id');
         if (!error) {
           if (i >= 1) schemaCaps.hasRevokedAt = false;
           if (i >= 2) schemaCaps.hasReviewedBy = false;
-          if (!Array.isArray(data) || data.length === 0) {
-            return { ok: false, error: 'Mutasi tidak mengubah baris (0 row affected / ditolak RLS).' };
-          }
+          if (!Array.isArray(data) || data.length === 0) return { ok: false, error: 'Mutasi tidak mengubah baris (0 row affected / ditolak RLS).' };
           return { ok: true, data };
         }
         lastErr = error;
@@ -1309,13 +1329,9 @@
       const nowIso = new Date().toISOString();
       const rRes = await updateWithSchemaFallback('access_requests', 'id', requestId, { status: approve ? 'approved' : 'rejected', reviewed_at: nowIso }, { reviewed_by: g.session.user.id, revoked_at: approve ? null : nowIso });
       if (!rRes.ok) return showToast(rRes.error);
-      if (userId) {
-        const pRes = await updateWithSchemaFallback('profiles', 'id', userId, { is_approved: !!approve }, { reviewed_by: g.session.user.id, revoked_at: approve ? null : nowIso });
-        if (!pRes.ok) return showToast(pRes.error);
-      }
+      if (userId) { const pRes = await updateWithSchemaFallback('profiles', 'id', userId, { is_approved: !!approve }, { reviewed_by: g.session.user.id, revoked_at: approve ? null : nowIso }); if (!pRes.ok) return showToast(pRes.error); }
       recordSecurityEvent('MEDIUM', approve ? 'ACCESS_APPROVED' : 'ACCESS_REJECTED', `Request ${requestId} -> ${approve ? 'approved' : 'rejected'}`);
-      showToast(approve ? 'Request disetujui' : 'Request ditolak');
-      loadAdminData();
+      showToast(approve ? 'Request disetujui' : 'Request ditolak'); loadAdminData();
     }
 
     async function adminToggleApprove(profileId, approve) {
@@ -1324,8 +1340,7 @@
       const res = await updateWithSchemaFallback('profiles', 'id', profileId, { is_approved: !!approve }, { reviewed_by: g.session.user.id, revoked_at: approve ? null : nowIso });
       if (!res.ok) return showToast(res.error);
       recordSecurityEvent('HIGH', approve ? 'ACCESS_RESTORED' : 'ACCESS_REVOKED', `Profile ${profileId} is_approved=${approve}`);
-      showToast(approve ? 'Akses diaktifkan' : 'Akses dicabut');
-      loadAdminData();
+      showToast(approve ? 'Akses diaktifkan' : 'Akses dicabut'); loadAdminData();
     }
 
     async function adminToggleRole(profileId, newRole) {
@@ -1333,8 +1348,7 @@
       const res = await updateWithSchemaFallback('profiles', 'id', profileId, { role: newRole }, { reviewed_by: g.session.user.id });
       if (!res.ok) return showToast(res.error);
       recordSecurityEvent('HIGH', 'ROLE_CHANGED', `Profile ${profileId} -> ${newRole}`);
-      showToast(`Role diubah ke ${newRole}`);
-      loadAdminData();
+      showToast(`Role diubah ke ${newRole}`); loadAdminData();
     }
 
     async function openFileMgmtModal() { const g = await assertAdminSession('openFileMgmtModal'); if (!g.ok) return showToast(g.reason); document.getElementById('file-mgmt-modal').classList.add('open'); refreshFileMgmtStatus(); }
@@ -1356,8 +1370,7 @@
     async function handleAdminLiveUpload(evt, sourceName) {
       const g = await assertAdminSession('handleAdminLiveUpload'); if (!g.ok) { evt.target.value = ''; return showToast(g.reason); }
       const file = evt.target?.files?.[0]; if (!file) return;
-      const prog = document.getElementById('fm-progress');
-      prog.textContent = `Membaca ${file.name}...`;
+      const prog = document.getElementById('fm-progress'); prog.textContent = `Membaca ${file.name}...`;
       const reader = new FileReader();
       reader.onload = async (e) => {
         try {
@@ -1380,10 +1393,8 @@
           prog.textContent = `Selesai! ${rows.length} baris ${sourceName} LIVE.`;
           recordSecurityEvent('MEDIUM', 'DATASET_REPLACED', `${sourceName} (${rows.length} baris)`);
           await loadLiveDataFromSupabase(true);
-        } catch (err) {
-          prog.textContent = 'Gagal: ' + formatAuthzError(err);
-          showToast(formatAuthzError(err));
-        } finally { evt.target.value = ''; }
+        } catch (err) { prog.textContent = 'Gagal: ' + formatAuthzError(err); showToast(formatAuthzError(err)); }
+        finally { evt.target.value = ''; }
       };
       reader.readAsArrayBuffer(file);
     }
@@ -1391,10 +1402,8 @@
     async function deleteLiveDataset(sourceName) {
       const g = await assertAdminSession('deleteLiveDataset'); if (!g.ok) return showToast(g.reason);
       if (!confirm(`Hapus data live ${sourceName}?`)) return;
-      const { error: rErr } = await sb.from('me2n_records').delete().eq('source', sourceName);
-      if (rErr) return showToast(formatAuthzError(rErr));
-      const { error: dErr } = await sb.from('me2n_datasets').delete().eq('source', sourceName);
-      if (dErr) return showToast(formatAuthzError(dErr));
+      const { error: rErr } = await sb.from('me2n_records').delete().eq('source', sourceName); if (rErr) return showToast(formatAuthzError(rErr));
+      const { error: dErr } = await sb.from('me2n_datasets').delete().eq('source', sourceName); if (dErr) return showToast(formatAuthzError(dErr));
       recordSecurityEvent('HIGH', 'DATASET_DELETED', `${sourceName} dihapus`);
       await loadLiveDataFromSupabase(true);
     }
@@ -1410,9 +1419,7 @@
       metaInfo = { c11: m11 ? `${m11.file_name} (${m11.row_count} baris)` : '', c03: m03 ? `${m03.file_name} (${m03.row_count} baris)` : '' };
       const expectedTotal = Number(m11?.row_count || 0) + Number(m03?.row_count || 0);
       if (!hasLiveMeta) { dataC11 = []; dataC03 = []; rebuildIndex(); updateUploadBadges(); renderResults(); return; }
-
-      let all = [], from = 0;
-      const step = 1000;
+      let all = [], from = 0; const step = 1000;
       while (true) {
         const { data, error } = await sb.from('me2n_records').select('source, po, date, plant, material, desc, vendor, qty, unit, price_unit, raw_net_price, price').range(from, from + step - 1);
         if (error) { partialLoadWarn = true; showToast(formatAuthzError(error)); break; }
@@ -1420,10 +1427,7 @@
         if (!data || data.length < step) break;
         from += step;
       }
-      if (expectedTotal > 0 && all.length < expectedTotal) {
-        partialLoadWarn = true;
-        showToast(`Partial load: ${all.length}/${expectedTotal} baris dimuat.`);
-      }
+      if (expectedTotal > 0 && all.length < expectedTotal) { partialLoadWarn = true; showToast(`Partial load: ${all.length}/${expectedTotal} baris dimuat.`); }
       dataC11 = all.filter(r => r.source === 'C11C13');
       dataC03 = all.filter(r => r.source === 'C03');
       rebuildIndex(); updateUploadBadges(); renderResults();
@@ -1439,7 +1443,6 @@
       document.getElementById('pending-box').classList.toggle('show', mode === 'pending');
       ['btn-admin-panel', 'btn-file-mgmt', 'btn-settings-logo'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = isAdmin ? 'inline-block' : 'none'; });
     }
-
     async function refreshMyAuthState() {
       if (!sb) return setGateView('auth');
       const { data: { session } } = await sb.auth.getSession();
@@ -1449,350 +1452,183 @@
       if (p && p.is_approved) { setGateView('app'); await loadLiveDataFromSupabase(); }
       else { document.getElementById('pending-desc').textContent = `Akun ${session.user.email} belum aktif / sedang ditinjau admin.`; setGateView('pending'); }
     }
-
     async function handleLogin(evt) { evt.preventDefault(); const { error } = await sb.auth.signInWithPassword({ email: document.getElementById('auth-user').value.trim(), password: document.getElementById('auth-pass').value }); if (error) { recordSecurityEvent('MEDIUM', 'AUTH_LOGIN_FAILED', error.message); return showToast(error.message); } await refreshMyAuthState(); }
     async function handleSignUp(evt) { evt.preventDefault(); const { error } = await sb.auth.signUp({ email: document.getElementById('su-email').value.trim(), password: document.getElementById('su-pass').value, options: { data: { full_name: document.getElementById('su-name').value.trim(), department: document.getElementById('su-dept').value.trim(), reason: document.getElementById('su-reason').value.trim() } } }); if (error) return showToast(error.message); switchAuthTab('login'); showToast('Request akses terkirim.'); }
-
     async function logoutSession() {
       recordSecurityEvent('LOW', 'AUTH_LOGOUT', 'User keluar dari sesi');
       const flushed = await Promise.race([flushSecBuffer(false), new Promise(r => setTimeout(() => r(false), 1800))]);
-      if (!flushed) {
-        secSyncState.ok = false;
-        secSyncState.lastError = secSyncState.lastError || 'Flush belum terverifikasi sebelum logout';
-        updateSecSyncUI();
-      }
+      if (!flushed) { secSyncState.ok = false; secSyncState.lastError = secSyncState.lastError || 'Flush belum terverifikasi sebelum logout'; updateSecSyncUI(); }
       if (sb) await sb.auth.signOut().catch(() => {});
-      currentProfile = null; dataC11 = null; dataC03 = null; hasLiveMeta = false;
-      setGateView('auth');
+      currentProfile = null; dataC11 = null; dataC03 = null; hasLiveMeta = false; setGateView('auth');
     }
 
-    /* =========================================================================
-       COST SAVING BUILDER MODULE (100% INDEPENDEN DARI DATA ME2N)
-       ========================================================================= */
+    /* COST SAVING BUILDER MODULE */
     const CS_STORAGE_KEY = 'csb_state_v2';
     const CS_DEFAULT_ROUNDS = ['BEFORE NEGO', 'NEGO 1ST ROUND'];
-    let csLastAddedRound = null;
-    let csUndoRoundTimer = null;
-    let csActiveBulkVendor = '';
+    let csLastAddedRound = null, csUndoRoundTimer = null, csActiveBulkVendor = '';
+    const csState = { rounds: [...CS_DEFAULT_ROUNDS], activeRound: 'BEFORE NEGO', vendors: [], items: [] };
 
-    const csState = {
-      rounds: [...CS_DEFAULT_ROUNDS],
-      activeRound: 'BEFORE NEGO',
-      vendors: [],
-      items: []
-    };
-
-    function csFormatNumId(n) {
-      return (Number(n) || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 });
-    }
+    function csFormatNumId(n) { return (Number(n) || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 }); }
     function csParseNumberId(raw) {
       const cleaned = String(raw ?? '').replace(/[^\d.,-]/g, '').trim();
       if (!cleaned) return 0;
       if (cleaned.includes(',') && cleaned.includes('.')) {
-        const normalized = cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')
-          ? cleaned.replace(/\./g, '').replace(',', '.')
-          : cleaned.replace(/,/g, '');
+        const normalized = cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.') ? cleaned.replace(/\./g, '').replace(',', '.') : cleaned.replace(/,/g, '');
         return Number(normalized) || 0;
       }
       if (/^\d{1,3}(\.\d{3})+$/.test(cleaned)) return Number(cleaned.replace(/\./g, '')) || 0;
       if (/^\d{1,3}(,\d{3})+$/.test(cleaned)) return Number(cleaned.replace(/,/g, '')) || 0;
       return Number(cleaned.replace(',', '.')) || 0;
     }
-    function csEnsureVendorRegistered(vendorName) {
-      const clean = String(vendorName || '').trim().toUpperCase();
-      if (!clean) return '';
-      if (!csState.vendors.includes(clean)) csState.vendors.push(clean);
-      return clean;
-    }
-    function csSaveLocalState() {
-      localStorage.setItem(CS_STORAGE_KEY, JSON.stringify({
-        projectId: 'default-project',
-        rounds: csState.rounds,
-        activeRound: csState.activeRound,
-        vendors: csState.vendors,
-        items: csState.items
-      }));
-    }
+    function csEnsureVendorRegistered(vendorName) { const clean = String(vendorName || '').trim().toUpperCase(); if (!clean) return ''; if (!csState.vendors.includes(clean)) csState.vendors.push(clean); return clean; }
+    function csSaveLocalState() { localStorage.setItem(CS_STORAGE_KEY, JSON.stringify({ projectId: 'default-project', rounds: csState.rounds, activeRound: csState.activeRound, vendors: csState.vendors, items: csState.items })); }
     function csLoadLocalState() {
       try {
         const raw = JSON.parse(localStorage.getItem(CS_STORAGE_KEY) || 'null');
         if (raw) {
-          csState.rounds = (Array.isArray(raw.rounds) && raw.rounds.length)
-            ? raw.rounds.map(r => String(r).trim().toUpperCase()).filter(Boolean)
-            : [...CS_DEFAULT_ROUNDS];
+          csState.rounds = (Array.isArray(raw.rounds) && raw.rounds.length) ? raw.rounds.map(r => String(r).trim().toUpperCase()).filter(Boolean) : [...CS_DEFAULT_ROUNDS];
           if (!csState.rounds.length) csState.rounds = [...CS_DEFAULT_ROUNDS];
-          csState.activeRound = (raw.activeRound && csState.rounds.includes(String(raw.activeRound).toUpperCase()))
-            ? String(raw.activeRound).toUpperCase()
-            : csState.rounds[0];
-          csState.vendors = Array.isArray(raw.vendors)
-            ? [...new Set(raw.vendors.map(v => String(v || '').trim().toUpperCase()).filter(Boolean))]
-            : [];
-          csState.items = Array.isArray(raw.items)
-            ? raw.items.filter(i => String(i?.item || '').trim().length > 0 && csState.rounds.includes(String(i?.round || '').trim().toUpperCase()))
-            : [];
+          csState.activeRound = (raw.activeRound && csState.rounds.includes(String(raw.activeRound).toUpperCase())) ? String(raw.activeRound).toUpperCase() : csState.rounds[0];
+          csState.vendors = Array.isArray(raw.vendors) ? [...new Set(raw.vendors.map(v => String(v || '').trim().toUpperCase()).filter(Boolean))] : [];
+          csState.items = Array.isArray(raw.items) ? raw.items.filter(i => String(i?.item || '').trim().length > 0 && csState.rounds.includes(String(i?.round || '').trim().toUpperCase())) : [];
         }
       } catch (_) {}
     }
-    function csGetActiveRounds() {
-      return csState.rounds.length ? [...csState.rounds] : [...CS_DEFAULT_ROUNDS];
-    }
-    function csSyncCancelRoundButton() {
-      const btn = document.getElementById('cs-cancelLastRoundBtn');
-      if (!btn) return;
-      btn.style.display = csLastAddedRound ? 'inline-block' : 'none';
-      btn.textContent = csLastAddedRound ? `Batal "${csLastAddedRound.name}"` : 'Batal Ronde Baru';
-    }
+    function csGetActiveRounds() { return csState.rounds.length ? [...csState.rounds] : [...CS_DEFAULT_ROUNDS]; }
+    function csSyncCancelRoundButton() { const btn = document.getElementById('cs-cancelLastRoundBtn'); if (!btn) return; btn.style.display = csLastAddedRound ? 'inline-block' : 'none'; btn.textContent = csLastAddedRound ? `Batal "${csLastAddedRound.name}"` : 'Batal Ronde Baru'; }
     function csShowUndoRoundToast(roundName) {
-      clearTimeout(csUndoRoundTimer);
-      const wrap = document.getElementById('toast-wrap');
-      if (!wrap) return;
-      const el = document.createElement('div');
-      el.className = 'toast show';
-      el.style.pointerEvents = 'auto';
+      clearTimeout(csUndoRoundTimer); const wrap = document.getElementById('toast-wrap'); if (!wrap) return;
+      const el = document.createElement('div'); el.className = 'toast show'; el.style.pointerEvents = 'auto';
       el.innerHTML = `Ronde <b>${escapeHtml(roundName)}</b> ditambah.<button type="button" class="cs-toast-action">Cancel</button>`;
-      el.querySelector('button').addEventListener('click', () => {
-        el.remove();
-        csCancelLastAddedRound();
-      });
+      el.querySelector('button').addEventListener('click', () => { el.remove(); csCancelLastAddedRound(); });
       wrap.appendChild(el);
-      csUndoRoundTimer = setTimeout(() => {
-        el.remove();
-        csLastAddedRound = null;
-        csSyncCancelRoundButton();
-      }, 8000);
+      csUndoRoundTimer = setTimeout(() => { el.remove(); csLastAddedRound = null; csSyncCancelRoundButton(); }, 8000);
     }
     function csAddRoundWithUndo(rawName) {
-      const clean = String(rawName || '').trim().toUpperCase();
-      if (!clean) return;
-      if (csState.rounds.includes(clean)) {
-        csState.activeRound = clean;
-        csSaveLocalState();
-        csRenderAll();
-        showToast(`Ronde "${clean}" sudah ada.`);
-        return;
-      }
-      const prevActive = csState.activeRound;
-      csState.rounds.push(clean);
-      csState.activeRound = clean;
-      csLastAddedRound = { name: clean, prevActive };
-      csSaveLocalState();
-      csRenderAll();
-      csSyncCancelRoundButton();
-      csShowUndoRoundToast(clean);
+      const clean = String(rawName || '').trim().toUpperCase(); if (!clean) return;
+      if (csState.rounds.includes(clean)) { csState.activeRound = clean; csSaveLocalState(); csRenderAll(); showToast(`Ronde "${clean}" sudah ada.`); return; }
+      const prevActive = csState.activeRound; csState.rounds.push(clean); csState.activeRound = clean; csLastAddedRound = { name: clean, prevActive };
+      csSaveLocalState(); csRenderAll(); csSyncCancelRoundButton(); csShowUndoRoundToast(clean);
     }
     function csDeleteRound(roundName) {
-      if (!roundName) return;
-      if (roundName === 'BEFORE NEGO') {
-        showToast('Ronde baseline BEFORE NEGO tidak bisa dihapus.');
-        return;
-      }
+      if (!roundName || roundName === 'BEFORE NEGO') return showToast('Ronde baseline BEFORE NEGO tidak bisa dihapus.');
       const count = csState.items.filter(i => i.round === roundName).length;
-      const msg = count > 0
-        ? `Hapus ronde "${roundName}" beserta ${count} item di dalamnya?`
-        : `Hapus ronde "${roundName}"?`;
-      if (!confirm(msg)) return;
-      csState.rounds = csState.rounds.filter(r => r !== roundName);
-      csState.items = csState.items.filter(i => i.round !== roundName);
+      if (!confirm(count > 0 ? `Hapus ronde "${roundName}" beserta ${count} item di dalamnya?` : `Hapus ronde "${roundName}"?`)) return;
+      csState.rounds = csState.rounds.filter(r => r !== roundName); csState.items = csState.items.filter(i => i.round !== roundName);
       if (!csState.rounds.length) csState.rounds = [...CS_DEFAULT_ROUNDS];
       if (csState.activeRound === roundName) csState.activeRound = csState.rounds[csState.rounds.length - 1];
-      if (csLastAddedRound?.name === roundName) {
-        csLastAddedRound = null;
-        clearTimeout(csUndoRoundTimer);
-      }
-      csSaveLocalState();
-      csRenderAll();
-      csSyncCancelRoundButton();
-      showToast(`Ronde "${roundName}" dihapus.`);
+      if (csLastAddedRound?.name === roundName) { csLastAddedRound = null; clearTimeout(csUndoRoundTimer); }
+      csSaveLocalState(); csRenderAll(); csSyncCancelRoundButton(); showToast(`Ronde "${roundName}" dihapus.`);
     }
     function csCancelLastAddedRound() {
       if (!csLastAddedRound) return;
       const { name, prevActive } = csLastAddedRound;
-      const hasItems = csState.items.some(it => it.round === name);
-      if (hasItems && !confirm(`Ronde "${name}" sudah punya item. Tetap batalkan dan pindahkan item ke "${prevActive}"?`)) return;
+      if (csState.items.some(it => it.round === name) && !confirm(`Ronde "${name}" sudah punya item. Tetap batalkan dan pindahkan item ke "${prevActive}"?`)) return;
       csState.items.forEach(it => { if (it.round === name) it.round = prevActive; });
       csState.rounds = csState.rounds.filter(r => r !== name);
       if (!csState.rounds.length) csState.rounds = [...CS_DEFAULT_ROUNDS];
       csState.activeRound = csState.rounds.includes(prevActive) ? prevActive : csState.rounds[0];
-      csLastAddedRound = null;
-      clearTimeout(csUndoRoundTimer);
-      csSaveLocalState();
-      csRenderAll();
-      csSyncCancelRoundButton();
-      showToast(`Penambahan ronde "${name}" dibatalkan.`);
+      csLastAddedRound = null; clearTimeout(csUndoRoundTimer); csSaveLocalState(); csRenderAll(); csSyncCancelRoundButton(); showToast(`Penambahan ronde "${name}" dibatalkan.`);
     }
     function csSyncVendorControls(preferredValue = '') {
       const vendors = [...new Set(csState.vendors.map(v => String(v || '').trim().toUpperCase()).filter(Boolean))];
-      const dl = document.getElementById('cs-vendorSuggestions');
-      if (dl) dl.innerHTML = vendors.map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
-      const quickSel = document.getElementById('cs-pasteVendorQuickSelect');
-      const pasteInput = document.getElementById('cs-pasteVendorInput');
+      const dl = document.getElementById('cs-vendorSuggestions'); if (dl) dl.innerHTML = vendors.map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+      const quickSel = document.getElementById('cs-pasteVendorQuickSelect'); const pasteInput = document.getElementById('cs-pasteVendorInput');
       if (quickSel) {
         quickSel.innerHTML = `<option value="">-- Pilih Vendor --</option>` + vendors.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
         const target = (preferredValue || pasteInput?.value || vendors[0] || '').toUpperCase();
-        if (vendors.includes(target)) {
-          quickSel.value = target;
-          if (pasteInput && !pasteInput.value) pasteInput.value = target;
-        }
+        if (vendors.includes(target)) { quickSel.value = target; if (pasteInput && !pasteInput.value) pasteInput.value = target; }
       }
     }
     function csGetRoundBaselineItems(roundName) {
       const seen = new Map();
-      for (const row of csState.items) {
-        if (row.round !== roundName) continue;
-        const name = String(row.item || '').trim();
-        if (!name) continue;
-        if (!seen.has(name)) seen.set(name, row.qty ?? 1);
-      }
+      for (const row of csState.items) { if (row.round !== roundName) continue; const name = String(row.item || '').trim(); if (name && !seen.has(name)) seen.set(name, row.qty ?? 1); }
       return Array.from(seen.entries()).map(([item, qty]) => ({ item, qty }));
     }
     function csHandleBulkVendorChange(newVendor, autoFillFromRound = false) {
       const clean = String(newVendor || '').trim().toUpperCase();
-      const pasteInput = document.getElementById('cs-pasteVendorInput');
-      const quickSel = document.getElementById('cs-pasteVendorQuickSelect');
-      const shortEl = document.getElementById('cs-pasteShortText');
-      const qtyEl = document.getElementById('cs-pasteQty');
-      const priceEl = document.getElementById('cs-pastePrice');
-      const roundEl = document.getElementById('cs-pasteRoundSelect');
+      const pasteInput = document.getElementById('cs-pasteVendorInput'); const quickSel = document.getElementById('cs-pasteVendorQuickSelect');
+      const shortEl = document.getElementById('cs-pasteShortText'); const qtyEl = document.getElementById('cs-pasteQty');
+      const priceEl = document.getElementById('cs-pastePrice'); const roundEl = document.getElementById('cs-pasteRoundSelect');
       if (pasteInput && pasteInput.value.toUpperCase() !== clean) pasteInput.value = clean;
       if (quickSel) quickSel.value = csState.vendors.includes(clean) ? clean : '';
       if (csActiveBulkVendor && csActiveBulkVendor !== clean) {
         if (priceEl) priceEl.value = '';
         if (autoFillFromRound && shortEl && qtyEl && !shortEl.value.trim() && !qtyEl.value.trim()) {
           const base = csGetRoundBaselineItems(roundEl?.value || csState.activeRound);
-          if (base.length) {
-            shortEl.value = base.map(x => x.item).join('\n');
-            qtyEl.value = base.map(x => x.qty).join('\n');
-          }
+          if (base.length) { shortEl.value = base.map(x => x.item).join('\n'); qtyEl.value = base.map(x => x.qty).join('\n'); }
         }
       }
       csActiveBulkVendor = clean;
     }
     function csRenderSelects() {
-      const rounds = csGetActiveRounds();
-      if (!rounds.includes(csState.activeRound)) csState.activeRound = rounds[0];
+      const rounds = csGetActiveRounds(); if (!rounds.includes(csState.activeRound)) csState.activeRound = rounds[0];
       const opts = rounds.map(r => `<option value="${escapeHtml(r)}" ${r === csState.activeRound ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('');
-      const roundSel = document.getElementById('cs-activeRoundSelect');
-      const pasteRoundSel = document.getElementById('cs-pasteRoundSelect');
-      if (roundSel) roundSel.innerHTML = opts;
-      if (pasteRoundSel) pasteRoundSel.innerHTML = opts;
-      const maxSel = document.getElementById('cs-maxRoundsSelect');
-      if (maxSel) maxSel.value = '';
+      const roundSel = document.getElementById('cs-activeRoundSelect'); const pasteRoundSel = document.getElementById('cs-pasteRoundSelect');
+      if (roundSel) roundSel.innerHTML = opts; if (pasteRoundSel) pasteRoundSel.innerHTML = opts;
+      const maxSel = document.getElementById('cs-maxRoundsSelect'); if (maxSel) maxSel.value = '';
       csSyncVendorControls();
     }
     function csRenderGrid() {
-      const tbody = document.getElementById('cs-sapGridBody');
-      if (!tbody) return;
+      const tbody = document.getElementById('cs-sapGridBody'); if (!tbody) return;
       const roundItems = csState.items.map((it, idx) => ({ it, idx })).filter(({ it }) => it.round === csState.activeRound);
       let activeTotal = 0;
       tbody.innerHTML = roundItems.map(({ it, idx }, i) => {
-        const sub = (Number(it.qty) || 0) * (Number(it.price) || 0);
-        activeTotal += sub;
-        return `<tr>
-          <td style="color:var(--muted);">${i + 1}</td>
-          <td><input class="cs-input" style="width:100%;" data-cs-idx="${idx}" data-cs-field="item" value="${escapeHtml(it.item || '')}" placeholder="Ketik nama item..." /></td>
-          <td><input class="cs-input" style="width:100%;" list="cs-vendorSuggestions" data-cs-idx="${idx}" data-cs-field="vendor" value="${escapeHtml(it.vendor || '')}" placeholder="Ketik vendor..." /></td>
-          <td><input class="cs-input" style="width:100%;" type="number" min="0" step="any" data-cs-idx="${idx}" data-cs-field="qty" value="${it.qty ?? 1}" /></td>
-          <td><input class="cs-input" style="width:100%;" type="number" min="0" step="any" data-cs-idx="${idx}" data-cs-field="price" value="${it.price ?? 0}" /></td>
-          <td style="text-align:right;font-weight:600;">${formatIDR(sub)}</td>
-          <td style="text-align:center;"><button type="button" class="admin-btn-sm admin-btn-reject" data-cs-del-row="${idx}">Hapus</button></td>
-        </tr>`;
+        const sub = (Number(it.qty) || 0) * (Number(it.price) || 0); activeTotal += sub;
+        return `<tr><td style="color:var(--muted);">${i + 1}</td><td><input class="cs-input" style="width:100%;" data-cs-idx="${idx}" data-cs-field="item" value="${escapeHtml(it.item || '')}" placeholder="Ketik nama item..." /></td><td><input class="cs-input" style="width:100%;" list="cs-vendorSuggestions" data-cs-idx="${idx}" data-cs-field="vendor" value="${escapeHtml(it.vendor || '')}" placeholder="Ketik vendor..." /></td><td><input class="cs-input" style="width:100%;" type="number" min="0" step="any" data-cs-idx="${idx}" data-cs-field="qty" value="${it.qty ?? 1}" /></td><td><input class="cs-input" style="width:100%;" type="number" min="0" step="any" data-cs-idx="${idx}" data-cs-field="price" value="${it.price ?? 0}" /></td><td style="text-align:right;font-weight:600;">${formatIDR(sub)}</td><td style="text-align:center;"><button type="button" class="admin-btn-sm admin-btn-reject" data-cs-del-row="${idx}">Hapus</button></td></tr>`;
       }).join('') || `<tr><td colspan="7" class="empty-state-box">Belum ada item di ronde ${escapeHtml(csState.activeRound)}. Klik "+ Tambah Baris" atau "Bulk Paste SAP".</td></tr>`;
-
       document.getElementById('cs-totalItemsCount').textContent = String(roundItems.length);
       document.getElementById('cs-activeRoundTotal').textContent = formatIDR(activeTotal);
-
       tbody.querySelectorAll('[data-cs-field]').forEach(el => {
         el.addEventListener('change', () => {
-          const idx = Number(el.dataset.csIdx);
-          const field = el.dataset.csField;
+          const idx = Number(el.dataset.csIdx), field = el.dataset.csField;
           if (field === 'qty' || field === 'price') csState.items[idx][field] = Number(el.value) || 0;
-          else if (field === 'vendor') {
-            csState.items[idx].vendor = csEnsureVendorRegistered(el.value) || 'VENDOR';
-            csRenderSelects();
-            csRenderVendorsAndRounds();
-          } else {
-            csState.items[idx][field] = el.value;
-          }
-          csSaveLocalState();
-          csRenderGrid();
-          csRenderPreview();
+          else if (field === 'vendor') { csState.items[idx].vendor = csEnsureVendorRegistered(el.value) || 'VENDOR'; csRenderSelects(); csRenderVendorsAndRounds(); }
+          else csState.items[idx][field] = el.value;
+          csSaveLocalState(); csRenderGrid(); csRenderPreview();
         });
       });
-      tbody.querySelectorAll('[data-cs-del-row]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          csState.items.splice(Number(btn.dataset.csDelRow), 1);
-          csSaveLocalState();
-          csRenderAll();
-        });
-      });
+      tbody.querySelectorAll('[data-cs-del-row]').forEach(btn => btn.addEventListener('click', () => { csState.items.splice(Number(btn.dataset.csDelRow), 1); csSaveLocalState(); csRenderAll(); }));
     }
     function csComputeAverageMarketRef(itemName, rounds, activeItems, manualOverride) {
       if (manualOverride > 0) return manualOverride;
       const normalized = String(itemName || '').trim().toLowerCase();
       const baselineRound = rounds.includes('BEFORE NEGO') ? 'BEFORE NEGO' : rounds[0];
-      const collect = (roundFilter) => activeItems.filter(i => {
-        if (String(i.item || '').trim().toLowerCase() !== normalized) return false;
-        if (roundFilter && !roundFilter.includes(i.round)) return false;
-        return (Number(i.price) || 0) > 0;
-      }).map(i => Number(i.price) || 0);
-      let prices = collect([baselineRound]);
-      if (!prices.length) prices = collect(rounds);
-      if (!prices.length) return 0;
-      return Math.round(prices.reduce((acc, v) => acc + v, 0) / prices.length);
+      const collect = (rf) => activeItems.filter(i => String(i.item || '').trim().toLowerCase() === normalized && (!rf || rf.includes(i.round)) && (Number(i.price) || 0) > 0).map(i => Number(i.price) || 0);
+      let prices = collect([baselineRound]); if (!prices.length) prices = collect(rounds); if (!prices.length) return 0;
+      return Math.round(prices.reduce((a, b) => a + b, 0) / prices.length);
     }
     function csBuildReportData() {
-      const rounds = csGetActiveRounds();
-      const norm = (s) => String(s || '').trim().toUpperCase();
-      const activeRoundSet = new Set(rounds.map(norm));
-      const cleanItems = (Array.isArray(csState.items) ? csState.items : []).filter(row => {
-        return String(row?.item || '').trim().length > 0 && activeRoundSet.has(norm(row?.round));
-      });
+      const rounds = csGetActiveRounds(); const norm = (s) => String(s || '').trim().toUpperCase(); const activeRoundSet = new Set(rounds.map(norm));
+      const cleanItems = (Array.isArray(csState.items) ? csState.items : []).filter(row => String(row?.item || '').trim().length > 0 && activeRoundSet.has(norm(row?.round)));
       if (!cleanItems.length) return { vendors: [], rounds, items: [], roundBlocks: [], itemSummaries: [] };
-
-      const vendorSet = new Set();
-      const itemMap = new Map();
+      const vendorSet = new Set(), itemMap = new Map();
       cleanItems.forEach(row => {
-        const name = String(row.item).trim();
-        const key = norm(name);
-        const v = norm(row.vendor);
-        const qty = Number(row.qty) > 0 ? Number(row.qty) : 1;
+        const name = String(row.item).trim(), key = norm(name), v = norm(row.vendor), qty = Number(row.qty) > 0 ? Number(row.qty) : 1;
         if (v) vendorSet.add(v);
-        if (!itemMap.has(key)) itemMap.set(key, { name, qty });
-        else if (norm(row.round) === 'BEFORE NEGO') itemMap.get(key).qty = qty;
+        if (!itemMap.has(key)) itemMap.set(key, { name, qty }); else if (norm(row.round) === 'BEFORE NEGO') itemMap.get(key).qty = qty;
       });
-      const vendors = Array.from(vendorSet);
-      const items = Array.from(itemMap.values()).map(x => x.name);
+      const vendors = Array.from(vendorSet), items = Array.from(itemMap.values()).map(x => x.name);
       const customMarketRef = Number(document.getElementById('cs-marketRefInput')?.value || 0);
-
       const roundBlocks = rounds.map((round, rIdx) => {
         const rKey = norm(round);
         const rows = items.map(itemName => {
-          const iKey = norm(itemName);
-          const matching = cleanItems.filter(i => norm(i.round) === rKey && norm(i.item) === iKey);
+          const iKey = norm(itemName), matching = cleanItems.filter(i => norm(i.round) === rKey && norm(i.item) === iKey);
           const qty = matching.length ? (Number(matching[0].qty) || 1) : (itemMap.get(iKey)?.qty || 1);
-          const vendorPrices = {};
-          vendors.forEach(v => {
-            const found = matching.filter(m => norm(m.vendor) === v);
-            vendorPrices[v] = found.length ? (Number(found[0].price) || 0) : null;
-          });
+          const vendorPrices = {}; vendors.forEach(v => { const found = matching.filter(m => norm(m.vendor) === v); vendorPrices[v] = found.length ? (Number(found[0].price) || 0) : null; });
           return { itemName, qty, vendorPrices };
         });
         return { roundNo: rIdx + 1, round, rows };
       });
-
       const itemSummaries = items.map((itemName, idx) => {
-        const iKey = norm(itemName);
-        const allForItem = cleanItems.filter(i => norm(i.item) === iKey);
+        const iKey = norm(itemName), allForItem = cleanItems.filter(i => norm(i.item) === iKey);
         const prices = allForItem.map(i => Number(i.price) || 0).filter(p => p > 0);
         const marketRef = csComputeAverageMarketRef(itemName, rounds, cleanItems, customMarketRef);
         const finalNego = prices.length ? Math.min(...prices) : 0;
         const savingsI = marketRef > 0 && finalNego > 0 ? Math.max(0, marketRef - finalNego) : 0;
         const savingsPct = marketRef > 0 ? (savingsI / marketRef) * 100 : 0;
         let awardedVendor = '-', minVal = Infinity;
-        allForItem.forEach(i => {
-          const p = Number(i.price) || 0;
-          if (p > 0 && p < minVal) { minVal = p; awardedVendor = norm(i.vendor) || '-'; }
-        });
+        allForItem.forEach(i => { const p = Number(i.price) || 0; if (p > 0 && p < minVal) { minVal = p; awardedVendor = norm(i.vendor) || '-'; } });
         return { no: idx + 1, itemName, marketRef, finalNego, savingsI, savingsPct, awardedVendor, savingsII: 0, totalCostSavings: savingsI };
       });
       return { vendors, rounds, items, roundBlocks, itemSummaries };
@@ -1805,245 +1641,102 @@
       roundBlocks.forEach(blk => {
         blk.rows.forEach((row, i) => {
           const isFirst = i === 0;
-          const cells = vendors.map(v => {
-            const val = row.vendorPrices[v];
-            return val === null
-              ? `<td style="text-align:right;color:#94a3b8;">-</td>`
-              : `<td style="text-align:right;mso-number-format:'#,##0';">${csFormatNumId(val)}</td>`;
-          }).join('');
+          const cells = vendors.map(v => { const val = row.vendorPrices[v]; return val === null ? `<td style="text-align:right;color:#94a3b8;">-</td>` : `<td style="text-align:right;mso-number-format:'#,##0';">${csFormatNumId(val)}</td>`; }).join('');
           bodyHtml += `<tr><td style="text-align:center;font-weight:600;">${isFirst ? blk.roundNo : ''}</td><td style="font-weight:600;">${isFirst ? escapeHtml(blk.round) : ''}</td><td>${escapeHtml(row.itemName)}</td><td style="text-align:center;">${csFormatNumId(row.qty)}</td>${cells}<td></td></tr>`;
         });
       });
       const totalCols = 4 + vendors.length + 1;
       const gapRows = `<tr style="height:24px;"><td colspan="${totalCols}" style="border:none;mso-height-source:userset;height:24pt;"></td></tr><tr style="height:24px;"><td colspan="${totalCols}" style="border:none;mso-height-source:userset;height:24pt;"></td></tr>`;
-      const summaryHtml = itemSummaries.map(s => `
-        <table style="border-collapse:collapse;margin-top:14px;width:320px;">
-          <tr><td style="border:1px solid #94a3b8;padding:4px 8px;width:24px;">${s.no}</td><td style="border:1px solid #94a3b8;padding:4px 8px;">Market Reference</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.marketRef)}</td></tr>
-          <tr><td style="border:1px solid #94a3b8;padding:4px 8px;"></td><td style="border:1px solid #94a3b8;padding:4px 8px;">Final Nego</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.finalNego)}</td></tr>
-          <tr><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2"></td><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2">Savings I</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.savingsI)}</td></tr>
-          <tr><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;">${s.savingsPct.toFixed(2).replace('.', ',')}%</td></tr>
-          <tr><td style="border:1px solid #94a3b8;padding:4px 8px;"></td><td style="border:1px solid #94a3b8;padding:4px 8px;">Awarded Vendor</td><td style="border:1px solid #94a3b8;padding:4px 8px;">${escapeHtml(s.awardedVendor)}</td></tr>
-          <tr><td style="border:1px solid #94a3b8;padding:4px 8px;"></td><td style="border:1px solid #94a3b8;padding:4px 8px;">Savings II</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:center;">-</td></tr>
-          <tr><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2"></td><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2">Total Cost Savings</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.totalCostSavings)}</td></tr>
-          <tr><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;">${s.savingsPct.toFixed(2).replace('.', ',')}%</td></tr>
-        </table>
-        <table style="border-collapse:collapse;width:320px;"><tr style="height:16px;"><td colspan="3" style="border:none;height:16pt;"></td></tr></table>
-      `).join('');
+      const summaryHtml = itemSummaries.map(s => `<table style="border-collapse:collapse;margin-top:14px;width:320px;"><tr><td style="border:1px solid #94a3b8;padding:4px 8px;width:24px;">${s.no}</td><td style="border:1px solid #94a3b8;padding:4px 8px;">Market Reference</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.marketRef)}</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;"></td><td style="border:1px solid #94a3b8;padding:4px 8px;">Final Nego</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.finalNego)}</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2"></td><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2">Savings I</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.savingsI)}</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;">${s.savingsPct.toFixed(2).replace('.', ',')}%</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;"></td><td style="border:1px solid #94a3b8;padding:4px 8px;">Awarded Vendor</td><td style="border:1px solid #94a3b8;padding:4px 8px;">${escapeHtml(s.awardedVendor)}</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;"></td><td style="border:1px solid #94a3b8;padding:4px 8px;">Savings II</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:center;">-</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2"></td><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2">Total Cost Savings</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.totalCostSavings)}</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;">${s.savingsPct.toFixed(2).replace('.', ',')}%</td></tr></table>`).join('');
       return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt;"><thead><tr><th rowspan="2" style="background:#d9e1f2;width:36px;">No</th><th rowspan="2" style="background:#d9e1f2;min-width:140px;">NEGO</th><th style="background:#d9e1f2;min-width:240px;">ITEM</th><th style="background:#d9e1f2;width:60px;">QTY</th>${vendorHeaders}<th rowspan="2" style="background:#d9e1f2;min-width:110px;">REMARKS</th></tr><tr><th style="background:#eef2f9;"></th><th style="background:#eef2f9;"></th>${vendorSubHeaders}</tr></thead><tbody>${bodyHtml}${gapRows}</tbody></table>${summaryHtml}</body></html>`;
     }
     function csRenderPreview() {
-      const wrap = document.getElementById('cs-previewMatrixWrap');
-      const summaryWrap = document.getElementById('cs-previewSummaryWrap');
-      if (!wrap || !summaryWrap) return;
+      const wrap = document.getElementById('cs-previewMatrixWrap'), summaryWrap = document.getElementById('cs-previewSummaryWrap'); if (!wrap || !summaryWrap) return;
       const data = csBuildReportData();
-      if (!data.items.length) {
-        wrap.innerHTML = '<div class="empty-state-box">Belum ada data item di Input SAP Grid.</div>';
-        summaryWrap.innerHTML = '';
-        return;
-      }
+      if (!data.items.length) { wrap.innerHTML = '<div class="empty-state-box">Belum ada data item di Input SAP Grid.</div>'; summaryWrap.innerHTML = ''; return; }
       const vendorHeaders = data.vendors.map(v => `<th style="background:var(--surface-subtle);text-align:center;">${escapeHtml(v)}</th>`).join('');
       const vendorSub = data.vendors.map(() => `<th style="background:var(--bg);text-align:center;font-size:10px;">HARGA</th>`).join('');
       let rowsHtml = '';
       data.roundBlocks.forEach(blk => {
         blk.rows.forEach((row, i) => {
           const isFirst = i === 0;
-          const vCells = data.vendors.map(v => {
-            const val = row.vendorPrices[v];
-            return val === null ? `<td style="text-align:right;color:var(--muted);">-</td>` : `<td style="text-align:right;font-weight:600;">${csFormatNumId(val)}</td>`;
-          }).join('');
+          const vCells = data.vendors.map(v => { const val = row.vendorPrices[v]; return val === null ? `<td style="text-align:right;color:var(--muted);">-</td>` : `<td style="text-align:right;font-weight:600;">${csFormatNumId(val)}</td>`; }).join('');
           rowsHtml += `<tr><td style="text-align:center;font-weight:600;">${isFirst ? blk.roundNo : ''}</td><td style="font-weight:600;">${isFirst ? escapeHtml(blk.round) : ''}</td><td>${escapeHtml(row.itemName)}</td><td style="text-align:center;">${csFormatNumId(row.qty)}</td>${vCells}<td></td></tr>`;
         });
       });
       wrap.innerHTML = `<table><thead><tr><th rowspan="2" style="background:var(--surface-subtle);text-align:center;">No</th><th rowspan="2" style="background:var(--surface-subtle);">NEGO</th><th style="background:var(--surface-subtle);">ITEM</th><th style="background:var(--surface-subtle);text-align:center;">QTY</th>${vendorHeaders}<th rowspan="2" style="background:var(--surface-subtle);">REMARKS</th></tr><tr><th style="background:var(--bg);"></th><th style="background:var(--bg);"></th>${vendorSub}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
-      summaryWrap.innerHTML = data.itemSummaries.map(s => `
-        <div class="cs-summary-card">
-          <div class="cs-summary-card-head">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.no}. ${escapeHtml(s.itemName)}</span>
-            <span class="cs-text-ok">${s.savingsPct.toFixed(2).replace('.', ',')}%</span>
-          </div>
-          <div class="cs-summary-row"><span>Market Reference (Avg)</span><b>${csFormatNumId(s.marketRef)}</b></div>
-          <div class="cs-summary-row"><span>Final Nego</span><b>${csFormatNumId(s.finalNego)}</b></div>
-          <div class="cs-summary-row"><span>Savings I</span><b class="cs-text-ok">${csFormatNumId(s.savingsI)}</b></div>
-          <div class="cs-summary-row"><span>Awarded Vendor</span><b>${escapeHtml(s.awardedVendor)}</b></div>
-          <div class="cs-summary-row"><span>Savings II</span><span>-</span></div>
-          <div class="cs-summary-row total"><span>Total Cost Savings</span><span>${csFormatNumId(s.totalCostSavings)}</span></div>
-        </div>
-      `).join('');
+      summaryWrap.innerHTML = data.itemSummaries.map(s => `<div class="cs-summary-card"><div class="cs-summary-card-head"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.no}. ${escapeHtml(s.itemName)}</span><span class="cs-text-ok">${s.savingsPct.toFixed(2).replace('.', ',')}%</span></div><div class="cs-summary-row"><span>Market Reference (Avg)</span><b>${csFormatNumId(s.marketRef)}</b></div><div class="cs-summary-row"><span>Final Nego</span><b>${csFormatNumId(s.finalNego)}</b></div><div class="cs-summary-row"><span>Savings I</span><b class="cs-text-ok">${csFormatNumId(s.savingsI)}</b></div><div class="cs-summary-row"><span>Awarded Vendor</span><b>${escapeHtml(s.awardedVendor)}</b></div><div class="cs-summary-row"><span>Savings II</span><span>-</span></div><div class="cs-summary-row total"><span>Total Cost Savings</span><span>${csFormatNumId(s.totalCostSavings)}</span></div></div>`).join('');
     }
     function csRenderVendorsAndRounds() {
-      const vendorUl = document.getElementById('cs-vendorList');
-      const roundUl = document.getElementById('cs-roundList');
+      const vendorUl = document.getElementById('cs-vendorList'), roundUl = document.getElementById('cs-roundList');
       if (vendorUl) {
         vendorUl.innerHTML = csState.vendors.map((v, idx) => `<li><span style="font-weight:500;">${escapeHtml(v)}</span><button type="button" class="admin-btn-sm admin-btn-reject" data-cs-del-vendor="${idx}">Hapus</button></li>`).join('') || '<li style="color:var(--muted);">Belum ada vendor.</li>';
-        vendorUl.querySelectorAll('[data-cs-del-vendor]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const idx = Number(btn.dataset.csDelVendor);
-            const vendorName = csState.vendors[idx];
-            const usedCount = csState.items.filter(i => String(i.vendor || '').toUpperCase() === vendorName).length;
-            if (!confirm(usedCount > 0 ? `Hapus vendor "${vendorName}"? Ada ${usedCount} item yang memakai vendor ini (akan dikosongkan).` : `Hapus vendor "${vendorName}"?`)) return;
-            csState.vendors.splice(idx, 1);
-            if (usedCount > 0) csState.items.forEach(i => { if (String(i.vendor || '').toUpperCase() === vendorName) i.vendor = ''; });
-            csSaveLocalState();
-            csRenderAll();
-            showToast(`Vendor "${vendorName}" dihapus.`);
-          });
-        });
+        vendorUl.querySelectorAll('[data-cs-del-vendor]').forEach(btn => btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.csDelVendor), vendorName = csState.vendors[idx], usedCount = csState.items.filter(i => String(i.vendor || '').toUpperCase() === vendorName).length;
+          if (!confirm(usedCount > 0 ? `Hapus vendor "${vendorName}"? Ada ${usedCount} item yang memakai vendor ini (akan dikosongkan).` : `Hapus vendor "${vendorName}"?`)) return;
+          csState.vendors.splice(idx, 1); if (usedCount > 0) csState.items.forEach(i => { if (String(i.vendor || '').toUpperCase() === vendorName) i.vendor = ''; });
+          csSaveLocalState(); csRenderAll(); showToast(`Vendor "${vendorName}" dihapus.`);
+        }));
       }
       if (roundUl) {
-        roundUl.innerHTML = csState.rounds.map(r => {
-          const isBaseline = r === 'BEFORE NEGO';
-          const isActive = r === csState.activeRound;
-          return `<li><button type="button" data-cs-select-round="${escapeHtml(r)}" style="border:none;background:transparent;color:var(--ink);font-weight:600;cursor:pointer;font-family:inherit;text-align:left;">${escapeHtml(r)} ${isActive ? '<span style="color:var(--accent-blue);font-size:11px;">(Aktif)</span>' : ''}</button>${isBaseline ? '<span style="font-size:11px;color:var(--muted);">Baseline</span>' : `<button type="button" class="admin-btn-sm admin-btn-reject" data-cs-del-round="${escapeHtml(r)}">Hapus Ronde</button>`}</li>`;
-        }).join('');
-        roundUl.querySelectorAll('[data-cs-select-round]').forEach(btn => {
-          btn.addEventListener('click', () => { csState.activeRound = btn.dataset.csSelectRound; csSaveLocalState(); csRenderAll(); });
-        });
-        roundUl.querySelectorAll('[data-cs-del-round]').forEach(btn => {
-          btn.addEventListener('click', () => csDeleteRound(btn.dataset.csDelRound));
-        });
+        roundUl.innerHTML = csState.rounds.map(r => `<li><button type="button" data-cs-select-round="${escapeHtml(r)}" style="border:none;background:transparent;color:var(--ink);font-weight:600;cursor:pointer;font-family:inherit;text-align:left;">${escapeHtml(r)} ${r === csState.activeRound ? '<span style="color:var(--accent-blue);font-size:11px;">(Aktif)</span>' : ''}</button>${r === 'BEFORE NEGO' ? '<span style="font-size:11px;color:var(--muted);">Baseline</span>' : `<button type="button" class="admin-btn-sm admin-btn-reject" data-cs-del-round="${escapeHtml(r)}">Hapus Ronde</button>`}</li>`).join('');
+        roundUl.querySelectorAll('[data-cs-select-round]').forEach(btn => btn.addEventListener('click', () => { csState.activeRound = btn.dataset.csSelectRound; csSaveLocalState(); csRenderAll(); }));
+        roundUl.querySelectorAll('[data-cs-del-round]').forEach(btn => btn.addEventListener('click', () => csDeleteRound(btn.dataset.csDelRound)));
       }
     }
-    function csRenderAll() {
-      csRenderSelects();
-      csRenderGrid();
-      csRenderPreview();
-      csRenderVendorsAndRounds();
-      csSyncCancelRoundButton();
-    }
+    function csRenderAll() { csRenderSelects(); csRenderGrid(); csRenderPreview(); csRenderVendorsAndRounds(); csSyncCancelRoundButton(); }
     function csOpenBulkPaste() {
       csRenderSelects();
       const pasteVendorInput = document.getElementById('cs-pasteVendorInput');
       const initialVendor = pasteVendorInput.value || csState.vendors[0] || '';
-      csActiveBulkVendor = initialVendor.toUpperCase();
-      csSyncVendorControls(initialVendor);
+      csActiveBulkVendor = initialVendor.toUpperCase(); csSyncVendorControls(initialVendor);
       if (!pasteVendorInput.value) pasteVendorInput.value = csActiveBulkVendor;
-      const shortEl = document.getElementById('cs-pasteShortText');
-      const qtyEl = document.getElementById('cs-pasteQty');
+      const shortEl = document.getElementById('cs-pasteShortText'), qtyEl = document.getElementById('cs-pasteQty');
       if (!shortEl.value.trim() && !qtyEl.value.trim()) {
         const base = csGetRoundBaselineItems(document.getElementById('cs-pasteRoundSelect').value || csState.activeRound);
-        if (base.length) {
-          shortEl.value = base.map(x => x.item).join('\n');
-          qtyEl.value = base.map(x => x.qty).join('\n');
-        }
+        if (base.length) { shortEl.value = base.map(x => x.item).join('\n'); qtyEl.value = base.map(x => x.qty).join('\n'); }
       }
       document.getElementById('cs-bulkPasteModal').classList.add('open');
     }
-    function csCloseBulkPaste() {
-      document.getElementById('cs-bulkPasteModal')?.classList.remove('open');
-    }
-
+    function csCloseBulkPaste() { document.getElementById('cs-bulkPasteModal')?.classList.remove('open'); }
     function initCostSavingBindings() {
-      document.querySelectorAll('.cs-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const tab = btn.dataset.csTab;
-          document.querySelectorAll('.cs-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-          document.querySelectorAll('.cs-tab-panel').forEach(p => p.classList.toggle('active', p.id === `cs-tab-${tab}`));
-          if (tab === 'preview') csRenderPreview();
-        });
-      });
+      document.querySelectorAll('.cs-tab-btn').forEach(btn => btn.addEventListener('click', () => { const tab = btn.dataset.csTab; document.querySelectorAll('.cs-tab-btn').forEach(b => b.classList.toggle('active', b === btn)); document.querySelectorAll('.cs-tab-panel').forEach(p => p.classList.toggle('active', p.id === `cs-tab-${tab}`)); if (tab === 'preview') csRenderPreview(); }));
       document.getElementById('cs-marketRefInput').addEventListener('input', csRenderPreview);
-      document.getElementById('cs-activeRoundSelect').addEventListener('change', (e) => {
-        csState.activeRound = e.target.value;
-        csSaveLocalState();
-        csRenderGrid();
-      });
-      document.getElementById('cs-quickAddRoundBtn').addEventListener('click', () => {
-        const nextIdx = csState.rounds.length;
-        const suffix = nextIdx === 1 ? '1ST ROUND' : nextIdx === 2 ? '2ND ROUND' : nextIdx === 3 ? '3RD ROUND' : `${nextIdx}TH ROUND`;
-        csAddRoundWithUndo(`NEGO ${suffix}`);
-      });
+      document.getElementById('cs-activeRoundSelect').addEventListener('change', (e) => { csState.activeRound = e.target.value; csSaveLocalState(); csRenderGrid(); });
+      document.getElementById('cs-quickAddRoundBtn').addEventListener('click', () => { const nextIdx = csState.rounds.length; const suffix = nextIdx === 1 ? '1ST ROUND' : nextIdx === 2 ? '2ND ROUND' : nextIdx === 3 ? '3RD ROUND' : `${nextIdx}TH ROUND`; csAddRoundWithUndo(`NEGO ${suffix}`); });
       document.getElementById('cs-cancelLastRoundBtn').addEventListener('click', csCancelLastAddedRound);
       document.getElementById('cs-maxRoundsSelect').addEventListener('change', (e) => {
-        const limit = Number(e.target.value);
-        if (!limit || csState.rounds.length <= limit) return;
-        const removed = csState.rounds.slice(limit);
-        const removedItemsCount = csState.items.filter(i => removed.includes(i.round)).length;
-        if (!confirm(`Batasi ronde sampai ${limit} ronde? Ronde berikut akan dihapus: ${removed.join(', ')} (${removedItemsCount} item).`)) {
-          e.target.value = '';
-          return;
-        }
-        csState.rounds = csState.rounds.slice(0, limit);
-        csState.items = csState.items.filter(i => csState.rounds.includes(i.round));
+        const limit = Number(e.target.value); if (!limit || csState.rounds.length <= limit) return;
+        const removed = csState.rounds.slice(limit), removedItemsCount = csState.items.filter(i => removed.includes(i.round)).length;
+        if (!confirm(`Batasi ronde sampai ${limit} ronde? Ronde berikut akan dihapus: ${removed.join(', ')} (${removedItemsCount} item).`)) { e.target.value = ''; return; }
+        csState.rounds = csState.rounds.slice(0, limit); csState.items = csState.items.filter(i => csState.rounds.includes(i.round));
         if (!csState.rounds.includes(csState.activeRound)) csState.activeRound = csState.rounds[csState.rounds.length - 1];
-        csSaveLocalState();
-        csRenderAll();
-        showToast(`Ronde dibatasi menjadi ${limit} ronde.`);
+        csSaveLocalState(); csRenderAll(); showToast(`Ronde dibatasi menjadi ${limit} ronde.`);
       });
-      document.getElementById('cs-addItemRowBtn').addEventListener('click', () => {
-        csState.items.push({ round: csState.activeRound, vendor: csState.vendors[0] || '', item: '', qty: 1, price: 0 });
-        csSaveLocalState();
-        csRenderGrid();
-      });
-      document.getElementById('cs-clearActiveRoundItemsBtn').addEventListener('click', () => {
-        if (!confirm(`Hapus semua item di ronde ${csState.activeRound}?`)) return;
-        csState.items = csState.items.filter(i => i.round !== csState.activeRound);
-        csSaveLocalState();
-        csRenderAll();
-      });
-      document.getElementById('cs-addVendorBtn').addEventListener('click', () => {
-        const v = csEnsureVendorRegistered(document.getElementById('cs-newVendorInput').value);
-        if (!v) return;
-        document.getElementById('cs-newVendorInput').value = '';
-        csSaveLocalState();
-        csRenderAll();
-        showToast(`Vendor "${v}" ditambahkan.`);
-      });
-      document.getElementById('cs-addRoundBtn').addEventListener('click', () => {
-        const r = document.getElementById('cs-newRoundInput').value.trim().toUpperCase();
-        if (!r) return;
-        document.getElementById('cs-newRoundInput').value = '';
-        csAddRoundWithUndo(r);
-      });
+      document.getElementById('cs-addItemRowBtn').addEventListener('click', () => { csState.items.push({ round: csState.activeRound, vendor: csState.vendors[0] || '', item: '', qty: 1, price: 0 }); csSaveLocalState(); csRenderGrid(); });
+      document.getElementById('cs-clearActiveRoundItemsBtn').addEventListener('click', () => { if (!confirm(`Hapus semua item di ronde ${csState.activeRound}?`)) return; csState.items = csState.items.filter(i => i.round !== csState.activeRound); csSaveLocalState(); csRenderAll(); });
+      document.getElementById('cs-addVendorBtn').addEventListener('click', () => { const v = csEnsureVendorRegistered(document.getElementById('cs-newVendorInput').value); if (!v) return; document.getElementById('cs-newVendorInput').value = ''; csSaveLocalState(); csRenderAll(); showToast(`Vendor "${v}" ditambahkan.`); });
+      document.getElementById('cs-addRoundBtn').addEventListener('click', () => { const r = document.getElementById('cs-newRoundInput').value.trim().toUpperCase(); if (!r) return; document.getElementById('cs-newRoundInput').value = ''; csAddRoundWithUndo(r); });
       document.getElementById('cs-openBulkPasteBtn').addEventListener('click', csOpenBulkPaste);
-      document.getElementById('cs-pasteVendorQuickSelect').addEventListener('change', (e) => {
-        if (e.target.value) csHandleBulkVendorChange(e.target.value, true);
-      });
-      document.getElementById('cs-pasteVendorInput').addEventListener('change', (e) => {
-        csHandleBulkVendorChange(e.target.value, true);
-      });
-      document.getElementById('cs-pasteVendorInput').addEventListener('input', (e) => {
-        const upper = e.target.value.toUpperCase();
-        document.getElementById('cs-pasteVendorQuickSelect').value = csState.vendors.includes(upper) ? upper : '';
-      });
-      document.getElementById('cs-pasteRoundSelect').addEventListener('change', (e) => {
-        const base = csGetRoundBaselineItems(e.target.value);
-        if (base.length) {
-          document.getElementById('cs-pasteShortText').value = base.map(x => x.item).join('\n');
-          document.getElementById('cs-pasteQty').value = base.map(x => x.qty).join('\n');
-        }
-        document.getElementById('cs-pastePrice').value = '';
-      });
+      document.getElementById('cs-pasteVendorQuickSelect').addEventListener('change', (e) => { if (e.target.value) csHandleBulkVendorChange(e.target.value, true); });
+      document.getElementById('cs-pasteVendorInput').addEventListener('change', (e) => { csHandleBulkVendorChange(e.target.value, true); });
+      document.getElementById('cs-pasteVendorInput').addEventListener('input', (e) => { const upper = e.target.value.toUpperCase(); document.getElementById('cs-pasteVendorQuickSelect').value = csState.vendors.includes(upper) ? upper : ''; });
+      document.getElementById('cs-pasteRoundSelect').addEventListener('change', (e) => { const base = csGetRoundBaselineItems(e.target.value); if (base.length) { document.getElementById('cs-pasteShortText').value = base.map(x => x.item).join('\n'); document.getElementById('cs-pasteQty').value = base.map(x => x.qty).join('\n'); } document.getElementById('cs-pastePrice').value = ''; });
       document.getElementById('cs-importBulkPasteBtn').addEventListener('click', () => {
-        const round = document.getElementById('cs-pasteRoundSelect').value;
-        const vendor = csEnsureVendorRegistered(document.getElementById('cs-pasteVendorInput').value || document.getElementById('cs-pasteVendorQuickSelect').value) || 'VENDOR';
+        const round = document.getElementById('cs-pasteRoundSelect').value, vendor = csEnsureVendorRegistered(document.getElementById('cs-pasteVendorInput').value || document.getElementById('cs-pasteVendorQuickSelect').value) || 'VENDOR';
         const items = document.getElementById('cs-pasteShortText').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
         const qtys = document.getElementById('cs-pasteQty').value.split(/\r?\n/).map(s => s.trim());
         const prices = document.getElementById('cs-pastePrice').value.split(/\r?\n/).map(s => s.trim());
         if (!items.length) { showToast('Kolom Short Text masih kosong.'); return; }
         const rows = items.map((name, idx) => ({ round, vendor, item: name, qty: csParseNumberId(qtys[idx] ?? 1) || 1, price: csParseNumberId(prices[idx] ?? 0) }));
-        csState.items.push(...rows);
-        csState.activeRound = round;
-        csActiveBulkVendor = vendor;
-        csSaveLocalState();
-        csRenderAll();
-        csCloseBulkPaste();
-        document.getElementById('cs-pastePrice').value = '';
+        csState.items.push(...rows); csState.activeRound = round; csActiveBulkVendor = vendor; csSaveLocalState(); csRenderAll(); csCloseBulkPaste(); document.getElementById('cs-pastePrice').value = '';
         showToast(`${rows.length} item berhasil di-import ke ${round} (${vendor}).`);
       });
       document.getElementById('cs-exportExcelBtn').addEventListener('click', () => {
-        const data = csBuildReportData();
-        if (!data.items.length) { showToast('Belum ada data item untuk di-export.'); return; }
-        const html = csBuildExcelHtmlTable(data);
-        const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `cost-saving-view-${csState.activeRound.toLowerCase().replace(/\s+/g, '-')}.xls`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('File Excel (.xls) berhasil diunduh.');
+        const data = csBuildReportData(); if (!data.items.length) { showToast('Belum ada data item untuk di-export.'); return; }
+        const html = csBuildExcelHtmlTable(data); const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `cost-saving-view-${csState.activeRound.toLowerCase().replace(/\s+/g, '-')}.xls`;
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); showToast('File Excel (.xls) berhasil diunduh.');
       });
     }
 
@@ -2051,10 +1744,7 @@
     (async function init() {
       if (localStorage.getItem('cimory_me2n_night_mode_v1') === '1') document.body.classList.add('dark-mode');
       const logo = await idbGet('cimory_company_logo_v1'); if (logo) applyCompanyLogo(logo);
-      csLoadLocalState();
-      initCostSavingBindings();
-      csRenderAll();
-      rebuildIndex(); updateUploadBadges(); renderResults();
+      csLoadLocalState(); initCostSavingBindings(); csRenderAll(); rebuildIndex(); updateUploadBadges(); renderResults();
       await refreshMyAuthState();
       if (sb) sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { currentProfile = null; setGateView('auth'); } else if (ev === 'SIGNED_IN') refreshMyAuthState(); });
     })();
