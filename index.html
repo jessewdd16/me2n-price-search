@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ME2N Historical Price Search — Cimory Group</title>
+  <title>ME2N Historical Price Search &amp; Cost Saving — Cimory Group</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
   <style>
@@ -75,8 +75,11 @@
   .btn { border: 1px solid transparent; border-radius: 999px; padding: 9px 18px; font-size: 12.5px; font-weight: 500; cursor: pointer; font-family: inherit; }
   .btn:active, .chip:active, .btn-copy:active { transform: scale(0.97); }
   .btn-primary { background: var(--brand); color: #fff; }
+  .btn-blue { background: var(--accent-blue); color: #fff; }
   .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--line); }
   .btn-reset { background: transparent; color: var(--accent); }
+  .btn-soft-danger { background: var(--err-bg); color: var(--err-ink); }
+  .btn-soft-warn { background: var(--warn-bg); color: var(--warn-ink); }
   .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
   .field label { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-bottom: 5px; }
   .field select, .field input { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 13px; background: var(--surface); color: var(--ink); font-family: inherit; }
@@ -180,7 +183,7 @@
   .toast { background: rgba(29, 29, 31, 0.92); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 12.5px; opacity: 0; transform: translateY(10px); transition: all 0.24s var(--ease-apple); }
   .toast.show { opacity: 1; transform: translateY(0); }
   .page-switch { display: inline-flex; background: var(--surface-subtle); padding: 3px; border-radius: 999px; border: 1px solid var(--line-subtle); gap: 2px; }
-  .page-tab { border: none; background: transparent; color: var(--ink-secondary); padding: 5px 13px; border-radius: 999px; font-size: 11.5px; cursor: pointer; }
+  .page-tab { border: none; background: transparent; color: var(--ink-secondary); padding: 5px 13px; border-radius: 999px; font-size: 11.5px; cursor: pointer; font-family: inherit; }
   .page-tab.active { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: var(--shadow-pill); }
   .page-view { display: none; }
   .page-view.active { display: block; }
@@ -205,6 +208,7 @@
   body.dark-mode .topbar { background: rgba(15, 17, 21, 0.82); }
   body.dark-mode .auth-gate { background: radial-gradient(circle at 50% 0%, #1e2433 0%, #0f1115 65%, #090b0f 100%); }
   body.dark-mode .auth-card { background: rgba(24, 27, 34, 0.94); }
+  body.dark-mode .field input, body.dark-mode .field select, body.dark-mode .cs-input, body.dark-mode .cs-select, body.dark-mode .cs-textarea { background: #12151c; color: var(--ink); border-color: var(--line); }
   .sec-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
   .sec-kpi { background: var(--bg); border: 1px solid var(--line-subtle); border-radius: var(--radius-md); padding: 12px 14px; }
   .sec-kpi strong { display: block; font-size: 18px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
@@ -218,10 +222,50 @@
   .sec-filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
   .sec-filter-row select, .sec-filter-row input { padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 12px; }
   .empty-state-box { text-align: center; padding: 28px 16px; color: var(--muted); }
-  @media (max-width: 900px) { .summary-grid-2, .upload-grid { grid-template-columns: 1fr; } .vendor-history-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* ============ COST SAVING MODULE (ISOLATED STYLES) ============ */
+  .cs-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 16px; }
+  .cs-head h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+  .cs-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+  .cs-subnav { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--surface-subtle); padding: 4px; border-radius: 12px; border: 1px solid var(--line-subtle); margin-bottom: 14px; }
+  .cs-tab-btn { border: none; background: transparent; color: var(--ink-secondary); padding: 7px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 500; cursor: pointer; font-family: inherit; }
+  .cs-tab-btn.active { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: var(--shadow-pill); }
+  .cs-tab-panel { display: none; }
+  .cs-tab-panel.active { display: block; }
+  .cs-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface); border: 1px solid var(--line-subtle); border-radius: var(--radius-lg); padding: 14px 18px; margin-bottom: 16px; box-shadow: var(--shadow-card); }
+  .cs-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .cs-meta { font-size: 12.5px; color: var(--muted); }
+  .cs-meta strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .cs-input, .cs-select, .cs-textarea { border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; font-size: 13px; background: var(--surface); color: var(--ink); font-family: inherit; }
+  .cs-textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; resize: vertical; }
+  .cs-grid-table th { cursor: default; }
+  .cs-grid-table td { padding: 8px 10px; }
+  .cs-grid-table tbody tr { cursor: default; }
+  .cs-excel-preview table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  .cs-excel-preview th, .cs-excel-preview td { border: 1px solid #cbd5e1; padding: 7px 9px; vertical-align: middle; white-space: nowrap; }
+  body.dark-mode .cs-excel-preview th, body.dark-mode .cs-excel-preview td { border-color: #3f3f46; }
+  .cs-summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+  .cs-summary-card { border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; background: var(--surface); font-size: 12px; }
+  .cs-summary-card-head { padding: 9px 12px; background: var(--surface-subtle); font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .cs-summary-row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 12px; border-top: 1px solid var(--line-subtle); }
+  .cs-summary-row.total { background: var(--surface-subtle); font-weight: 700; }
+  .cs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .cs-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 10px; background: var(--surface-subtle); font-size: 13px; }
+  .cs-paste-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .cs-paste-top { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-bottom: 12px; }
+  .cs-text-ok { color: var(--ok-ink); }
+  .cs-text-err { color: var(--err-ink); }
+  .cs-toast-action { border: none; background: transparent; color: #7dd3fc; font-weight: 700; cursor: pointer; text-decoration: underline; margin-left: 10px; font-family: inherit; font-size: 12px; }
+  @media (max-width: 900px) {
+    .summary-grid-2, .upload-grid, .cs-paste-grid, .cs-paste-top { grid-template-columns: 1fr; }
+    .vendor-history-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   </style>
 </head>
 <body class="locked">
+  <!-- Datalist khusus Cost Saving -->
+  <datalist id="cs-vendorSuggestions"></datalist>
+
   <div class="auth-gate" id="auth-gate">
     <div class="auth-card">
       <img id="auth-logo-img" class="auth-logo-img" alt="Logo Perusahaan" />
@@ -264,19 +308,20 @@
       <img id="topbar-logo-img" class="brand-logo-img" alt="Logo Perusahaan" />
       <div class="logo-fallback" id="topbar-logo-fallback">CIMORY</div>
       <div class="brand-title">
-        <h1>ME2N Historical Price Search</h1>
-        <p>Pencarian Harga Historikal Terbaru (C11C13 &amp; C03) • Cimory Group</p>
+        <h1 id="topbar-main-title">ME2N Historical Price Search</h1>
+        <p id="topbar-main-subtitle">Pencarian Harga Historikal Terbaru (C11C13 &amp; C03) • Cimory Group</p>
       </div>
     </div>
     <div class="meta-badges">
       <div class="page-switch" role="tablist" aria-label="Navigasi Halaman">
         <button type="button" class="page-tab active" id="nav-search" onclick="switchPage('search')">ME2N Search</button>
         <button type="button" class="page-tab" id="nav-summary" onclick="switchPage('summary')">Summary Analysis</button>
+        <button type="button" class="page-tab" id="nav-costsaving" onclick="switchPage('costsaving')">Cost Saving</button>
       </div>
       <div class="badge" id="badge-c11">C11C13: Belum tersedia</div>
       <div class="badge" id="badge-c03">C03: Belum tersedia</div>
       <div class="badge ok" id="badge-mode">Mode: Live Database (Supabase)</div>
-      <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="showDetectedHeaders()">Cek Kolom</button>
+      <button type="button" id="btn-check-cols" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="showDetectedHeaders()">Cek Kolom</button>
       <button type="button" id="btn-file-mgmt" class="btn btn-primary" style="display:none;padding:5px 10px;font-size:11px;border-radius:999px;" onclick="openFileMgmtModal()">File Management</button>
       <button type="button" id="btn-admin-panel" class="btn btn-primary" style="display:none;padding:5px 10px;font-size:11px;border-radius:999px;" onclick="openAdminModal()">Admin Panel</button>
       <button type="button" id="btn-night-mode" class="btn btn-outline" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="toggleNightMode()">🌙 Night Mode</button>
@@ -286,6 +331,7 @@
   </header>
 
   <main>
+    <!-- ==================== HALAMAN 1: ME2N SEARCH ==================== -->
     <div class="page-view active" id="page-search">
       <section class="search-panel">
         <div class="search-row">
@@ -349,6 +395,7 @@
       </section>
     </div>
 
+    <!-- ==================== HALAMAN 2: SUMMARY ANALYSIS ==================== -->
     <section class="page-view" id="page-summary">
       <div class="summary-head">
         <div><h2>Dashboard Summary Analysis — Cimory Group</h2><p>Dominasi vendor berdasarkan jumlah item/PO (All Plant &amp; per Plant) serta valuasi pembelian per tahun hingga kuartal.</p></div>
@@ -374,7 +421,170 @@
         <div class="table-wrap"><table><thead><tr><th>Periode</th><th>Vendor Teratas</th><th>Valuasi Vendor</th><th>Share</th><th>Total Item / PO</th><th>Total Valuasi Periode</th></tr></thead><tbody id="sum-yq-body"></tbody></table></div>
       </div>
     </section>
+
+    <!-- ==================== HALAMAN 3: COST SAVING BUILDER (INDEPENDEN) ==================== -->
+    <section class="page-view" id="page-costsaving">
+      <div class="cs-head">
+        <div>
+          <h2>Cost Saving Builder — Nego &amp; Excel Template Export</h2>
+          <p>Halaman terpisah (independen dari data ME2N). Input penawaran multi-ronde, hitung Market Reference otomatis, lalu export ke Excel.</p>
+        </div>
+        <div class="badge" id="cs-storage-badge">Penyimpanan: Lokal Browser (Independen)</div>
+      </div>
+
+      <nav class="cs-subnav" role="tablist" aria-label="Submenu Cost Saving">
+        <button type="button" class="cs-tab-btn active" data-cs-tab="input">Input SAP Grid</button>
+        <button type="button" class="cs-tab-btn" data-cs-tab="preview">Preview Excel</button>
+        <button type="button" class="cs-tab-btn" data-cs-tab="vendors">Vendors &amp; Rounds</button>
+      </nav>
+
+      <div class="cs-toolbar">
+        <div class="cs-toolbar-group">
+          <button type="button" id="cs-openBulkPasteBtn" class="btn btn-outline">Bulk Paste SAP</button>
+          <button type="button" id="cs-exportExcelBtn" class="btn btn-blue">Export Excel (.xls)</button>
+        </div>
+        <div class="cs-meta">
+          Total Item: <strong id="cs-totalItemsCount">0</strong> &middot; Total Nilai Ronde Aktif: <strong id="cs-activeRoundTotal">Rp 0</strong>
+        </div>
+      </div>
+
+      <!-- SUBTAB 1: INPUT SAP GRID -->
+      <div id="cs-tab-input" class="cs-tab-panel active">
+        <div class="cs-toolbar">
+          <div class="cs-toolbar-group">
+            <label for="cs-activeRoundSelect" style="font-size:12px;font-weight:600;color:var(--muted);">Ronde Aktif:</label>
+            <select id="cs-activeRoundSelect" class="cs-select"></select>
+            <button type="button" id="cs-quickAddRoundBtn" class="btn btn-primary">+ Ronde Baru</button>
+            <button type="button" id="cs-cancelLastRoundBtn" class="btn btn-soft-warn" style="display:none;">Batal Ronde Baru</button>
+          </div>
+          <div class="cs-toolbar-group">
+            <button type="button" id="cs-addItemRowBtn" class="btn btn-blue">+ Tambah Baris</button>
+            <button type="button" id="cs-clearActiveRoundItemsBtn" class="btn btn-soft-danger">Hapus Item Ronde Ini</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="cs-grid-table">
+              <thead>
+                <tr>
+                  <th style="width:48px;">#</th>
+                  <th style="min-width:240px;">Item (Short Text)</th>
+                  <th style="min-width:220px;">Vendor (Ketik Manual)</th>
+                  <th style="width:110px;">QTY</th>
+                  <th style="width:160px;">Harga Satuan</th>
+                  <th style="width:160px;text-align:right;">Subtotal</th>
+                  <th style="width:80px;text-align:center;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="cs-sapGridBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 2: PREVIEW EXCEL -->
+      <div id="cs-tab-preview" class="cs-tab-panel">
+        <div class="panel" style="margin-bottom:16px;">
+          <div class="panel-head">
+            <div>
+              <h2>Cost Saving View (Preview Excel)</h2>
+              <span style="font-size:11.5px;color:var(--muted);">Hanya menampilkan item &amp; ronde yang benar-benar ada di grid aktif — format Excel tanpa notasi Rp.</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+              <label for="cs-marketRefInput" style="color:var(--muted);font-weight:500;">Market Ref (opsional):</label>
+              <input id="cs-marketRefInput" type="number" min="0" step="any" placeholder="Auto (average harga)" class="cs-input" style="width:170px;" />
+            </div>
+          </div>
+          <div id="cs-previewMatrixWrap" class="cs-excel-preview table-wrap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Ringkasan Cost Saving per Item</h2></div>
+          <div id="cs-previewSummaryWrap" class="cs-summary-cards"></div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 3: VENDORS & ROUNDS -->
+      <div id="cs-tab-vendors" class="cs-tab-panel">
+        <div class="summary-grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Daftar Vendor</h2>
+              <span style="font-size:11px;color:var(--muted);">Bisa hapus vendor jika salah</span>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:12px;">
+              <input id="cs-newVendorInput" type="text" placeholder="Ketik nama vendor baru" class="cs-input" style="flex:1;" />
+              <button type="button" id="cs-addVendorBtn" class="btn btn-primary">Tambah</button>
+            </div>
+            <ul id="cs-vendorList" class="cs-list"></ul>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Daftar Ronde Negosiasi</h2>
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;">
+                <label for="cs-maxRoundsSelect" style="color:var(--muted);">Batasi:</label>
+                <select id="cs-maxRoundsSelect" class="cs-select" style="padding:5px 8px;font-size:11.5px;">
+                  <option value="">Semua</option>
+                  <option value="1">1 Ronde (Baseline)</option>
+                  <option value="2">2 Ronde (s/d 1st)</option>
+                  <option value="3">3 Ronde (s/d 2nd)</option>
+                  <option value="4">4 Ronde (s/d 3rd)</option>
+                  <option value="5">5 Ronde (s/d 4th)</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:12px;">
+              <input id="cs-newRoundInput" type="text" placeholder="Contoh: NEGO 2ND ROUND" class="cs-input" style="flex:1;" />
+              <button type="button" id="cs-addRoundBtn" class="btn btn-primary">Tambah</button>
+            </div>
+            <ul id="cs-roundList" class="cs-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <!-- Modal Bulk Paste Cost Saving -->
+  <div class="modal-backdrop" id="cs-bulkPasteModal" onclick="if(event.target===this)csCloseBulkPaste()">
+    <div class="modal-card admin-modal-card" role="dialog" aria-modal="true" aria-label="Bulk Paste SAP ME2N">
+      <div class="modal-head">
+        <div>
+          <h3 style="margin:0;font-size:16px;">Bulk Paste SAP (Cost Saving)</h3>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">Saat ganti vendor, Short Text &amp; QTY dipertahankan sebagai acuan; hanya Harga yang di-reset.</p>
+        </div>
+        <button type="button" class="drawer-close" onclick="csCloseBulkPaste()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="cs-paste-top">
+          <select id="cs-pasteRoundSelect" class="cs-select"></select>
+          <div style="display:flex;gap:8px;">
+            <input id="cs-pasteVendorInput" list="cs-vendorSuggestions" type="text" placeholder="Ketik atau pilih vendor..." class="cs-input" style="flex:1;" />
+            <select id="cs-pasteVendorQuickSelect" class="cs-select" style="max-width:180px;"></select>
+          </div>
+        </div>
+        <div class="cs-paste-grid">
+          <div>
+            <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;">1. Short Text</label>
+            <textarea id="cs-pasteShortText" rows="8" placeholder="Tempel daftar nama item (1 baris per item)" class="cs-textarea"></textarea>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;">2. QTY</label>
+            <textarea id="cs-pasteQty" rows="8" placeholder="Tempel daftar QTY (1 baris per item)" class="cs-textarea"></textarea>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;">3. Harga</label>
+            <textarea id="cs-pastePrice" rows="8" placeholder="Tempel daftar harga satuan" class="cs-textarea"></textarea>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+          <button type="button" class="btn btn-outline" onclick="csCloseBulkPaste()">Batal</button>
+          <button type="button" id="cs-importBulkPasteBtn" class="btn btn-blue">Import</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDetailDrawer()"></div>
   <aside class="detail-drawer" id="detail-drawer" aria-hidden="true" role="dialog" aria-label="Detail Row ME2N">
@@ -869,12 +1079,25 @@
     }
 
     function switchPage(page) {
-      const isSummary = page === 'summary';
-      document.getElementById('nav-search').classList.toggle('active', !isSummary);
-      document.getElementById('nav-summary').classList.toggle('active', isSummary);
-      document.getElementById('page-search').classList.toggle('active', !isSummary);
-      document.getElementById('page-summary').classList.toggle('active', isSummary);
-      if (isSummary) renderSummaryDashboard();
+      const valid = ['search', 'summary', 'costsaving'];
+      const target = valid.includes(page) ? page : 'search';
+      document.getElementById('nav-search').classList.toggle('active', target === 'search');
+      document.getElementById('nav-summary').classList.toggle('active', target === 'summary');
+      document.getElementById('nav-costsaving').classList.toggle('active', target === 'costsaving');
+      document.getElementById('page-search').classList.toggle('active', target === 'search');
+      document.getElementById('page-summary').classList.toggle('active', target === 'summary');
+      document.getElementById('page-costsaving').classList.toggle('active', target === 'costsaving');
+
+      const isCS = target === 'costsaving';
+      document.getElementById('topbar-main-title').textContent = isCS ? 'Cost Saving Builder' : 'ME2N Historical Price Search';
+      document.getElementById('topbar-main-subtitle').textContent = isCS ? 'SAP Nego & Excel Template Export • Independen' : 'Pencarian Harga Historikal Terbaru (C11C13 & C03) • Cimory Group';
+      ['badge-c11', 'badge-c03', 'badge-mode', 'btn-check-cols'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = isCS ? 'none' : '';
+      });
+
+      if (target === 'summary') renderSummaryDashboard();
+      if (target === 'costsaving') csRenderAll();
     }
 
     function renderSummaryDashboard() {
@@ -1239,10 +1462,594 @@
       setGateView('auth');
     }
 
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDetailDrawer(); closeSettingsModal(); closeAdminModal(); closeFileMgmtModal(); } });
+    /* =========================================================================
+       COST SAVING BUILDER MODULE (100% INDEPENDEN DARI DATA ME2N)
+       ========================================================================= */
+    const CS_STORAGE_KEY = 'csb_state_v2';
+    const CS_DEFAULT_ROUNDS = ['BEFORE NEGO', 'NEGO 1ST ROUND'];
+    let csLastAddedRound = null;
+    let csUndoRoundTimer = null;
+    let csActiveBulkVendor = '';
+
+    const csState = {
+      rounds: [...CS_DEFAULT_ROUNDS],
+      activeRound: 'BEFORE NEGO',
+      vendors: [],
+      items: []
+    };
+
+    function csFormatNumId(n) {
+      return (Number(n) || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 });
+    }
+    function csParseNumberId(raw) {
+      const cleaned = String(raw ?? '').replace(/[^\d.,-]/g, '').trim();
+      if (!cleaned) return 0;
+      if (cleaned.includes(',') && cleaned.includes('.')) {
+        const normalized = cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')
+          ? cleaned.replace(/\./g, '').replace(',', '.')
+          : cleaned.replace(/,/g, '');
+        return Number(normalized) || 0;
+      }
+      if (/^\d{1,3}(\.\d{3})+$/.test(cleaned)) return Number(cleaned.replace(/\./g, '')) || 0;
+      if (/^\d{1,3}(,\d{3})+$/.test(cleaned)) return Number(cleaned.replace(/,/g, '')) || 0;
+      return Number(cleaned.replace(',', '.')) || 0;
+    }
+    function csEnsureVendorRegistered(vendorName) {
+      const clean = String(vendorName || '').trim().toUpperCase();
+      if (!clean) return '';
+      if (!csState.vendors.includes(clean)) csState.vendors.push(clean);
+      return clean;
+    }
+    function csSaveLocalState() {
+      localStorage.setItem(CS_STORAGE_KEY, JSON.stringify({
+        projectId: 'default-project',
+        rounds: csState.rounds,
+        activeRound: csState.activeRound,
+        vendors: csState.vendors,
+        items: csState.items
+      }));
+    }
+    function csLoadLocalState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CS_STORAGE_KEY) || 'null');
+        if (raw) {
+          csState.rounds = (Array.isArray(raw.rounds) && raw.rounds.length)
+            ? raw.rounds.map(r => String(r).trim().toUpperCase()).filter(Boolean)
+            : [...CS_DEFAULT_ROUNDS];
+          if (!csState.rounds.length) csState.rounds = [...CS_DEFAULT_ROUNDS];
+          csState.activeRound = (raw.activeRound && csState.rounds.includes(String(raw.activeRound).toUpperCase()))
+            ? String(raw.activeRound).toUpperCase()
+            : csState.rounds[0];
+          csState.vendors = Array.isArray(raw.vendors)
+            ? [...new Set(raw.vendors.map(v => String(v || '').trim().toUpperCase()).filter(Boolean))]
+            : [];
+          csState.items = Array.isArray(raw.items)
+            ? raw.items.filter(i => String(i?.item || '').trim().length > 0 && csState.rounds.includes(String(i?.round || '').trim().toUpperCase()))
+            : [];
+        }
+      } catch (_) {}
+    }
+    function csGetActiveRounds() {
+      return csState.rounds.length ? [...csState.rounds] : [...CS_DEFAULT_ROUNDS];
+    }
+    function csSyncCancelRoundButton() {
+      const btn = document.getElementById('cs-cancelLastRoundBtn');
+      if (!btn) return;
+      btn.style.display = csLastAddedRound ? 'inline-block' : 'none';
+      btn.textContent = csLastAddedRound ? `Batal "${csLastAddedRound.name}"` : 'Batal Ronde Baru';
+    }
+    function csShowUndoRoundToast(roundName) {
+      clearTimeout(csUndoRoundTimer);
+      const wrap = document.getElementById('toast-wrap');
+      if (!wrap) return;
+      const el = document.createElement('div');
+      el.className = 'toast show';
+      el.style.pointerEvents = 'auto';
+      el.innerHTML = `Ronde <b>${escapeHtml(roundName)}</b> ditambah.<button type="button" class="cs-toast-action">Cancel</button>`;
+      el.querySelector('button').addEventListener('click', () => {
+        el.remove();
+        csCancelLastAddedRound();
+      });
+      wrap.appendChild(el);
+      csUndoRoundTimer = setTimeout(() => {
+        el.remove();
+        csLastAddedRound = null;
+        csSyncCancelRoundButton();
+      }, 8000);
+    }
+    function csAddRoundWithUndo(rawName) {
+      const clean = String(rawName || '').trim().toUpperCase();
+      if (!clean) return;
+      if (csState.rounds.includes(clean)) {
+        csState.activeRound = clean;
+        csSaveLocalState();
+        csRenderAll();
+        showToast(`Ronde "${clean}" sudah ada.`);
+        return;
+      }
+      const prevActive = csState.activeRound;
+      csState.rounds.push(clean);
+      csState.activeRound = clean;
+      csLastAddedRound = { name: clean, prevActive };
+      csSaveLocalState();
+      csRenderAll();
+      csSyncCancelRoundButton();
+      csShowUndoRoundToast(clean);
+    }
+    function csDeleteRound(roundName) {
+      if (!roundName) return;
+      if (roundName === 'BEFORE NEGO') {
+        showToast('Ronde baseline BEFORE NEGO tidak bisa dihapus.');
+        return;
+      }
+      const count = csState.items.filter(i => i.round === roundName).length;
+      const msg = count > 0
+        ? `Hapus ronde "${roundName}" beserta ${count} item di dalamnya?`
+        : `Hapus ronde "${roundName}"?`;
+      if (!confirm(msg)) return;
+      csState.rounds = csState.rounds.filter(r => r !== roundName);
+      csState.items = csState.items.filter(i => i.round !== roundName);
+      if (!csState.rounds.length) csState.rounds = [...CS_DEFAULT_ROUNDS];
+      if (csState.activeRound === roundName) csState.activeRound = csState.rounds[csState.rounds.length - 1];
+      if (csLastAddedRound?.name === roundName) {
+        csLastAddedRound = null;
+        clearTimeout(csUndoRoundTimer);
+      }
+      csSaveLocalState();
+      csRenderAll();
+      csSyncCancelRoundButton();
+      showToast(`Ronde "${roundName}" dihapus.`);
+    }
+    function csCancelLastAddedRound() {
+      if (!csLastAddedRound) return;
+      const { name, prevActive } = csLastAddedRound;
+      const hasItems = csState.items.some(it => it.round === name);
+      if (hasItems && !confirm(`Ronde "${name}" sudah punya item. Tetap batalkan dan pindahkan item ke "${prevActive}"?`)) return;
+      csState.items.forEach(it => { if (it.round === name) it.round = prevActive; });
+      csState.rounds = csState.rounds.filter(r => r !== name);
+      if (!csState.rounds.length) csState.rounds = [...CS_DEFAULT_ROUNDS];
+      csState.activeRound = csState.rounds.includes(prevActive) ? prevActive : csState.rounds[0];
+      csLastAddedRound = null;
+      clearTimeout(csUndoRoundTimer);
+      csSaveLocalState();
+      csRenderAll();
+      csSyncCancelRoundButton();
+      showToast(`Penambahan ronde "${name}" dibatalkan.`);
+    }
+    function csSyncVendorControls(preferredValue = '') {
+      const vendors = [...new Set(csState.vendors.map(v => String(v || '').trim().toUpperCase()).filter(Boolean))];
+      const dl = document.getElementById('cs-vendorSuggestions');
+      if (dl) dl.innerHTML = vendors.map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+      const quickSel = document.getElementById('cs-pasteVendorQuickSelect');
+      const pasteInput = document.getElementById('cs-pasteVendorInput');
+      if (quickSel) {
+        quickSel.innerHTML = `<option value="">-- Pilih Vendor --</option>` + vendors.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        const target = (preferredValue || pasteInput?.value || vendors[0] || '').toUpperCase();
+        if (vendors.includes(target)) {
+          quickSel.value = target;
+          if (pasteInput && !pasteInput.value) pasteInput.value = target;
+        }
+      }
+    }
+    function csGetRoundBaselineItems(roundName) {
+      const seen = new Map();
+      for (const row of csState.items) {
+        if (row.round !== roundName) continue;
+        const name = String(row.item || '').trim();
+        if (!name) continue;
+        if (!seen.has(name)) seen.set(name, row.qty ?? 1);
+      }
+      return Array.from(seen.entries()).map(([item, qty]) => ({ item, qty }));
+    }
+    function csHandleBulkVendorChange(newVendor, autoFillFromRound = false) {
+      const clean = String(newVendor || '').trim().toUpperCase();
+      const pasteInput = document.getElementById('cs-pasteVendorInput');
+      const quickSel = document.getElementById('cs-pasteVendorQuickSelect');
+      const shortEl = document.getElementById('cs-pasteShortText');
+      const qtyEl = document.getElementById('cs-pasteQty');
+      const priceEl = document.getElementById('cs-pastePrice');
+      const roundEl = document.getElementById('cs-pasteRoundSelect');
+      if (pasteInput && pasteInput.value.toUpperCase() !== clean) pasteInput.value = clean;
+      if (quickSel) quickSel.value = csState.vendors.includes(clean) ? clean : '';
+      if (csActiveBulkVendor && csActiveBulkVendor !== clean) {
+        if (priceEl) priceEl.value = '';
+        if (autoFillFromRound && shortEl && qtyEl && !shortEl.value.trim() && !qtyEl.value.trim()) {
+          const base = csGetRoundBaselineItems(roundEl?.value || csState.activeRound);
+          if (base.length) {
+            shortEl.value = base.map(x => x.item).join('\n');
+            qtyEl.value = base.map(x => x.qty).join('\n');
+          }
+        }
+      }
+      csActiveBulkVendor = clean;
+    }
+    function csRenderSelects() {
+      const rounds = csGetActiveRounds();
+      if (!rounds.includes(csState.activeRound)) csState.activeRound = rounds[0];
+      const opts = rounds.map(r => `<option value="${escapeHtml(r)}" ${r === csState.activeRound ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('');
+      const roundSel = document.getElementById('cs-activeRoundSelect');
+      const pasteRoundSel = document.getElementById('cs-pasteRoundSelect');
+      if (roundSel) roundSel.innerHTML = opts;
+      if (pasteRoundSel) pasteRoundSel.innerHTML = opts;
+      const maxSel = document.getElementById('cs-maxRoundsSelect');
+      if (maxSel) maxSel.value = '';
+      csSyncVendorControls();
+    }
+    function csRenderGrid() {
+      const tbody = document.getElementById('cs-sapGridBody');
+      if (!tbody) return;
+      const roundItems = csState.items.map((it, idx) => ({ it, idx })).filter(({ it }) => it.round === csState.activeRound);
+      let activeTotal = 0;
+      tbody.innerHTML = roundItems.map(({ it, idx }, i) => {
+        const sub = (Number(it.qty) || 0) * (Number(it.price) || 0);
+        activeTotal += sub;
+        return `<tr>
+          <td style="color:var(--muted);">${i + 1}</td>
+          <td><input class="cs-input" style="width:100%;" data-cs-idx="${idx}" data-cs-field="item" value="${escapeHtml(it.item || '')}" placeholder="Ketik nama item..." /></td>
+          <td><input class="cs-input" style="width:100%;" list="cs-vendorSuggestions" data-cs-idx="${idx}" data-cs-field="vendor" value="${escapeHtml(it.vendor || '')}" placeholder="Ketik vendor..." /></td>
+          <td><input class="cs-input" style="width:100%;" type="number" min="0" step="any" data-cs-idx="${idx}" data-cs-field="qty" value="${it.qty ?? 1}" /></td>
+          <td><input class="cs-input" style="width:100%;" type="number" min="0" step="any" data-cs-idx="${idx}" data-cs-field="price" value="${it.price ?? 0}" /></td>
+          <td style="text-align:right;font-weight:600;">${formatIDR(sub)}</td>
+          <td style="text-align:center;"><button type="button" class="admin-btn-sm admin-btn-reject" data-cs-del-row="${idx}">Hapus</button></td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="7" class="empty-state-box">Belum ada item di ronde ${escapeHtml(csState.activeRound)}. Klik "+ Tambah Baris" atau "Bulk Paste SAP".</td></tr>`;
+
+      document.getElementById('cs-totalItemsCount').textContent = String(roundItems.length);
+      document.getElementById('cs-activeRoundTotal').textContent = formatIDR(activeTotal);
+
+      tbody.querySelectorAll('[data-cs-field]').forEach(el => {
+        el.addEventListener('change', () => {
+          const idx = Number(el.dataset.csIdx);
+          const field = el.dataset.csField;
+          if (field === 'qty' || field === 'price') csState.items[idx][field] = Number(el.value) || 0;
+          else if (field === 'vendor') {
+            csState.items[idx].vendor = csEnsureVendorRegistered(el.value) || 'VENDOR';
+            csRenderSelects();
+            csRenderVendorsAndRounds();
+          } else {
+            csState.items[idx][field] = el.value;
+          }
+          csSaveLocalState();
+          csRenderGrid();
+          csRenderPreview();
+        });
+      });
+      tbody.querySelectorAll('[data-cs-del-row]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          csState.items.splice(Number(btn.dataset.csDelRow), 1);
+          csSaveLocalState();
+          csRenderAll();
+        });
+      });
+    }
+    function csComputeAverageMarketRef(itemName, rounds, activeItems, manualOverride) {
+      if (manualOverride > 0) return manualOverride;
+      const normalized = String(itemName || '').trim().toLowerCase();
+      const baselineRound = rounds.includes('BEFORE NEGO') ? 'BEFORE NEGO' : rounds[0];
+      const collect = (roundFilter) => activeItems.filter(i => {
+        if (String(i.item || '').trim().toLowerCase() !== normalized) return false;
+        if (roundFilter && !roundFilter.includes(i.round)) return false;
+        return (Number(i.price) || 0) > 0;
+      }).map(i => Number(i.price) || 0);
+      let prices = collect([baselineRound]);
+      if (!prices.length) prices = collect(rounds);
+      if (!prices.length) return 0;
+      return Math.round(prices.reduce((acc, v) => acc + v, 0) / prices.length);
+    }
+    function csBuildReportData() {
+      const rounds = csGetActiveRounds();
+      const norm = (s) => String(s || '').trim().toUpperCase();
+      const activeRoundSet = new Set(rounds.map(norm));
+      const cleanItems = (Array.isArray(csState.items) ? csState.items : []).filter(row => {
+        return String(row?.item || '').trim().length > 0 && activeRoundSet.has(norm(row?.round));
+      });
+      if (!cleanItems.length) return { vendors: [], rounds, items: [], roundBlocks: [], itemSummaries: [] };
+
+      const vendorSet = new Set();
+      const itemMap = new Map();
+      cleanItems.forEach(row => {
+        const name = String(row.item).trim();
+        const key = norm(name);
+        const v = norm(row.vendor);
+        const qty = Number(row.qty) > 0 ? Number(row.qty) : 1;
+        if (v) vendorSet.add(v);
+        if (!itemMap.has(key)) itemMap.set(key, { name, qty });
+        else if (norm(row.round) === 'BEFORE NEGO') itemMap.get(key).qty = qty;
+      });
+      const vendors = Array.from(vendorSet);
+      const items = Array.from(itemMap.values()).map(x => x.name);
+      const customMarketRef = Number(document.getElementById('cs-marketRefInput')?.value || 0);
+
+      const roundBlocks = rounds.map((round, rIdx) => {
+        const rKey = norm(round);
+        const rows = items.map(itemName => {
+          const iKey = norm(itemName);
+          const matching = cleanItems.filter(i => norm(i.round) === rKey && norm(i.item) === iKey);
+          const qty = matching.length ? (Number(matching[0].qty) || 1) : (itemMap.get(iKey)?.qty || 1);
+          const vendorPrices = {};
+          vendors.forEach(v => {
+            const found = matching.filter(m => norm(m.vendor) === v);
+            vendorPrices[v] = found.length ? (Number(found[0].price) || 0) : null;
+          });
+          return { itemName, qty, vendorPrices };
+        });
+        return { roundNo: rIdx + 1, round, rows };
+      });
+
+      const itemSummaries = items.map((itemName, idx) => {
+        const iKey = norm(itemName);
+        const allForItem = cleanItems.filter(i => norm(i.item) === iKey);
+        const prices = allForItem.map(i => Number(i.price) || 0).filter(p => p > 0);
+        const marketRef = csComputeAverageMarketRef(itemName, rounds, cleanItems, customMarketRef);
+        const finalNego = prices.length ? Math.min(...prices) : 0;
+        const savingsI = marketRef > 0 && finalNego > 0 ? Math.max(0, marketRef - finalNego) : 0;
+        const savingsPct = marketRef > 0 ? (savingsI / marketRef) * 100 : 0;
+        let awardedVendor = '-', minVal = Infinity;
+        allForItem.forEach(i => {
+          const p = Number(i.price) || 0;
+          if (p > 0 && p < minVal) { minVal = p; awardedVendor = norm(i.vendor) || '-'; }
+        });
+        return { no: idx + 1, itemName, marketRef, finalNego, savingsI, savingsPct, awardedVendor, savingsII: 0, totalCostSavings: savingsI };
+      });
+      return { vendors, rounds, items, roundBlocks, itemSummaries };
+    }
+    function csBuildExcelHtmlTable(data) {
+      const { vendors, roundBlocks, itemSummaries } = data;
+      const vendorHeaders = vendors.map(v => `<th style="background:#d9e1f2;font-weight:700;text-align:center;">${escapeHtml(v)}</th>`).join('');
+      const vendorSubHeaders = vendors.map(() => `<th style="background:#eef2f9;text-align:center;">HARGA</th>`).join('');
+      let bodyHtml = '';
+      roundBlocks.forEach(blk => {
+        blk.rows.forEach((row, i) => {
+          const isFirst = i === 0;
+          const cells = vendors.map(v => {
+            const val = row.vendorPrices[v];
+            return val === null
+              ? `<td style="text-align:right;color:#94a3b8;">-</td>`
+              : `<td style="text-align:right;mso-number-format:'#,##0';">${csFormatNumId(val)}</td>`;
+          }).join('');
+          bodyHtml += `<tr><td style="text-align:center;font-weight:600;">${isFirst ? blk.roundNo : ''}</td><td style="font-weight:600;">${isFirst ? escapeHtml(blk.round) : ''}</td><td>${escapeHtml(row.itemName)}</td><td style="text-align:center;">${csFormatNumId(row.qty)}</td>${cells}<td></td></tr>`;
+        });
+      });
+      const totalCols = 4 + vendors.length + 1;
+      const gapRows = `<tr style="height:24px;"><td colspan="${totalCols}" style="border:none;mso-height-source:userset;height:24pt;"></td></tr><tr style="height:24px;"><td colspan="${totalCols}" style="border:none;mso-height-source:userset;height:24pt;"></td></tr>`;
+      const summaryHtml = itemSummaries.map(s => `
+        <table style="border-collapse:collapse;margin-top:14px;width:320px;">
+          <tr><td style="border:1px solid #94a3b8;padding:4px 8px;width:24px;">${s.no}</td><td style="border:1px solid #94a3b8;padding:4px 8px;">Market Reference</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.marketRef)}</td></tr>
+          <tr><td style="border:1px solid #94a3b8;padding:4px 8px;"></td><td style="border:1px solid #94a3b8;padding:4px 8px;">Final Nego</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.finalNego)}</td></tr>
+          <tr><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2"></td><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2">Savings I</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.savingsI)}</td></tr>
+          <tr><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;">${s.savingsPct.toFixed(2).replace('.', ',')}%</td></tr>
+          <tr><td style="border:1px solid #94a3b8;padding:4px 8px;"></td><td style="border:1px solid #94a3b8;padding:4px 8px;">Awarded Vendor</td><td style="border:1px solid #94a3b8;padding:4px 8px;">${escapeHtml(s.awardedVendor)}</td></tr>
+          <tr><td style="border:1px solid #94a3b8;padding:4px 8px;"></td><td style="border:1px solid #94a3b8;padding:4px 8px;">Savings II</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:center;">-</td></tr>
+          <tr><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2"></td><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2">Total Cost Savings</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.totalCostSavings)}</td></tr>
+          <tr><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;">${s.savingsPct.toFixed(2).replace('.', ',')}%</td></tr>
+        </table>
+        <table style="border-collapse:collapse;width:320px;"><tr style="height:16px;"><td colspan="3" style="border:none;height:16pt;"></td></tr></table>
+      `).join('');
+      return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt;"><thead><tr><th rowspan="2" style="background:#d9e1f2;width:36px;">No</th><th rowspan="2" style="background:#d9e1f2;min-width:140px;">NEGO</th><th style="background:#d9e1f2;min-width:240px;">ITEM</th><th style="background:#d9e1f2;width:60px;">QTY</th>${vendorHeaders}<th rowspan="2" style="background:#d9e1f2;min-width:110px;">REMARKS</th></tr><tr><th style="background:#eef2f9;"></th><th style="background:#eef2f9;"></th>${vendorSubHeaders}</tr></thead><tbody>${bodyHtml}${gapRows}</tbody></table>${summaryHtml}</body></html>`;
+    }
+    function csRenderPreview() {
+      const wrap = document.getElementById('cs-previewMatrixWrap');
+      const summaryWrap = document.getElementById('cs-previewSummaryWrap');
+      if (!wrap || !summaryWrap) return;
+      const data = csBuildReportData();
+      if (!data.items.length) {
+        wrap.innerHTML = '<div class="empty-state-box">Belum ada data item di Input SAP Grid.</div>';
+        summaryWrap.innerHTML = '';
+        return;
+      }
+      const vendorHeaders = data.vendors.map(v => `<th style="background:var(--surface-subtle);text-align:center;">${escapeHtml(v)}</th>`).join('');
+      const vendorSub = data.vendors.map(() => `<th style="background:var(--bg);text-align:center;font-size:10px;">HARGA</th>`).join('');
+      let rowsHtml = '';
+      data.roundBlocks.forEach(blk => {
+        blk.rows.forEach((row, i) => {
+          const isFirst = i === 0;
+          const vCells = data.vendors.map(v => {
+            const val = row.vendorPrices[v];
+            return val === null ? `<td style="text-align:right;color:var(--muted);">-</td>` : `<td style="text-align:right;font-weight:600;">${csFormatNumId(val)}</td>`;
+          }).join('');
+          rowsHtml += `<tr><td style="text-align:center;font-weight:600;">${isFirst ? blk.roundNo : ''}</td><td style="font-weight:600;">${isFirst ? escapeHtml(blk.round) : ''}</td><td>${escapeHtml(row.itemName)}</td><td style="text-align:center;">${csFormatNumId(row.qty)}</td>${vCells}<td></td></tr>`;
+        });
+      });
+      wrap.innerHTML = `<table><thead><tr><th rowspan="2" style="background:var(--surface-subtle);text-align:center;">No</th><th rowspan="2" style="background:var(--surface-subtle);">NEGO</th><th style="background:var(--surface-subtle);">ITEM</th><th style="background:var(--surface-subtle);text-align:center;">QTY</th>${vendorHeaders}<th rowspan="2" style="background:var(--surface-subtle);">REMARKS</th></tr><tr><th style="background:var(--bg);"></th><th style="background:var(--bg);"></th>${vendorSub}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+      summaryWrap.innerHTML = data.itemSummaries.map(s => `
+        <div class="cs-summary-card">
+          <div class="cs-summary-card-head">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.no}. ${escapeHtml(s.itemName)}</span>
+            <span class="cs-text-ok">${s.savingsPct.toFixed(2).replace('.', ',')}%</span>
+          </div>
+          <div class="cs-summary-row"><span>Market Reference (Avg)</span><b>${csFormatNumId(s.marketRef)}</b></div>
+          <div class="cs-summary-row"><span>Final Nego</span><b>${csFormatNumId(s.finalNego)}</b></div>
+          <div class="cs-summary-row"><span>Savings I</span><b class="cs-text-ok">${csFormatNumId(s.savingsI)}</b></div>
+          <div class="cs-summary-row"><span>Awarded Vendor</span><b>${escapeHtml(s.awardedVendor)}</b></div>
+          <div class="cs-summary-row"><span>Savings II</span><span>-</span></div>
+          <div class="cs-summary-row total"><span>Total Cost Savings</span><span>${csFormatNumId(s.totalCostSavings)}</span></div>
+        </div>
+      `).join('');
+    }
+    function csRenderVendorsAndRounds() {
+      const vendorUl = document.getElementById('cs-vendorList');
+      const roundUl = document.getElementById('cs-roundList');
+      if (vendorUl) {
+        vendorUl.innerHTML = csState.vendors.map((v, idx) => `<li><span style="font-weight:500;">${escapeHtml(v)}</span><button type="button" class="admin-btn-sm admin-btn-reject" data-cs-del-vendor="${idx}">Hapus</button></li>`).join('') || '<li style="color:var(--muted);">Belum ada vendor.</li>';
+        vendorUl.querySelectorAll('[data-cs-del-vendor]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.csDelVendor);
+            const vendorName = csState.vendors[idx];
+            const usedCount = csState.items.filter(i => String(i.vendor || '').toUpperCase() === vendorName).length;
+            if (!confirm(usedCount > 0 ? `Hapus vendor "${vendorName}"? Ada ${usedCount} item yang memakai vendor ini (akan dikosongkan).` : `Hapus vendor "${vendorName}"?`)) return;
+            csState.vendors.splice(idx, 1);
+            if (usedCount > 0) csState.items.forEach(i => { if (String(i.vendor || '').toUpperCase() === vendorName) i.vendor = ''; });
+            csSaveLocalState();
+            csRenderAll();
+            showToast(`Vendor "${vendorName}" dihapus.`);
+          });
+        });
+      }
+      if (roundUl) {
+        roundUl.innerHTML = csState.rounds.map(r => {
+          const isBaseline = r === 'BEFORE NEGO';
+          const isActive = r === csState.activeRound;
+          return `<li><button type="button" data-cs-select-round="${escapeHtml(r)}" style="border:none;background:transparent;color:var(--ink);font-weight:600;cursor:pointer;font-family:inherit;text-align:left;">${escapeHtml(r)} ${isActive ? '<span style="color:var(--accent-blue);font-size:11px;">(Aktif)</span>' : ''}</button>${isBaseline ? '<span style="font-size:11px;color:var(--muted);">Baseline</span>' : `<button type="button" class="admin-btn-sm admin-btn-reject" data-cs-del-round="${escapeHtml(r)}">Hapus Ronde</button>`}</li>`;
+        }).join('');
+        roundUl.querySelectorAll('[data-cs-select-round]').forEach(btn => {
+          btn.addEventListener('click', () => { csState.activeRound = btn.dataset.csSelectRound; csSaveLocalState(); csRenderAll(); });
+        });
+        roundUl.querySelectorAll('[data-cs-del-round]').forEach(btn => {
+          btn.addEventListener('click', () => csDeleteRound(btn.dataset.csDelRound));
+        });
+      }
+    }
+    function csRenderAll() {
+      csRenderSelects();
+      csRenderGrid();
+      csRenderPreview();
+      csRenderVendorsAndRounds();
+      csSyncCancelRoundButton();
+    }
+    function csOpenBulkPaste() {
+      csRenderSelects();
+      const pasteVendorInput = document.getElementById('cs-pasteVendorInput');
+      const initialVendor = pasteVendorInput.value || csState.vendors[0] || '';
+      csActiveBulkVendor = initialVendor.toUpperCase();
+      csSyncVendorControls(initialVendor);
+      if (!pasteVendorInput.value) pasteVendorInput.value = csActiveBulkVendor;
+      const shortEl = document.getElementById('cs-pasteShortText');
+      const qtyEl = document.getElementById('cs-pasteQty');
+      if (!shortEl.value.trim() && !qtyEl.value.trim()) {
+        const base = csGetRoundBaselineItems(document.getElementById('cs-pasteRoundSelect').value || csState.activeRound);
+        if (base.length) {
+          shortEl.value = base.map(x => x.item).join('\n');
+          qtyEl.value = base.map(x => x.qty).join('\n');
+        }
+      }
+      document.getElementById('cs-bulkPasteModal').classList.add('open');
+    }
+    function csCloseBulkPaste() {
+      document.getElementById('cs-bulkPasteModal')?.classList.remove('open');
+    }
+
+    function initCostSavingBindings() {
+      document.querySelectorAll('.cs-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.csTab;
+          document.querySelectorAll('.cs-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.cs-tab-panel').forEach(p => p.classList.toggle('active', p.id === `cs-tab-${tab}`));
+          if (tab === 'preview') csRenderPreview();
+        });
+      });
+      document.getElementById('cs-marketRefInput').addEventListener('input', csRenderPreview);
+      document.getElementById('cs-activeRoundSelect').addEventListener('change', (e) => {
+        csState.activeRound = e.target.value;
+        csSaveLocalState();
+        csRenderGrid();
+      });
+      document.getElementById('cs-quickAddRoundBtn').addEventListener('click', () => {
+        const nextIdx = csState.rounds.length;
+        const suffix = nextIdx === 1 ? '1ST ROUND' : nextIdx === 2 ? '2ND ROUND' : nextIdx === 3 ? '3RD ROUND' : `${nextIdx}TH ROUND`;
+        csAddRoundWithUndo(`NEGO ${suffix}`);
+      });
+      document.getElementById('cs-cancelLastRoundBtn').addEventListener('click', csCancelLastAddedRound);
+      document.getElementById('cs-maxRoundsSelect').addEventListener('change', (e) => {
+        const limit = Number(e.target.value);
+        if (!limit || csState.rounds.length <= limit) return;
+        const removed = csState.rounds.slice(limit);
+        const removedItemsCount = csState.items.filter(i => removed.includes(i.round)).length;
+        if (!confirm(`Batasi ronde sampai ${limit} ronde? Ronde berikut akan dihapus: ${removed.join(', ')} (${removedItemsCount} item).`)) {
+          e.target.value = '';
+          return;
+        }
+        csState.rounds = csState.rounds.slice(0, limit);
+        csState.items = csState.items.filter(i => csState.rounds.includes(i.round));
+        if (!csState.rounds.includes(csState.activeRound)) csState.activeRound = csState.rounds[csState.rounds.length - 1];
+        csSaveLocalState();
+        csRenderAll();
+        showToast(`Ronde dibatasi menjadi ${limit} ronde.`);
+      });
+      document.getElementById('cs-addItemRowBtn').addEventListener('click', () => {
+        csState.items.push({ round: csState.activeRound, vendor: csState.vendors[0] || '', item: '', qty: 1, price: 0 });
+        csSaveLocalState();
+        csRenderGrid();
+      });
+      document.getElementById('cs-clearActiveRoundItemsBtn').addEventListener('click', () => {
+        if (!confirm(`Hapus semua item di ronde ${csState.activeRound}?`)) return;
+        csState.items = csState.items.filter(i => i.round !== csState.activeRound);
+        csSaveLocalState();
+        csRenderAll();
+      });
+      document.getElementById('cs-addVendorBtn').addEventListener('click', () => {
+        const v = csEnsureVendorRegistered(document.getElementById('cs-newVendorInput').value);
+        if (!v) return;
+        document.getElementById('cs-newVendorInput').value = '';
+        csSaveLocalState();
+        csRenderAll();
+        showToast(`Vendor "${v}" ditambahkan.`);
+      });
+      document.getElementById('cs-addRoundBtn').addEventListener('click', () => {
+        const r = document.getElementById('cs-newRoundInput').value.trim().toUpperCase();
+        if (!r) return;
+        document.getElementById('cs-newRoundInput').value = '';
+        csAddRoundWithUndo(r);
+      });
+      document.getElementById('cs-openBulkPasteBtn').addEventListener('click', csOpenBulkPaste);
+      document.getElementById('cs-pasteVendorQuickSelect').addEventListener('change', (e) => {
+        if (e.target.value) csHandleBulkVendorChange(e.target.value, true);
+      });
+      document.getElementById('cs-pasteVendorInput').addEventListener('change', (e) => {
+        csHandleBulkVendorChange(e.target.value, true);
+      });
+      document.getElementById('cs-pasteVendorInput').addEventListener('input', (e) => {
+        const upper = e.target.value.toUpperCase();
+        document.getElementById('cs-pasteVendorQuickSelect').value = csState.vendors.includes(upper) ? upper : '';
+      });
+      document.getElementById('cs-pasteRoundSelect').addEventListener('change', (e) => {
+        const base = csGetRoundBaselineItems(e.target.value);
+        if (base.length) {
+          document.getElementById('cs-pasteShortText').value = base.map(x => x.item).join('\n');
+          document.getElementById('cs-pasteQty').value = base.map(x => x.qty).join('\n');
+        }
+        document.getElementById('cs-pastePrice').value = '';
+      });
+      document.getElementById('cs-importBulkPasteBtn').addEventListener('click', () => {
+        const round = document.getElementById('cs-pasteRoundSelect').value;
+        const vendor = csEnsureVendorRegistered(document.getElementById('cs-pasteVendorInput').value || document.getElementById('cs-pasteVendorQuickSelect').value) || 'VENDOR';
+        const items = document.getElementById('cs-pasteShortText').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        const qtys = document.getElementById('cs-pasteQty').value.split(/\r?\n/).map(s => s.trim());
+        const prices = document.getElementById('cs-pastePrice').value.split(/\r?\n/).map(s => s.trim());
+        if (!items.length) { showToast('Kolom Short Text masih kosong.'); return; }
+        const rows = items.map((name, idx) => ({ round, vendor, item: name, qty: csParseNumberId(qtys[idx] ?? 1) || 1, price: csParseNumberId(prices[idx] ?? 0) }));
+        csState.items.push(...rows);
+        csState.activeRound = round;
+        csActiveBulkVendor = vendor;
+        csSaveLocalState();
+        csRenderAll();
+        csCloseBulkPaste();
+        document.getElementById('cs-pastePrice').value = '';
+        showToast(`${rows.length} item berhasil di-import ke ${round} (${vendor}).`);
+      });
+      document.getElementById('cs-exportExcelBtn').addEventListener('click', () => {
+        const data = csBuildReportData();
+        if (!data.items.length) { showToast('Belum ada data item untuk di-export.'); return; }
+        const html = csBuildExcelHtmlTable(data);
+        const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `cost-saving-view-${csState.activeRound.toLowerCase().replace(/\s+/g, '-')}.xls`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('File Excel (.xls) berhasil diunduh.');
+      });
+    }
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDetailDrawer(); closeSettingsModal(); closeAdminModal(); closeFileMgmtModal(); csCloseBulkPaste(); } });
     (async function init() {
       if (localStorage.getItem('cimory_me2n_night_mode_v1') === '1') document.body.classList.add('dark-mode');
       const logo = await idbGet('cimory_company_logo_v1'); if (logo) applyCompanyLogo(logo);
+      csLoadLocalState();
+      initCostSavingBindings();
+      csRenderAll();
       rebuildIndex(); updateUploadBadges(); renderResults();
       await refreshMyAuthState();
       if (sb) sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { currentProfile = null; setGateView('auth'); } else if (ev === 'SIGNED_IN') refreshMyAuthState(); });
