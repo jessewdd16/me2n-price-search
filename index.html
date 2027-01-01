@@ -4,10 +4,6 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ME2N Historical Price Search — Cimory Group</title>
-  <!-- Catatan CSP & SRI: Pin versi eksak & isi integrity="sha384-..." setelah verifikasi hash artifact CDN.
-       Contoh CSP header (diatur di server/hosting):
-       Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
-       connect-src 'self' https://ilzsjxxbqyjkvhnsdqfh.supabase.co; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
   <style>
@@ -111,14 +107,12 @@
   tbody tr.selected-row td { background: rgba(0, 113, 227, 0.06); }
   .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600; }
   .pill-src { background: var(--soft); color: var(--ink-secondary); }
-  .pill-latest { background: var(--ok-bg); color: var(--ok-ink); margin-left: 6px; }
   .acc-wrap { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--ink-secondary); }
   .acc-bar { width: 48px; height: 5px; background: var(--surface-subtle); border-radius: 99px; overflow: hidden; }
   .acc-fill { height: 100%; background: var(--brand); }
   .acc-fill.high { background: #28cd41; }
   .acc-fill.mid { background: #ff9500; }
   .btn-copy { background: var(--surface-subtle); color: var(--ink); border: none; border-radius: 6px; padding: 5px 9px; font-size: 11px; font-weight: 500; cursor: pointer; }
-  .btn-copy.copied { background: var(--ok-bg); color: var(--ok-ink); }
   .bottom-system-header { color: var(--muted); border-top: 1px solid var(--line-subtle); padding: 18px 24px; text-align: center; font-size: 11px; letter-spacing: 0.08em; }
   .auth-gate { position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at 50% 0%, #eef2f7 0%, #f5f5f7 60%, #e9ecf1 100%); display: flex; align-items: center; justify-content: center; padding: 20px; transition: opacity 0.28s var(--ease-apple), visibility 0.28s ease; }
   .auth-gate.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -131,9 +125,6 @@
   .auth-field label { display: block; font-size: 11.5px; color: var(--ink-secondary); margin-bottom: 5px; }
   .auth-field input { width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; background: #fff; }
   .auth-submit { width: 100%; padding: 12px 16px; font-size: 14px; margin-top: 6px; }
-  .auth-error, .auth-info { display: none; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; margin-bottom: 14px; }
-  .auth-error.show { display: block; background: var(--err-bg); color: var(--err-ink); }
-  .auth-info.show { display: block; background: var(--ok-bg); color: var(--ok-ink); }
   .pending-box { display: none; }
   .pending-box.show { display: block; }
   .pending-pill { display: inline-block; background: var(--warn-bg); color: var(--warn-ink); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 600; margin-bottom: 12px; }
@@ -156,12 +147,11 @@
   .detail-item.full { grid-column: 1 / -1; }
   .detail-item .k { font-size: 10.5px; color: var(--muted); }
   .detail-item .v { font-size: 14px; font-weight: 600; margin-top: 3px; word-break: break-word; }
-  .unit-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
-  .unit-chip { border: none; background: var(--surface-subtle); color: var(--ink-secondary); padding: 5px 12px; border-radius: 999px; font-size: 11.5px; cursor: pointer; }
-  .unit-chip.active { background: var(--brand); color: #fff; }
-  .vendor-po-drawer { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line-subtle); display: none; }
-  .vendor-history-card.expanded .vendor-po-drawer { display: block; }
-  .winner-pill { display: inline-block; background: var(--ok-bg); color: var(--ok-ink); font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+  .vendor-history-card { border: 1px solid var(--line-subtle); border-radius: var(--radius-md); padding: 14px 16px; background: var(--surface); margin-bottom: 12px; }
+  .vendor-history-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .vendor-history-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; font-size: 11.5px; }
+  .vendor-history-metrics div { background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+  .winner-pill { display: inline-block; background: var(--ok-bg); color: var(--ok-ink); font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
   .modal-backdrop { position: fixed; inset: 0; z-index: 9700; background: rgba(0, 0, 0, 0.28); display: flex; align-items: center; justify-content: center; padding: 18px; opacity: 0; visibility: hidden; transition: opacity 0.22s ease, visibility 0.22s ease; }
   .modal-backdrop.open { opacity: 1; visibility: visible; }
   .modal-card { width: min(460px, 96vw); background: var(--surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-float); overflow: hidden; }
@@ -183,7 +173,6 @@
   .admin-badge.pending { background: var(--warn-bg); color: var(--warn-ink); }
   .admin-badge.approved { background: var(--ok-bg); color: var(--ok-ink); }
   .admin-badge.rejected { background: var(--err-bg); color: var(--err-ink); }
-  .admin-badge.admin { background: rgba(0, 113, 227, 0.12); color: var(--accent-blue); }
   .admin-btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 6px; font-weight: 500; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
   .admin-btn-approve { background: var(--brand); color: #fff; border-color: var(--brand); }
   .admin-btn-reject { color: var(--err-ink); border-color: rgba(255, 59, 48, 0.3); }
@@ -196,6 +185,7 @@
   .page-view { display: none; }
   .page-view.active { display: block; }
   .summary-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 18px; }
+  .summary-filters { display: flex; flex-wrap: wrap; gap: 8px; }
   .summary-filters select { padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 12.5px; }
   .summary-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
   .bar-row { margin-bottom: 12px; }
@@ -205,15 +195,6 @@
   .bar-fill.blue { background: var(--accent-blue); }
   .plant-matrix-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }
   .plant-dom-card { background: var(--surface); border: 1px solid var(--line-subtle); border-radius: var(--radius-md); padding: 15px 16px; }
-  .vendor-history-card { border: 1px solid var(--line-subtle); border-radius: var(--radius-md); padding: 14px 16px; background: var(--surface); margin-bottom: 12px; cursor: pointer; }
-  .vendor-history-card.current-vendor { border-color: rgba(0, 113, 227, 0.35); background: rgba(0, 113, 227, 0.03); }
-  .vendor-history-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-  .vendor-history-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; font-size: 11.5px; margin-bottom: 10px; }
-  .vendor-history-metrics div { background: var(--bg); border-radius: 8px; padding: 8px 10px; }
-  .delta-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600; }
-  .delta-pill.cheaper { background: var(--ok-bg); color: var(--ok-ink); }
-  .delta-pill.higher { background: var(--err-bg); color: var(--err-ink); }
-  .delta-pill.same { background: var(--soft); color: var(--ink-secondary); }
   body.dark-mode {
     --bg: #0f1115; --surface: #181b22; --surface-subtle: #222631; --ink: #f1f5f9; --ink-secondary: #cbd5e1;
     --muted: #94a3b8; --line: rgba(255, 255, 255, 0.12); --line-subtle: rgba(255, 255, 255, 0.06);
@@ -252,8 +233,6 @@
           <button type="button" class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</button>
           <button type="button" class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Request Access</button>
         </div>
-        <div class="auth-error" id="auth-error"></div>
-        <div class="auth-info" id="auth-info"></div>
         <form id="auth-form" onsubmit="handleLogin(event)">
           <div class="auth-field"><label for="auth-user">Email</label><input id="auth-user" type="email" autocomplete="email" required placeholder="nama@perusahaan.com" /></div>
           <div class="auth-field"><label for="auth-pass">Password</label><input id="auth-pass" type="password" autocomplete="current-password" required placeholder="Masukkan password" /></div>
@@ -445,7 +424,7 @@
         <div id="adm-view-requests" class="table-wrap"><table><thead><tr><th>Waktu</th><th>Nama</th><th>Email</th><th>Departemen</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="adm-requests-body"></tbody></table></div>
         <div id="adm-view-users" class="table-wrap" style="display:none;"><table><thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="adm-users-body"></tbody></table></div>
         <div id="adm-view-security" style="display:none;">
-          <div class="sec-sync-banner" id="sec-sync-banner"><span id="sec-sync-text">⚠️ Sync ke security_audit_logs gagal.</span><button type="button" class="admin-btn-sm" onclick="flushSecBuffer(true)">Retry Sync</button></div>
+          <div class="sec-sync-banner" id="sec-sync-banner"><span id="sec-sync-text">⚠️ Sync ke security_audit_logs gagal.</span><button type="button" class="admin-btn-sm" onclick="flushSecBuffer(false)">Retry Sync</button></div>
           <div class="sec-alert-banner" id="sec-alert-banner"><span id="sec-alert-text">⚠️ Aktivitas berisiko tinggi.</span><button type="button" class="admin-btn-sm admin-btn-reject" onclick="exportSecurityReport()">Export JSON</button></div>
           <div class="sec-kpi-grid">
             <div class="sec-kpi"><span>Risk Score</span><strong id="sec-kpi-score">0</strong></div>
@@ -514,13 +493,14 @@
 
     let currentProfile = null, dataC11 = null, dataC03 = null, metaInfo = {}, hasLiveMeta = false, partialLoadWarn = false;
     let activePlantChip = 'ALL', lastFiltered = [], lastDetectedHeaders = { C11C13: [], C03: [] };
-    let indexedCache = null, searchTimer = null, selectedRowIdx = -1, currentDrawerRow = null, activeDrawerTab = 'vendors', activeDrawerUnit = 'ALL', expandedVendorKeys = new Set();
+    let indexedCache = null, searchTimer = null, selectedRowIdx = -1, currentDrawerRow = null, activeDrawerTab = 'vendors';
+    const schemaCaps = { hasReviewedBy: true, hasRevokedAt: true };
 
     const KEY_SEC_LOGS = 'cimory_me2n_sec_logs_v1';
     const secBuffer = [];
     let secFlushTimer = null;
     let secSyncState = { ok: true, lastError: '', pendingQueue: [] };
-    const secCounters = { loginFails: [], searchTimestamps: [], exports: [] };
+    const secCounters = { searchTimestamps: [], exports: [] };
 
     function escapeHtml(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
     function formatIDR(v) { return 'Rp ' + Number(v || 0).toLocaleString('id-ID'); }
@@ -549,7 +529,12 @@
       el.textContent = msg;
       wrap.appendChild(el);
       requestAnimationFrame(() => el.classList.add('show'));
-      setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 240); }, 2200);
+      setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 240); }, 2300);
+    }
+
+    function isMissingColumnError(err) {
+      const msg = String(err?.message || err || '');
+      return err?.code === '42703' || /column .* does not exist/i.test(msg);
     }
 
     function formatAuthzError(err) {
@@ -601,20 +586,16 @@
     }
 
     async function flushSecBuffer(useBeacon = false) {
-      secFlushTimer = null;
-      if (!secBuffer.length && !secSyncState.pendingQueue.length) return;
+      if (secFlushTimer) { clearTimeout(secFlushTimer); secFlushTimer = null; }
       const batch = secBuffer.splice(0, secBuffer.length);
-      try {
-        const merged = batch.concat(loadSecLogsSync()).slice(0, 250);
-        localStorage.setItem(KEY_SEC_LOGS, JSON.stringify(merged));
-      } catch (_) {}
-
-      if (!sb || !currentProfile?.id) return;
-      const { data: { session } } = await sb.auth.getSession().catch(() => ({ data: { session: null } }));
-      if (!session) return;
+      if (batch.length) {
+        try {
+          const merged = batch.concat(loadSecLogsSync()).slice(0, 250);
+          localStorage.setItem(KEY_SEC_LOGS, JSON.stringify(merged));
+        } catch (_) {}
+      }
 
       const toSend = secSyncState.pendingQueue.concat(batch.map(e => ({
-        actor_id: session.user.id,
         actor_email: e.actor,
         severity: e.severity,
         event_type: e.type,
@@ -622,33 +603,64 @@
         meta: e.meta || {},
         created_at: e.ts
       })));
+      if (!toSend.length) { updateSecSyncUI(); return true; }
 
-      if (useBeacon && navigator.sendBeacon) {
-        const endpoint = `${SUPABASE_URL}/rest/v1/security_audit_logs`;
-        const payload = JSON.stringify(toSend);
-        const sent = navigator.sendBeacon(endpoint, new Blob([payload], { type: 'application/json' }));
-        if (!sent) {
-          secSyncState.ok = false;
-          secSyncState.lastError = 'sendBeacon ditolak browser';
-          secSyncState.pendingQueue = toSend.slice(-50);
-        } else {
-          secSyncState.pendingQueue = [];
-        }
+      if (!sb) {
+        secSyncState = { ok: false, lastError: 'Supabase client tidak tersedia', pendingQueue: toSend.slice(-50) };
         updateSecSyncUI();
-        return;
+        return false;
       }
 
-      const { error } = await sb.from('security_audit_logs').insert(toSend);
-      if (error) {
-        secSyncState.ok = false;
-        secSyncState.lastError = formatAuthzError(error);
-        secSyncState.pendingQueue = toSend.slice(-50);
-      } else {
-        secSyncState.ok = true;
-        secSyncState.lastError = '';
-        secSyncState.pendingQueue = [];
+      let session = null;
+      try { ({ data: { session } } = await sb.auth.getSession()); } catch (_) {}
+      const accessToken = session?.access_token || '';
+      const actorId = session?.user?.id || '';
+      if (!accessToken || !actorId) {
+        secSyncState = { ok: false, lastError: 'Token auth/actor tidak tersedia', pendingQueue: toSend.slice(-50) };
+        updateSecSyncUI();
+        return false;
       }
+
+      const rows = toSend.map(item => ({ ...item, actor_id: actorId }));
+
+      if (useBeacon) {
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/security_audit_logs`, {
+            method: 'POST',
+            keepalive: true,
+            headers: {
+              'Content-Type': 'application/json',
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: 'Bearer ' + accessToken,
+              Prefer: 'return=minimal'
+            },
+            body: JSON.stringify(rows)
+          });
+          if (!res.ok) {
+            const errText = await res.text().catch(() => `HTTP ${res.status}`);
+            secSyncState = { ok: false, lastError: formatAuthzError({ status: res.status, message: errText }), pendingQueue: rows.slice(-50) };
+            updateSecSyncUI();
+            return false;
+          }
+          secSyncState = { ok: true, lastError: '', pendingQueue: [] };
+          updateSecSyncUI();
+          return true;
+        } catch (err) {
+          secSyncState = { ok: false, lastError: err?.message || 'Keepalive fetch gagal', pendingQueue: rows.slice(-50) };
+          updateSecSyncUI();
+          return false;
+        }
+      }
+
+      const { error } = await sb.from('security_audit_logs').insert(rows, { count: 'exact' });
+      if (error) {
+        secSyncState = { ok: false, lastError: formatAuthzError(error), pendingQueue: rows.slice(-50) };
+        updateSecSyncUI();
+        return false;
+      }
+      secSyncState = { ok: true, lastError: '', pendingQueue: [] };
       updateSecSyncUI();
+      return true;
     }
 
     function detectPayloadThreats(val) {
@@ -668,10 +680,7 @@
 
     async function clearSecurityLogs() {
       const gate = await assertAdminSession('clearSecurityLogs');
-      if (!gate.ok) {
-        showToast(gate.reason);
-        return;
-      }
+      if (!gate.ok) { showToast(gate.reason); return; }
       const logs = loadSecLogsSync();
       recordSecurityEvent('HIGH', 'SEC_LOG_CLEAR_ATTEMPT', 'Admin memulai pembersihan log keamanan', { session_user_id: gate.session.user.id, role: currentProfile.role });
       if (!confirm('Bersihkan log telemetri keamanan lokal? (Audit log server tetap append-only)')) return;
@@ -699,7 +708,6 @@
       document.getElementById('sec-kpi-total').textContent = String(logs.length);
       document.getElementById('sec-alert-banner').classList.toggle('show', highCnt > 0 || score >= 40);
       document.getElementById('sec-alert-text').textContent = `⚠️ Risk Score ${score}/100 • ${highCnt} event CRITICAL/HIGH.`;
-
       const filtered = logs.filter(e => (sevFilter === 'ALL' || e.severity === sevFilter) && (!qFilter || `${e.actor} ${e.type} ${e.detail}`.toLowerCase().includes(qFilter)));
       if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:16px;">Tidak ada event.</td></tr>'; return; }
       tbody.innerHTML = filtered.slice(0, 100).map(e => `<tr><td>${escapeHtml(new Date(e.ts).toLocaleString('id-ID'))}</td><td><span class="sec-sev ${escapeHtml(e.severity.toLowerCase())}">${escapeHtml(e.severity)}</span></td><td><b>${escapeHtml(e.type)}</b></td><td>${escapeHtml(e.actor)}</td><td>${escapeHtml(e.detail)}</td></tr>`).join('');
@@ -713,7 +721,7 @@
     }
 
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSecBuffer(true); });
-    window.addEventListener('pagehide', () => flushSecBuffer(true));
+    window.addEventListener('pagehide', () => { flushSecBuffer(true); });
 
     function getCombinedData() {
       const hasLive = (dataC11 && dataC11.length) || (dataC03 && dataC03.length);
@@ -728,19 +736,10 @@
       document.getElementById('badge-c11').textContent = hasC11 ? 'C11C13: ' + (metaInfo.c11 || dataC11.length + ' baris') : 'C11C13: Belum tersedia';
       document.getElementById('badge-c03').textContent = hasC03 ? 'C03: ' + (metaInfo.c03 || dataC03.length + ' baris') : 'C03: Belum tersedia';
       const badgeMode = document.getElementById('badge-mode');
-      if (partialLoadWarn) {
-        badgeMode.className = 'badge warn';
-        badgeMode.textContent = 'Mode: Partial Load (Cek Koneksi)';
-      } else if (hasC11 || hasC03) {
-        badgeMode.className = 'badge ok';
-        badgeMode.textContent = 'Mode: Data Live Supabase Aktif';
-      } else if (currentProfile && currentProfile.is_approved) {
-        badgeMode.className = 'badge warn';
-        badgeMode.textContent = 'Mode: Live Kosong (Menunggu Upload Admin)';
-      } else {
-        badgeMode.className = 'badge';
-        badgeMode.textContent = 'Mode: Demo Preview';
-      }
+      if (partialLoadWarn) { badgeMode.className = 'badge warn'; badgeMode.textContent = 'Mode: Partial Load (Cek Koneksi)'; }
+      else if (hasC11 || hasC03) { badgeMode.className = 'badge ok'; badgeMode.textContent = 'Mode: Data Live Supabase Aktif'; }
+      else if (currentProfile && currentProfile.is_approved) { badgeMode.className = 'badge warn'; badgeMode.textContent = 'Mode: Live Kosong (Menunggu Upload Admin)'; }
+      else { badgeMode.className = 'badge'; badgeMode.textContent = 'Mode: Demo Preview'; }
     }
 
     function rebuildIndex() {
@@ -754,6 +753,7 @@
       });
       const dl = document.getElementById('vendor-list');
       if (dl) dl.innerHTML = Array.from(vendorSet).sort().slice(0, 500).map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+      syncSummaryYearOptions(base);
     }
 
     function computeAccuracy(row, q, tokens) {
@@ -781,29 +781,18 @@
       const threat = detectPayloadThreats(qRaw);
       if (threat) recordSecurityEvent(threat.severity, threat.type, threat.detail);
       evaluateSearchBurst();
-
       const q = qRaw.toLowerCase();
       const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
       const vendorQ = (document.getElementById('vendor-filter').value || '').trim().toLowerCase();
       const srcFilter = document.getElementById('source-filter').value;
       const plantRef = document.getElementById('plant-sort').value;
       const sortBy = document.getElementById('sort-by').value;
-
-      const scored = [];
-      for (const r of indexedCache) {
-        if (srcFilter !== 'ALL' && r.source !== srcFilter) continue;
-        if (activePlantChip !== 'ALL' && r.plant !== activePlantChip) continue;
-        if (vendorQ && !r._vendorL.includes(vendorQ)) continue;
-        if (tokens.length && !tokens.every(t => r._hay.includes(t))) continue;
-        scored.push({ r, acc: computeAccuracy(r, q, tokens) });
-      }
-
+      const scored = indexedCache.filter(r => (srcFilter === 'ALL' || r.source === srcFilter) && (activePlantChip === 'ALL' || r.plant === activePlantChip) && (!vendorQ || r._vendorL.includes(vendorQ)) && (!tokens.length || tokens.every(t => r._hay.includes(t)))).map(r => ({ r, acc: computeAccuracy(r, q, tokens) }));
       if (sortBy === 'score_desc') scored.sort((a, b) => (b.acc - a.acc) || b.r._dateKey.localeCompare(a.r._dateKey));
       else if (sortBy === 'plant_ref' && plantRef !== 'ALL') scored.sort((a, b) => ((a.r.plant === plantRef ? 0 : 1) - (b.r.plant === plantRef ? 0 : 1)) || b.r._dateKey.localeCompare(a.r._dateKey));
       else if (sortBy === 'price_asc') scored.sort((a, b) => (a.r.price || 0) - (b.r.price || 0));
       else if (sortBy === 'price_desc') scored.sort((a, b) => (b.r.price || 0) - (a.r.price || 0));
       else scored.sort((a, b) => b.r._dateKey.localeCompare(a.r._dateKey));
-
       lastFiltered = scored.map(x => ({ ...x.r, accuracy: x.acc }));
       const anchor = scored[0]?.r || null;
       const hero = document.getElementById('hero-result');
@@ -823,39 +812,21 @@
         document.getElementById('kpi-range').textContent = '-';
       }
       document.getElementById('kpi-count').textContent = String(scored.length);
-
       const tbody = document.getElementById('results-body');
       const limit = Math.min(scored.length, 150);
       document.getElementById('result-info').textContent = `Tampil ${limit} dari ${scored.length} hasil`;
       if (!scored.length) {
-        const isLiveEmpty = currentProfile?.is_approved && !hasLiveMeta;
-        const msg = isLiveEmpty ? 'Data live ME2N belum tersedia di Supabase. Minta Admin mengupload C11C13/C03.' : 'Tidak ada data historikal yang cocok.';
+        const msg = (currentProfile?.is_approved && !hasLiveMeta) ? 'Data live ME2N belum tersedia di Supabase. Minta Admin mengupload C11C13/C03.' : 'Tidak ada data historikal yang cocok.';
         tbody.innerHTML = `<tr><td colspan="11" class="empty-state-box">${escapeHtml(msg)}</td></tr>`;
         return;
       }
-
       const frag = document.createDocumentFragment();
       for (let i = 0; i < limit; i++) {
         const { r, acc } = scored[i];
         const tr = document.createElement('tr');
         tr.dataset.rowIdx = String(i);
         if (selectedRowIdx === i) tr.classList.add('selected-row');
-        tr.innerHTML = `
-          <td>${escapeHtml(r.date || '-')}</td>
-          <td>${escapeHtml(PLANT_LABELS[r.plant] || r.plant || '-')}</td>
-          <td><span class="pill pill-src">${escapeHtml(r.source || '-')}</span></td>
-          <td><b>${escapeHtml(r.po || '-')}</b></td>
-          <td>${escapeHtml(r.material || '-')}</td>
-          <td>${escapeHtml(r.desc || '-')}</td>
-          <td>${escapeHtml(r.vendor || '-')}</td>
-          <td>${escapeHtml(r.qty || 0)} ${escapeHtml(r.unit || 'EA')}</td>
-          <td><b>${escapeHtml(formatIDR(r.price))}</b></td>
-          <td><span class="acc-wrap"><span class="acc-bar"><span class="acc-fill ${acc >= 80 ? 'high' : acc >= 50 ? 'mid' : ''}" style="width:${acc}%"></span></span>${acc}%</span></td>
-          <td style="display:flex;gap:5px;">
-            <button type="button" class="btn-copy" data-action="copy-po" data-row-idx="${i}">PO</button>
-            <button type="button" class="btn-copy" data-action="copy-price" data-row-idx="${i}">Harga</button>
-            <button type="button" class="btn-copy" data-action="copy-row" data-row-idx="${i}">Copy</button>
-          </td>`;
+        tr.innerHTML = `<td>${escapeHtml(r.date || '-')}</td><td>${escapeHtml(PLANT_LABELS[r.plant] || r.plant || '-')}</td><td><span class="pill pill-src">${escapeHtml(r.source || '-')}</span></td><td><b>${escapeHtml(r.po || '-')}</b></td><td>${escapeHtml(r.material || '-')}</td><td>${escapeHtml(r.desc || '-')}</td><td>${escapeHtml(r.vendor || '-')}</td><td>${escapeHtml(r.qty || 0)} ${escapeHtml(r.unit || 'EA')}</td><td><b>${escapeHtml(formatIDR(r.price))}</b></td><td><span class="acc-wrap"><span class="acc-bar"><span class="acc-fill ${acc >= 80 ? 'high' : acc >= 50 ? 'mid' : ''}" style="width:${acc}%"></span></span>${acc}%</span></td><td style="display:flex;gap:5px;"><button type="button" class="btn-copy" data-action="copy-po" data-row-idx="${i}">PO</button><button type="button" class="btn-copy" data-action="copy-price" data-row-idx="${i}">Harga</button><button type="button" class="btn-copy" data-action="copy-row" data-row-idx="${i}">Copy</button></td>`;
         frag.appendChild(tr);
       }
       tbody.replaceChildren(frag);
@@ -873,9 +844,29 @@
       if (!btn) { openDetailDrawer(idx); return; }
       const act = btn.dataset.action;
       const text = act === 'copy-po' ? String(r.po || '') : act === 'copy-price' ? String(Number(r.price || 0)) : [r.po || '-', r.vendor || '-', r.date || '-'].join('\n');
-      await navigator.clipboard?.writeText(text).catch(() => {});
-      showToast(act === 'copy-po' ? `No PO tersalin: ${text}` : act === 'copy-price' ? `Harga tersalin: ${formatIDR(r.price)}` : 'Ringkasan tersalin');
+      const ok = await writeClipboardSafe(text);
+      showToast(ok ? (act === 'copy-po' ? `No PO tersalin: ${text}` : act === 'copy-price' ? `Harga tersalin: ${formatIDR(r.price)}` : 'Ringkasan tersalin') : 'Gagal menyalin ke clipboard');
     });
+
+    function getYearQuarter(dateStr) {
+      const s = String(dateStr || '').trim();
+      const m = s.match(/^(\d{4})-(\d{2})/);
+      if (!m) return null;
+      const year = m[1];
+      const month = Number(m[2]);
+      const qNum = month >= 1 && month <= 3 ? 1 : month >= 4 && month <= 6 ? 2 : month >= 7 && month <= 9 ? 3 : month >= 10 && month <= 12 ? 4 : 0;
+      if (!qNum) return null;
+      return { year, quarter: `Q${qNum}`, period: `${year}-Q${qNum}` };
+    }
+
+    function syncSummaryYearOptions(rows) {
+      const sel = document.getElementById('sum-year');
+      if (!sel) return;
+      const prev = sel.value || 'ALL';
+      const years = Array.from(new Set(rows.map(r => getYearQuarter(r.date)?.year).filter(Boolean))).sort().reverse();
+      sel.innerHTML = '<option value="ALL">Semua Tahun</option>' + years.map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`).join('');
+      if (years.includes(prev)) sel.value = prev;
+    }
 
     function switchPage(page) {
       const isSummary = page === 'summary';
@@ -887,10 +878,24 @@
     }
 
     function renderSummaryDashboard() {
-      const rows = getCombinedData();
+      const allRows = getCombinedData();
+      syncSummaryYearOptions(allRows);
+      const yearFilter = document.getElementById('sum-year')?.value || 'ALL';
+      const quarterFilter = document.getElementById('sum-quarter')?.value || 'ALL';
+      const sourceFilter = document.getElementById('sum-source')?.value || 'ALL';
+
+      const rows = allRows.filter(r => {
+        if (sourceFilter !== 'ALL' && r.source !== sourceFilter) return false;
+        const yq = getYearQuarter(r.date);
+        if (yearFilter !== 'ALL' && yq?.year !== yearFilter) return false;
+        if (quarterFilter !== 'ALL' && yq?.quarter !== quarterFilter) return false;
+        return true;
+      });
+
       const totalSpend = rows.reduce((s, r) => s + Number(r.price || 0) * (Number(r.qty || 0) > 0 ? Number(r.qty || 0) : 1), 0);
       document.getElementById('sum-kpi-spend').textContent = formatIDR(totalSpend);
       document.getElementById('sum-kpi-count').textContent = rows.length.toLocaleString('id-ID');
+
       const byV = new Map();
       for (const r of rows) {
         const v = String(r.vendor || 'Tidak Tercatat').trim();
@@ -903,11 +908,34 @@
       const topS = list.slice().sort((a, b) => b.spend - a.spend);
       document.getElementById('sum-kpi-dom-item').textContent = topC[0] ? `${topC[0].vendor} (${topC[0].count})` : '-';
       document.getElementById('sum-kpi-dom-val').textContent = topS[0]?.vendor || '-';
-      document.getElementById('sum-top-items').innerHTML = topC.slice(0, 8).map((v, i) => `<div class="bar-row"><div class="bar-row-head"><span>#${i + 1} ${escapeHtml(v.vendor)}</span><b>${v.count} PO</b></div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((v.count / (topC[0]?.count || 1)) * 100)}%"></div></div></div>`).join('');
-      document.getElementById('sum-top-val').innerHTML = topS.slice(0, 8).map((v, i) => `<div class="bar-row"><div class="bar-row-head"><span>#${i + 1} ${escapeHtml(v.vendor)}</span><b>${escapeHtml(formatIDR(v.spend))}</b></div><div class="bar-track"><div class="bar-fill blue" style="width:${Math.round((v.spend / (topS[0]?.spend || 1)) * 100)}%"></div></div></div>`).join('');
+      document.getElementById('sum-top-items').innerHTML = topC.length ? topC.slice(0, 8).map((v, i) => `<div class="bar-row"><div class="bar-row-head"><span>#${i + 1} ${escapeHtml(v.vendor)}</span><b>${v.count} PO</b></div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((v.count / (topC[0]?.count || 1)) * 100)}%"></div></div></div>`).join('') : '<div class="empty-state-box">Tidak ada data untuk filter ini.</div>';
+      document.getElementById('sum-top-val').innerHTML = topS.length ? topS.slice(0, 8).map((v, i) => `<div class="bar-row"><div class="bar-row-head"><span>#${i + 1} ${escapeHtml(v.vendor)}</span><b>${escapeHtml(formatIDR(v.spend))}</b></div><div class="bar-track"><div class="bar-fill blue" style="width:${Math.round((v.spend / (topS[0]?.spend || 1)) * 100)}%"></div></div></div>`).join('') : '<div class="empty-state-box">Tidak ada data untuk filter ini.</div>';
       document.getElementById('sum-plant-matrix').innerHTML = ['1000', '1001', '1002', '1003', '4000'].map(p => {
         const pRows = rows.filter(r => r.plant === p);
         return `<div class="plant-dom-card"><h3>${escapeHtml(PLANT_LABELS[p])}</h3><div>${pRows.length} PO/item</div></div>`;
+      }).join('');
+
+      const byPeriod = new Map();
+      for (const r of rows) {
+        const yq = getYearQuarter(r.date);
+        if (!yq) continue;
+        const spend = Number(r.price || 0) * (Number(r.qty || 0) > 0 ? Number(r.qty || 0) : 1);
+        const slot = byPeriod.get(yq.period) || { period: yq.period, count: 0, totalSpend: 0, vendors: new Map() };
+        slot.count++; slot.totalSpend += spend;
+        const vName = String(r.vendor || 'Tidak Tercatat').trim();
+        slot.vendors.set(vName, (slot.vendors.get(vName) || 0) + spend);
+        byPeriod.set(yq.period, slot);
+      }
+      const periods = Array.from(byPeriod.values()).sort((a, b) => b.period.localeCompare(a.period));
+      const yqBody = document.getElementById('sum-yq-body');
+      if (!periods.length) {
+        yqBody.innerHTML = '<tr><td colspan="6" class="empty-state-box">Tidak ada data periode untuk filter ini.</td></tr>';
+        return;
+      }
+      yqBody.innerHTML = periods.map(p => {
+        const topV = Array.from(p.vendors.entries()).sort((a, b) => b[1] - a[1])[0] || ['-', 0];
+        const share = p.totalSpend > 0 ? ((topV[1] / p.totalSpend) * 100).toFixed(1) + '%' : '0%';
+        return `<tr><td><b>${escapeHtml(p.period)}</b></td><td>${escapeHtml(topV[0])}</td><td>${escapeHtml(formatIDR(topV[1]))}</td><td>${escapeHtml(share)}</td><td>${p.count}</td><td><b>${escapeHtml(formatIDR(p.totalSpend))}</b></td></tr>`;
       }).join('');
     }
 
@@ -931,26 +959,45 @@
     }
 
     function openDetailDrawer(idx) {
-      const r = lastFiltered[idx];
-      if (!r) return;
+      const r = lastFiltered[idx]; if (!r) return;
       selectedRowIdx = idx; currentDrawerRow = r;
       document.getElementById('drawer-title').textContent = r.desc || r.material || `PO ${r.po || '-'}`;
       document.getElementById('drawer-subtitle').textContent = `Material: ${r.material || '-'} • PO: ${r.po || '-'}`;
       switchDrawerTab('vendors');
       document.getElementById('drawer-backdrop').classList.add('open');
-      const d = document.getElementById('detail-drawer');
-      d.classList.add('open'); d.setAttribute('aria-hidden', 'false');
+      const d = document.getElementById('detail-drawer'); d.classList.add('open'); d.setAttribute('aria-hidden', 'false');
     }
 
     function closeDetailDrawer() {
       document.getElementById('drawer-backdrop')?.classList.remove('open');
-      const d = document.getElementById('detail-drawer');
-      if (d) { d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); }
+      const d = document.getElementById('detail-drawer'); if (d) { d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); }
     }
 
-    function copySelectedPO() { const r = currentDrawerRow || lastFiltered[selectedRowIdx]; if (r?.po) navigator.clipboard?.writeText(String(r.po)); showToast('No PO disalin'); }
-    function copySelectedPrice() { const r = currentDrawerRow || lastFiltered[selectedRowIdx]; if (r) navigator.clipboard?.writeText(String(Number(r.price || 0))); showToast('Harga disalin'); }
-    function copySelectedSummary() { const r = currentDrawerRow || lastFiltered[selectedRowIdx]; if (r) navigator.clipboard?.writeText([r.po, r.vendor, r.date].join('\n')); showToast('Ringkasan disalin'); }
+    async function writeClipboardSafe(text) {
+      const val = String(text ?? '');
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(val);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return !!ok;
+      } catch (_) { return false; }
+    }
+
+    async function copySelectedPO() { const r = currentDrawerRow || lastFiltered[selectedRowIdx]; if (!r?.po) return showToast('No PO tidak tersedia'); const ok = await writeClipboardSafe(String(r.po)); showToast(ok ? 'No PO disalin' : 'Gagal menyalin No PO'); }
+    async function copySelectedPrice() { const r = currentDrawerRow || lastFiltered[selectedRowIdx]; if (!r) return showToast('Harga tidak tersedia'); const ok = await writeClipboardSafe(String(Number(r.price || 0))); showToast(ok ? 'Harga disalin' : 'Gagal menyalin harga'); }
+    async function copySelectedSummary() { const r = currentDrawerRow || lastFiltered[selectedRowIdx]; if (!r) return showToast('Ringkasan tidak tersedia'); const ok = await writeClipboardSafe([r.po, r.vendor, r.date].join('\n')); showToast(ok ? 'Ringkasan disalin' : 'Gagal menyalin ringkasan'); }
 
     function exportFilteredExcel() {
       if (!lastFiltered.length) return alert('Tidak ada data untuk di-export.');
@@ -990,6 +1037,35 @@
       if (tab === 'security') renderSecurityMonitor();
     }
 
+    async function updateWithSchemaFallback(table, matchCol, matchVal, basePayload, auditMeta) {
+      const payloads = [];
+      const pFull = { ...basePayload };
+      if (schemaCaps.hasReviewedBy && auditMeta.reviewed_by) pFull.reviewed_by = auditMeta.reviewed_by;
+      if (schemaCaps.hasRevokedAt && 'revoked_at' in auditMeta) pFull.revoked_at = auditMeta.revoked_at;
+      payloads.push(pFull);
+
+      const pNoRevoked = { ...basePayload };
+      if (schemaCaps.hasReviewedBy && auditMeta.reviewed_by) pNoRevoked.reviewed_by = auditMeta.reviewed_by;
+      payloads.push(pNoRevoked);
+      payloads.push({ ...basePayload });
+
+      let lastErr = null;
+      for (let i = 0; i < payloads.length; i++) {
+        const { data, error } = await sb.from(table).update(payloads[i]).eq(matchCol, matchVal).select('id');
+        if (!error) {
+          if (i >= 1) schemaCaps.hasRevokedAt = false;
+          if (i >= 2) schemaCaps.hasReviewedBy = false;
+          if (!Array.isArray(data) || data.length === 0) {
+            return { ok: false, error: 'Mutasi tidak mengubah baris (0 row affected / ditolak RLS).' };
+          }
+          return { ok: true, data };
+        }
+        lastErr = error;
+        if (!isMissingColumnError(error)) break;
+      }
+      return { ok: false, error: formatAuthzError(lastErr) };
+    }
+
     async function loadAdminData() {
       const g = await assertAdminSession('loadAdminData'); if (!g.ok) return showToast(g.reason);
       const [{ data: reqs, error: rErr }, { data: profs, error: pErr }] = await Promise.all([
@@ -1004,30 +1080,33 @@
     async function adminReviewRequest(requestId, userId, approve) {
       const g = await assertAdminSession('adminReviewRequest'); if (!g.ok) return showToast(g.reason);
       const nowIso = new Date().toISOString();
-      const { error: rErr } = await sb.from('access_requests').update({ status: approve ? 'approved' : 'rejected', reviewed_by: g.session.user.id, reviewed_at: nowIso, revoked_at: approve ? null : nowIso }).eq('id', requestId);
-      if (rErr) return showToast(formatAuthzError(rErr));
+      const rRes = await updateWithSchemaFallback('access_requests', 'id', requestId, { status: approve ? 'approved' : 'rejected', reviewed_at: nowIso }, { reviewed_by: g.session.user.id, revoked_at: approve ? null : nowIso });
+      if (!rRes.ok) return showToast(rRes.error);
       if (userId) {
-        const { error: pErr } = await sb.from('profiles').update({ is_approved: !!approve, reviewed_by: g.session.user.id, revoked_at: approve ? null : nowIso }).eq('id', userId);
-        if (pErr) return showToast(formatAuthzError(pErr));
+        const pRes = await updateWithSchemaFallback('profiles', 'id', userId, { is_approved: !!approve }, { reviewed_by: g.session.user.id, revoked_at: approve ? null : nowIso });
+        if (!pRes.ok) return showToast(pRes.error);
       }
       recordSecurityEvent('MEDIUM', approve ? 'ACCESS_APPROVED' : 'ACCESS_REJECTED', `Request ${requestId} -> ${approve ? 'approved' : 'rejected'}`);
+      showToast(approve ? 'Request disetujui' : 'Request ditolak');
       loadAdminData();
     }
 
     async function adminToggleApprove(profileId, approve) {
       const g = await assertAdminSession('adminToggleApprove'); if (!g.ok) return showToast(g.reason);
       const nowIso = new Date().toISOString();
-      const { error } = await sb.from('profiles').update({ is_approved: !!approve, reviewed_by: g.session.user.id, revoked_at: approve ? null : nowIso }).eq('id', profileId);
-      if (error) return showToast(formatAuthzError(error));
+      const res = await updateWithSchemaFallback('profiles', 'id', profileId, { is_approved: !!approve }, { reviewed_by: g.session.user.id, revoked_at: approve ? null : nowIso });
+      if (!res.ok) return showToast(res.error);
       recordSecurityEvent('HIGH', approve ? 'ACCESS_RESTORED' : 'ACCESS_REVOKED', `Profile ${profileId} is_approved=${approve}`);
+      showToast(approve ? 'Akses diaktifkan' : 'Akses dicabut');
       loadAdminData();
     }
 
     async function adminToggleRole(profileId, newRole) {
       const g = await assertAdminSession('adminToggleRole'); if (!g.ok) return showToast(g.reason);
-      const { error } = await sb.from('profiles').update({ role: newRole, reviewed_by: g.session.user.id }).eq('id', profileId);
-      if (error) return showToast(formatAuthzError(error));
+      const res = await updateWithSchemaFallback('profiles', 'id', profileId, { role: newRole }, { reviewed_by: g.session.user.id });
+      if (!res.ok) return showToast(res.error);
       recordSecurityEvent('HIGH', 'ROLE_CHANGED', `Profile ${profileId} -> ${newRole}`);
+      showToast(`Role diubah ke ${newRole}`);
       loadAdminData();
     }
 
@@ -1093,7 +1172,7 @@
       await loadLiveDataFromSupabase(true);
     }
 
-    async function loadLiveDataFromSupabase(forceNetwork = false) {
+    async function loadLiveDataFromSupabase() {
       if (!sb || !currentProfile?.is_approved) return;
       partialLoadWarn = false;
       const { data: meta, error: mErr } = await sb.from('me2n_datasets').select('*');
@@ -1138,15 +1217,27 @@
       if (!sb) return setGateView('auth');
       const { data: { session } } = await sb.auth.getSession();
       if (!session?.user) { currentProfile = null; return setGateView('auth'); }
-      const { data: p } = await sb.from('profiles').select('id, email, full_name, role, is_approved, revoked_at').eq('id', session.user.id).maybeSingle();
+      const { data: p } = await sb.from('profiles').select('id, email, full_name, role, is_approved').eq('id', session.user.id).maybeSingle();
       currentProfile = p;
-      if (p && p.is_approved && !p.revoked_at) { setGateView('app'); await loadLiveDataFromSupabase(); }
+      if (p && p.is_approved) { setGateView('app'); await loadLiveDataFromSupabase(); }
       else { document.getElementById('pending-desc').textContent = `Akun ${session.user.email} belum aktif / sedang ditinjau admin.`; setGateView('pending'); }
     }
 
     async function handleLogin(evt) { evt.preventDefault(); const { error } = await sb.auth.signInWithPassword({ email: document.getElementById('auth-user').value.trim(), password: document.getElementById('auth-pass').value }); if (error) { recordSecurityEvent('MEDIUM', 'AUTH_LOGIN_FAILED', error.message); return showToast(error.message); } await refreshMyAuthState(); }
     async function handleSignUp(evt) { evt.preventDefault(); const { error } = await sb.auth.signUp({ email: document.getElementById('su-email').value.trim(), password: document.getElementById('su-pass').value, options: { data: { full_name: document.getElementById('su-name').value.trim(), department: document.getElementById('su-dept').value.trim(), reason: document.getElementById('su-reason').value.trim() } } }); if (error) return showToast(error.message); switchAuthTab('login'); showToast('Request akses terkirim.'); }
-    async function logoutSession() { await flushSecBuffer(true); if (sb) await sb.auth.signOut().catch(() => {}); currentProfile = null; dataC11 = null; dataC03 = null; hasLiveMeta = false; setGateView('auth'); }
+
+    async function logoutSession() {
+      recordSecurityEvent('LOW', 'AUTH_LOGOUT', 'User keluar dari sesi');
+      const flushed = await Promise.race([flushSecBuffer(false), new Promise(r => setTimeout(() => r(false), 1800))]);
+      if (!flushed) {
+        secSyncState.ok = false;
+        secSyncState.lastError = secSyncState.lastError || 'Flush belum terverifikasi sebelum logout';
+        updateSecSyncUI();
+      }
+      if (sb) await sb.auth.signOut().catch(() => {});
+      currentProfile = null; dataC11 = null; dataC03 = null; hasLiveMeta = false;
+      setGateView('auth');
+    }
 
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDetailDrawer(); closeSettingsModal(); closeAdminModal(); closeFileMgmtModal(); } });
     (async function init() {
