@@ -730,6 +730,11 @@
 
     function escapeHtml(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
     function formatIDR(v) { return 'Rp ' + Number(v || 0).toLocaleString('id-ID'); }
+    function sanitizeFormulaCell(val) {
+      const s = String(val ?? '');
+      return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+    }
+
     function normHeader(h) { return String(h || '').toLowerCase().replace(/[\u00a0\r\n]+/g, ' ').replace(/[^a-z0-9]/g, ''); }
     function pickField(row, cands) {
       const entries = Object.keys(row).map(k => ({ k, n: normHeader(k) }));
@@ -814,7 +819,10 @@
       if (batch.length) {
         try { const merged = batch.concat(loadSecLogsSync()).slice(0, 250); localStorage.setItem(KEY_SEC_LOGS, JSON.stringify(merged)); } catch (_) {}
       }
-      const toSend = secSyncState.pendingQueue.concat(batch.map(e => ({ actor_email: e.actor, severity: e.severity, event_type: e.type, detail: e.detail, meta: e.meta || {}, created_at: e.ts })));
+      const mappedBatch = batch.map(e => ({ actor_email: e.actor, severity: e.severity, event_type: e.type, detail: e.detail, meta: e.meta || {}, created_at: e.ts }));
+      const seenKeys = new Set(secSyncState.pendingQueue.map(x => `${x.created_at}|${x.event_type}|${x.detail}`));
+      const dedupedBatch = mappedBatch.filter(x => !seenKeys.has(`${x.created_at}|${x.event_type}|${x.detail}`));
+      const toSend = secSyncState.pendingQueue.concat(dedupedBatch).slice(-50);
       if (!toSend.length) { updateSecSyncUI(); return true; }
       if (!sb) { secSyncState = { ok: false, lastError: 'Supabase client tidak tersedia', pendingQueue: toSend.slice(-50) }; updateSecSyncUI(); return false; }
       let session = null;
@@ -1412,7 +1420,7 @@
 
     function exportFilteredExcel() {
       if (!lastFiltered.length) return alert('Tidak ada data untuk di-export.');
-      const ws = XLSX.utils.json_to_sheet(lastFiltered.map((r, i) => ({ No: i + 1, 'Doc Date': r.date, Plant: PLANT_LABELS[r.plant] || r.plant, Sumber: r.source, 'No PO': r.po, Material: r.material, 'Short Text': r.desc, Vendor: r.vendor, Qty: r.qty, 'Order Unit': r.unit || 'EA', 'Net Price': r.price })));
+      const ws = XLSX.utils.json_to_sheet(lastFiltered.map((r, i) => ({ No: i + 1, 'Doc Date': sanitizeFormulaCell(r.date), Plant: sanitizeFormulaCell(PLANT_LABELS[r.plant] || r.plant), Sumber: sanitizeFormulaCell(r.source), 'No PO': sanitizeFormulaCell(r.po), Material: sanitizeFormulaCell(r.material), 'Short Text': sanitizeFormulaCell(r.desc), Vendor: sanitizeFormulaCell(r.vendor), Qty: r.qty, 'Order Unit': sanitizeFormulaCell(r.unit || 'EA'), 'Net Price': r.price })));
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'ME2N_Search');
       XLSX.writeFile(wb, `ME2N_Search_${new Date().toISOString().slice(0, 10)}.xlsx`);
       secCounters.exports.push(Date.now());
@@ -1779,7 +1787,9 @@
       const flushed = await Promise.race([flushSecBuffer(false), new Promise(r => setTimeout(() => r(false), 1800))]);
       if (!flushed) { secSyncState.ok = false; secSyncState.lastError = secSyncState.lastError || 'Flush belum terverifikasi sebelum logout'; updateSecSyncUI(); }
       if (sb) await sb.auth.signOut().catch(() => {});
+      const prevUid = currentProfile?.id;
       currentProfile = null; dataC11 = null; dataC03 = null; hasLiveMeta = false; indexedCache = null;
+      if (prevUid) { try { await idbDelete(getLiveCacheKey(prevUid, 'default')); } catch (_) {} }
       showAuthError(''); showAuthInfo(''); setGateView('auth');
     }
 
@@ -1963,12 +1973,12 @@
         blk.rows.forEach((row, i) => {
           const isFirst = i === 0;
           const cells = vendors.map(v => { const val = row.vendorPrices[v]; return val === null ? `<td style="text-align:right;color:#94a3b8;">-</td>` : `<td style="text-align:right;mso-number-format:'#,##0';">${csFormatNumId(val)}</td>`; }).join('');
-          bodyHtml += `<tr><td style="text-align:center;font-weight:600;">${isFirst ? blk.roundNo : ''}</td><td style="font-weight:600;">${isFirst ? escapeHtml(blk.round) : ''}</td><td>${escapeHtml(row.itemName)}</td><td style="text-align:center;">${csFormatNumId(row.qty)}</td>${cells}<td></td></tr>`;
+          bodyHtml += `<tr><td style="text-align:center;font-weight:600;">${isFirst ? blk.roundNo : ''}</td><td style="font-weight:600;">${isFirst ? escapeHtml(sanitizeFormulaCell(blk.round)) : ''}</td><td>${escapeHtml(sanitizeFormulaCell(row.itemName))}</td><td style="text-align:center;">${csFormatNumId(row.qty)}</td>${cells}<td></td></tr>`;
         });
       });
       const totalCols = 4 + vendors.length + 1;
       const gapRows = `<tr style="height:24px;"><td colspan="${totalCols}" style="border:none;mso-height-source:userset;height:24pt;"></td></tr><tr style="height:24px;"><td colspan="${totalCols}" style="border:none;mso-height-source:userset;height:24pt;"></td></tr>`;
-      const summaryHtml = itemSummaries.map(s => `<table style="border-collapse:collapse;margin-top:14px;width:320px;"><tr><td style="border:1px solid #94a3b8;padding:4px 8px;width:24px;">${s.no}</td><td style="border:1px solid #94a3b8;padding:4px 8px;">Market Reference</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.marketRef)}</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;"></td><td style="border:1px solid #94a3b8;padding:4px 8px;">Final Nego</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.finalNego)}</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2"></td><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2">Savings I</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.savingsI)}</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;">${s.savingsPct.toFixed(2).replace('.', ',')}%</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;"></td><td style="border:1px solid #94a3b8;padding:4px 8px;">Awarded Vendor</td><td style="border:1px solid #94a3b8;padding:4px 8px;">${escapeHtml(s.awardedVendor)}</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;"></td><td style="border:1px solid #94a3b8;padding:4px 8px;">Savings II</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:center;">-</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2"></td><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2">Total Cost Savings</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.totalCostSavings)}</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;">${s.savingsPct.toFixed(2).replace('.', ',')}%</td></tr></table>`).join('');
+      const summaryHtml = itemSummaries.map(s => `<table style="border-collapse:collapse;margin-top:14px;width:320px;"><tr><td style="border:1px solid #94a3b8;padding:4px 8px;width:24px;">${s.no}</td><td style="border:1px solid #94a3b8;padding:4px 8px;">Market Reference</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.marketRef)}</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;"></td><td style="border:1px solid #94a3b8;padding:4px 8px;">Final Nego</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.finalNego)}</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2"></td><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2">Savings I</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.savingsI)}</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;">${s.savingsPct.toFixed(2).replace('.', ',')}%</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;"></td><td style="border:1px solid #94a3b8;padding:4px 8px;">Awarded Vendor</td><td style="border:1px solid #94a3b8;padding:4px 8px;">${escapeHtml(sanitizeFormulaCell(s.awardedVendor))}</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;"></td><td style="border:1px solid #94a3b8;padding:4px 8px;">Savings II</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:center;">-</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2"></td><td style="border:1px solid #94a3b8;padding:4px 8px;" rowspan="2">Total Cost Savings</td><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;mso-number-format:'#,##0';">${csFormatNumId(s.totalCostSavings)}</td></tr><tr><td style="border:1px solid #94a3b8;padding:4px 8px;text-align:right;">${s.savingsPct.toFixed(2).replace('.', ',')}%</td></tr></table>`).join('');
       return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt;"><thead><tr><th rowspan="2" style="background:#d9e1f2;width:36px;">No</th><th rowspan="2" style="background:#d9e1f2;min-width:140px;">NEGO</th><th style="background:#d9e1f2;min-width:240px;">ITEM</th><th style="background:#d9e1f2;width:60px;">QTY</th>${vendorHeaders}<th rowspan="2" style="background:#d9e1f2;min-width:110px;">REMARKS</th></tr><tr><th style="background:#eef2f9;"></th><th style="background:#eef2f9;"></th>${vendorSubHeaders}</tr></thead><tbody>${bodyHtml}${gapRows}</tbody></table>${summaryHtml}</body></html>`;
     }
     function csRenderPreview() {
